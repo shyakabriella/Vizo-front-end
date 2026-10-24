@@ -40,7 +40,7 @@ export function getApiErrorMessage(
   fallback = "Something went wrong. Please try again.",
 ): string {
   if (!axios.isAxiosError<ApiValidationError>(error)) {
-    return fallback;
+    return error instanceof Error ? error.message : fallback;
   }
 
   const data = error.response?.data;
@@ -53,7 +53,15 @@ export function getApiErrorMessage(
     }
   }
 
-  return data?.message ?? fallback;
+  if (data?.message) {
+    return data.message;
+  }
+
+  if (!error.response) {
+    return `Network request failed: ${error.message}`;
+  }
+
+  return `${fallback} (HTTP ${error.response.status})`;
 }
 
 /*

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { AdminManualPaymentReviewButton } from "@/components/admin/admin-manual-payment-review";
 import { getApiErrorMessage } from "@/lib/api";
 import {
   getAdminInvoices,
@@ -534,7 +535,7 @@ export default function AdminBillingPage() {
             ) : null}
 
             {tab === "transactions" ? (
-              <table className="min-w-[1050px] w-full text-left text-sm">
+              <table className="min-w-[1160px] w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-6 py-4">Reference</th>
@@ -544,6 +545,7 @@ export default function AdminBillingPage() {
                     <th className="px-6 py-4">Amount</th>
                     <th className="px-6 py-4">Status</th>
                     <th className="px-6 py-4">Date</th>
+                    <th className="px-6 py-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -581,6 +583,15 @@ export default function AdminBillingPage() {
                       </td>
                       <td className="px-6 py-4 text-slate-600">
                         {dateTime(item.created_at)}
+                      </td>
+                      <td className="px-6 py-4">
+                        <AdminManualPaymentReviewButton
+                          transaction={item}
+                          onReviewed={() => {
+                            void loadSummary();
+                            void loadTable();
+                          }}
+                        />
                       </td>
                     </tr>
                   ))}

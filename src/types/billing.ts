@@ -189,3 +189,56 @@ export type ApiMessageResponse<T> = {
   message?: string;
   data: T;
 };
+
+export type ManualPaymentSubmission = {
+  payer_name?: string | null;
+  payment_reference?: string | null;
+  payment_phone?: string | null;
+  notes?: string | null;
+  proof_url?: string | null;
+  submitted_at?: string | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
+};
+
+export type ManualPaymentInvoice = {
+  public_id: string;
+  invoice_number: string;
+  status: string;
+  description?: string | null;
+  total: BillingAmount;
+  amount_due: BillingAmount;
+  currency: string;
+  plan_name?: string | null;
+};
+
+export type ManualPaymentDetails = {
+  public_id: string;
+  reference: string;
+  status: PaymentStatus;
+  payment_method: PaymentMethod;
+  provider?: string | null;
+  amount: BillingAmount;
+  currency: string;
+  customer_phone?: string | null;
+  customer_email?: string | null;
+  failure_code?: string | null;
+  failure_message?: string | null;
+  paid_at?: string | null;
+  created_at?: string | null;
+  manual_payment: ManualPaymentSubmission;
+  invoice?: ManualPaymentInvoice | null;
+  business: {
+    public_id: string;
+    name: string;
+  };
+};
+
+export type ManualPaymentInstructions = {
+  mobile_money_number?: string | null;
+  mobile_money_name?: string | null;
+  bank_name?: string | null;
+  bank_account_name?: string | null;
+  bank_account_number?: string | null;
+  support_phone?: string | null;
+};

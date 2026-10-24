@@ -19,6 +19,14 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { GoogleSearchConsoleCard } from "@/components/visibility/google-search-console-card";
+import { AiVisibilityCard } from "@/components/visibility/ai-visibility-card";
+import { BusinessExternalVisibilityCard } from "@/components/visibility/business-external-visibility-card";
+import { VisibilityGrowthCard } from "@/components/visibility/visibility-growth-card";
+import { BusinessAuthorityCard } from "@/components/visibility/business-authority-card";
+import { BusinessDiscoverabilityGrowthCard } from "@/components/visibility/business-discoverability-growth-card";
+import { GoogleVisibilityCard } from "@/components/visibility/google-visibility-card";
+import { VisibilityActivityCard } from "@/components/visibility/visibility-activity-card";
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import {
   getBusinessAudit,
@@ -70,9 +78,9 @@ function statusInformation(status: AuditStatus) {
   switch (status) {
     case "excellent":
       return {
-        label: "Excellent visibility",
+        label: "Excellent readiness",
         description:
-          "Your business information is complete, published and ready for strong discovery.",
+          "Your Vizo business information is complete, published and well prepared for discovery.",
         color: "text-emerald-700",
         background: "bg-emerald-50",
         border: "border-emerald-200",
@@ -81,9 +89,9 @@ function statusInformation(status: AuditStatus) {
 
     case "good":
       return {
-        label: "Good visibility",
+        label: "Good readiness",
         description:
-          "Your business has a strong foundation, with a few improvements remaining.",
+          "Your Vizo business information has a strong foundation, with a few readiness improvements remaining.",
         color: "text-blue-700",
         background: "bg-blue-50",
         border: "border-blue-200",
@@ -92,9 +100,9 @@ function statusInformation(status: AuditStatus) {
 
     case "needs_improvement":
       return {
-        label: "Needs improvement",
+        label: "Readiness needs improvement",
         description:
-          "Important information is missing or has not yet been published.",
+          "Important business information is missing or has not yet been published in Vizo.",
         color: "text-amber-700",
         background: "bg-amber-50",
         border: "border-amber-200",
@@ -103,9 +111,9 @@ function statusInformation(status: AuditStatus) {
 
     default:
       return {
-        label: "Low visibility",
+        label: "Low readiness",
         description:
-          "Complete the recommended actions to help customers and AI systems find your business.",
+          "Complete the recommended Vizo setup actions before judging external search or AI visibility.",
         color: "text-red-700",
         background: "bg-red-50",
         border: "border-red-200",
@@ -197,7 +205,7 @@ function CheckCard({ check }: { check: BusinessAuditCheck }) {
 
         <p className="mt-2 text-sm leading-6 text-slate-500">
           {check.passed
-            ? "This visibility requirement is complete."
+            ? "This readiness requirement is complete."
             : check.recommendation}
         </p>
       </div>
@@ -277,7 +285,7 @@ export default function VisibilityAuditPage() {
             size={32}
           />
           <p className="mt-3 text-sm font-semibold text-slate-500">
-            Analysing business visibility...
+            Analysing business readiness...
           </p>
         </div>
       </div>
@@ -330,7 +338,7 @@ export default function VisibilityAuditPage() {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
-            Visibility audit
+            Visibility & discoverability
           </p>
 
           <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
@@ -338,8 +346,8 @@ export default function VisibilityAuditPage() {
           </h1>
 
           <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">
-            Measure how complete, visible and AI-ready your business information
-            is across Vizo.
+            Review Vizo readiness first, then compare real Google, AI and
+            external-web visibility signals.
           </p>
         </div>
 
@@ -350,7 +358,7 @@ export default function VisibilityAuditPage() {
           className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:opacity-50 sm:w-auto"
         >
           <RefreshCw className={refreshing ? "animate-spin" : ""} size={17} />
-          {refreshing ? "Checking..." : "Run audit again"}
+          {refreshing ? "Refreshing..." : "Refresh readiness"}
         </button>
       </div>
 
@@ -418,11 +426,11 @@ export default function VisibilityAuditPage() {
       <section className="mt-6">
         <div>
           <p className="text-sm font-black uppercase tracking-[0.16em] text-blue-600">
-            Audit checks
+            Readiness checks
           </p>
 
           <h2 className="mt-2 text-xl font-black text-slate-950">
-            Visibility requirements
+            Vizo readiness requirements
           </h2>
         </div>
 
@@ -446,7 +454,7 @@ export default function VisibilityAuditPage() {
               </h2>
 
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                Complete these actions to increase your visibility score.
+                Complete these actions to improve your Vizo readiness score.
               </p>
             </div>
           </div>
@@ -464,7 +472,7 @@ export default function VisibilityAuditPage() {
                     All checks completed
                   </p>
                   <p className="mt-1 text-sm leading-6 text-emerald-700">
-                    Your business currently meets every Vizo visibility
+                    Your business currently meets every Vizo readiness
                     requirement.
                   </p>
                 </div>
@@ -547,13 +555,46 @@ export default function VisibilityAuditPage() {
               <Check className="mt-0.5 shrink-0 text-blue-600" size={19} />
 
               <p className="text-sm leading-6 text-blue-800">
-                Run the audit again after updating your business information to
-                calculate a new score.
+                Refresh readiness after updating your business information to
+                calculate a new Vizo readiness score.
               </p>
             </div>
           </div>
         </aside>
       </div>
+      <section className="mt-10 border-t border-slate-200 pt-8">
+        <p className="text-sm font-black uppercase tracking-[0.16em] text-indigo-600">
+          External visibility evidence
+        </p>
+
+        <h2 className="mt-2 text-xl font-black text-slate-950">
+          How customers and AI systems can actually find this business
+        </h2>
+
+        <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500">
+          These signals are separate from Vizo readiness. They measure external
+          search visibility, AI mentions, public authority and discoverability
+          evidence.
+        </p>
+      </section>
+
+      <GoogleSearchConsoleCard businessId={selectedBusiness.public_id} />
+
+      <GoogleVisibilityCard businessId={selectedBusiness.public_id} />
+
+      <AiVisibilityCard businessId={selectedBusiness.public_id} />
+
+      <BusinessExternalVisibilityCard businessId={selectedBusiness.public_id} />
+
+      <VisibilityGrowthCard businessId={selectedBusiness.public_id} />
+
+      <BusinessAuthorityCard businessId={selectedBusiness.public_id} />
+
+      <BusinessDiscoverabilityGrowthCard
+        businessId={selectedBusiness.public_id}
+      />
+
+      <VisibilityActivityCard businessId={selectedBusiness.public_id} />
     </div>
   );
 }

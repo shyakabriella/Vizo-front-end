@@ -57,3 +57,40 @@ export async function getAdminTransactions(filters: BillingFilters = {}) {
 
   return response.data.data;
 }
+
+export async function getAdminManualPayment(transactionPublicId: string) {
+  const response = await api.get<{
+    success: boolean;
+    data: {
+      payment: import("@/types/admin-billing").AdminManualPaymentReview;
+    };
+  }>(`/admin/billing/transactions/${transactionPublicId}/manual-payment`);
+
+  return response.data.data.payment;
+}
+
+export async function approveAdminManualPayment(
+  transactionPublicId: string,
+  note?: string,
+) {
+  const response = await api.patch<{
+    success: boolean;
+    message?: string;
+  }>(`/admin/billing/transactions/${transactionPublicId}/approve`, {
+    note: note || undefined,
+  });
+
+  return response.data;
+}
+
+export async function rejectAdminManualPayment(
+  transactionPublicId: string,
+  reason: string,
+) {
+  const response = await api.patch<{
+    success: boolean;
+    message?: string;
+  }>(`/admin/billing/transactions/${transactionPublicId}/reject`, { reason });
+
+  return response.data;
+}

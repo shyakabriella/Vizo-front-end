@@ -177,3 +177,37 @@ export async function initializeInvoicePayment(
     payment: response.data.data.payment,
   };
 }
+
+export async function getManualPayment(reference: string) {
+  const response = await api.get<{
+    success: boolean;
+    data: {
+      payment: import("@/types/billing").ManualPaymentDetails;
+      instructions: import("@/types/billing").ManualPaymentInstructions;
+    };
+  }>(`/payments/manual/${encodeURIComponent(reference)}`);
+
+  return response.data.data;
+}
+
+export async function submitManualPayment(
+  reference: string,
+  formData: FormData,
+) {
+  const response = await api.post<{
+    success: boolean;
+    message?: string;
+    data: {
+      payment: import("@/types/billing").ManualPaymentDetails;
+    };
+  }>(`/payments/manual/${encodeURIComponent(reference)}/submit`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return {
+    message: response.data.message,
+    payment: response.data.data.payment,
+  };
+}

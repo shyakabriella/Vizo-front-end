@@ -109,3 +109,44 @@ export type BillingListResponse<T, K extends string> = {
     pagination: BillingPagination;
   };
 };
+
+export type AdminManualPaymentReview = {
+  public_id: string;
+  reference: string;
+  status: string;
+  payment_method?: string | null;
+  provider?: string | null;
+  provider_transaction_id?: string | null;
+  amount: string;
+  currency: string;
+  customer_phone?: string | null;
+  customer_email?: string | null;
+  failure_message?: string | null;
+  paid_at?: string | null;
+  failed_at?: string | null;
+  created_at?: string | null;
+  manual_payment: {
+    payer_name?: string | null;
+    payment_reference?: string | null;
+    payment_phone?: string | null;
+    notes?: string | null;
+    proof_url?: string | null;
+    submitted_at?: string | null;
+    reviewed_at?: string | null;
+    review_note?: string | null;
+    decision?: string | null;
+  };
+  invoice?: {
+    invoice_number: string;
+    status: string;
+    total: string;
+    amount_due: string;
+    plan_name?: string | null;
+  } | null;
+  business: {
+    public_id: string;
+    name: string;
+    owner_name?: string | null;
+    owner_email?: string | null;
+  };
+};

@@ -1,5 +1,7 @@
 import type { NotificationData, VizoNotification } from "@/types/notification";
 
+export type NotificationWorkspace = "admin" | "dashboard";
+
 function stringValue(data: NotificationData, key: string): string | null {
   const value = data[key];
 
@@ -23,16 +25,37 @@ export function notificationTitle(notification: VizoNotification): string {
   const notificationType = stringValue(data, "type") ?? notification.type;
 
   const titles: Record<string, string> = {
+    advertising_campaign_submitted: "Advertising campaign awaiting review",
+    advertising_campaign_status_changed: "Advertising campaign updated",
+    manual_payment_submitted: "Payment awaiting review",
+    payment_succeeded: "Payment approved",
+    payment_failed: "Payment rejected or failed",
     support_ticket_created: "New support ticket",
     support_ticket_reply: "New support reply",
     support_ticket_assigned: "Support ticket assigned",
     subscription_invoice_created: "New invoice created",
-    payment_succeeded: "Payment successful",
-    payment_failed: "Payment failed",
     invoice_overdue: "Invoice overdue",
     subscription_trial_started: "Subscription trial started",
     subscription_cancellation_scheduled: "Subscription cancellation scheduled",
   };
+
+  if (notificationType === "advertising_campaign_status_changed") {
+    const status = stringValue(data, "status");
+
+    const advertisingTitles: Record<string, string> = {
+      approved: "Advertising campaign approved",
+      rejected: "Advertising campaign needs changes",
+      scheduled: "Advertising campaign scheduled",
+      active: "Advertising campaign is active",
+      paused: "Advertising campaign paused",
+      completed: "Advertising campaign completed",
+      cancelled: "Advertising campaign cancelled",
+    };
+
+    if (status && advertisingTitles[status]) {
+      return advertisingTitles[status];
+    }
+  }
 
   return (
     titles[notificationType] ??
@@ -76,11 +99,23 @@ export function notificationDescription(
   return "You have a new Vizo notification.";
 }
 
-export function notificationHref(notification: VizoNotification): string {
+export function notificationHref(
+  notification: VizoNotification,
+  workspace: NotificationWorkspace = "admin",
+): string {
   const dataType = stringValue(notification.data, "type") ?? notification.type;
 
+  if (
+    dataType.includes("advertising_campaign") ||
+    notification.data.campaign_id
+  ) {
+    return workspace === "admin"
+      ? "/admin/advertising"
+      : "/dashboard/advertising";
+  }
+
   if (dataType.includes("support") || notification.data.ticket_id) {
-    return "/admin/support";
+    return workspace === "admin" ? "/admin/support" : "/dashboard/support";
   }
 
   if (
@@ -88,12 +123,16 @@ export function notificationHref(notification: VizoNotification): string {
     dataType.includes("payment") ||
     dataType.includes("subscription")
   ) {
-    return "/admin/billing";
+    return workspace === "admin" ? "/admin/billing" : "/dashboard/billing";
   }
 
   if (notification.data.business_id) {
-    return "/admin/businesses";
+    return workspace === "admin"
+      ? "/admin/businesses"
+      : "/dashboard/business-profile";
   }
 
-  return "/admin/notifications";
+  return workspace === "admin"
+    ? "/admin/notifications"
+    : "/dashboard/notifications";
 }

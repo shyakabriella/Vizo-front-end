@@ -2,7 +2,6 @@
 
 import {
   BarChart3,
-  Bell,
   BookOpenText,
   Building2,
   Clock3,
@@ -15,6 +14,7 @@ import {
   LoaderCircle,
   LogOut,
   MapPin,
+  Megaphone,
   Menu,
   SearchCheck,
   Settings2,
@@ -27,6 +27,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { BusinessNotificationMenu } from "@/components/business-workspace/business-notification-menu";
 import { BusinessSelector } from "@/components/business-workspace/business-selector";
 import { BusinessWorkspaceProvider } from "@/contexts/business-workspace-context";
 import { useAuth } from "@/hooks/use-auth";
@@ -86,6 +87,11 @@ const navigation = [
     href: "/dashboard/analytics",
     label: "Analytics",
     icon: BarChart3,
+  },
+  {
+    href: "/dashboard/advertising",
+    label: "Advertising",
+    icon: Megaphone,
   },
   {
     href: "/dashboard/team",
@@ -254,13 +260,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <Link
-                href="/dashboard/notifications"
-                className="grid size-11 place-items-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
-                aria-label="Notifications"
-              >
-                <Bell size={19} />
-              </Link>
+              <BusinessNotificationMenu />
 
               <Link
                 href="/dashboard/profile"

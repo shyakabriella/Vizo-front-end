@@ -6,6 +6,7 @@ import {
   CalendarCheck2,
   Clock3,
   Eye,
+  Lightbulb,
   FileText,
   Globe2,
   LoaderCircle,
@@ -14,8 +15,11 @@ import {
   Phone,
   RefreshCw,
   Scissors,
+  Sparkles,
+  TrendingUp,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
@@ -27,6 +31,7 @@ import type {
   BusinessAnalytics,
   BusinessAnalyticsDaily,
   BusinessAnalyticsRecentEvent,
+  BusinessAnalyticsSuggestion,
 } from "@/types/business-analytics";
 
 const periods = [
@@ -142,6 +147,123 @@ function StatCard({
       </div>
 
       <p className="mt-3 text-xs leading-5 text-slate-500">{description}</p>
+    </div>
+  );
+}
+
+function suggestionActionHref(actionKey?: string): string {
+  switch (actionKey) {
+    case "promote_services":
+      return "/dashboard/services";
+
+    case "review_services":
+      return "/dashboard/services";
+
+    case "review_location":
+      return "/dashboard/locations";
+
+    case "review_contact":
+    case "review_profile":
+      return "/dashboard/business-profile";
+
+    default:
+      return "/dashboard";
+  }
+}
+
+function SuggestionCard({
+  suggestion,
+}: {
+  suggestion: BusinessAnalyticsSuggestion;
+}) {
+  const appearance = {
+    opportunity: {
+      icon: TrendingUp,
+      iconClass: "bg-emerald-50 text-emerald-600",
+      badgeClass: "bg-emerald-50 text-emerald-700",
+      label: "Opportunity",
+    },
+    insight: {
+      icon: Lightbulb,
+      iconClass: "bg-blue-50 text-blue-600",
+      badgeClass: "bg-blue-50 text-blue-700",
+      label: "Insight",
+    },
+    improvement: {
+      icon: Sparkles,
+      iconClass: "bg-amber-50 text-amber-600",
+      badgeClass: "bg-amber-50 text-amber-700",
+      label: "Improve",
+    },
+    warning: {
+      icon: Activity,
+      iconClass: "bg-rose-50 text-rose-600",
+      badgeClass: "bg-rose-50 text-rose-700",
+      label: "Attention",
+    },
+  }[suggestion.type];
+
+  const Icon = appearance.icon;
+
+  return (
+    <div className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div
+          className={`grid size-11 shrink-0 place-items-center rounded-2xl ${appearance.iconClass}`}
+        >
+          <Icon size={21} />
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-2">
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-black ${appearance.badgeClass}`}
+          >
+            {appearance.label}
+          </span>
+
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-black ${
+              suggestion.priority === "high"
+                ? "bg-rose-50 text-rose-700"
+                : suggestion.priority === "medium"
+                  ? "bg-amber-50 text-amber-700"
+                  : "bg-slate-100 text-slate-600"
+            }`}
+          >
+            {suggestion.priority} priority
+          </span>
+        </div>
+      </div>
+
+      <h3 className="mt-5 text-lg font-black text-slate-950">
+        {suggestion.title}
+      </h3>
+
+      <p className="mt-2 text-sm leading-6 text-slate-600">
+        {suggestion.message}
+      </p>
+
+      <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+        <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
+          Vizo recommends
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-slate-700">
+          {suggestion.recommendation}
+        </p>
+      </div>
+
+      {suggestion.action && (
+        <div className="mt-auto pt-5">
+          <Link
+            href={suggestionActionHref(suggestion.action.key)}
+            className="inline-flex items-center gap-2 text-sm font-black text-blue-600 transition hover:text-blue-700"
+          >
+            {suggestion.action.label}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -468,6 +590,212 @@ export default function AnalyticsPage() {
           color="bg-rose-50 text-rose-600"
         />
       </section>
+
+      {analytics.suggestions?.length > 0 && (
+        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm sm:rounded-3xl">
+          <div className="border-b border-white/10 px-5 py-6 sm:px-7">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-4">
+                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-blue-500 text-white shadow-lg shadow-blue-950/20">
+                  <Sparkles size={23} />
+                </div>
+
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-300">
+                    Vizo Business Advisor
+                  </p>
+
+                  <h2 className="mt-2 text-xl font-black text-white sm:text-2xl">
+                    Opportunities and actions for your business
+                  </h2>
+
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+                    Vizo analyzes your website activity and highlights practical
+                    actions that may help improve customer engagement and
+                    visibility.
+                  </p>
+                </div>
+              </div>
+
+              <div className="w-fit rounded-full bg-white/10 px-4 py-2 text-xs font-black text-white">
+                {analytics.suggestions.length} suggestion
+                {analytics.suggestions.length === 1 ? "" : "s"}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4 bg-slate-50 p-4 sm:p-6 lg:grid-cols-2">
+            {analytics.suggestions.map((suggestion) => (
+              <SuggestionCard key={suggestion.key} suggestion={suggestion} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-2">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:rounded-3xl sm:p-6">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
+              Attribution
+            </p>
+
+            <h2 className="mt-2 text-xl font-black text-slate-950">
+              Traffic sources
+            </h2>
+
+            <p className="mt-1 text-sm leading-6 text-slate-500">
+              See where your website visitors are coming from.
+            </p>
+          </div>
+
+          {analytics.traffic_sources?.length ? (
+            <div className="mt-6 space-y-5">
+              {analytics.traffic_sources.map((source) => (
+                <div key={source.source}>
+                  <div className="mb-2 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-black text-slate-900">
+                        {source.label}
+                      </p>
+
+                      <p className="mt-0.5 text-xs font-semibold text-slate-400">
+                        {source.percentage}% of sessions
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p className="text-lg font-black text-slate-950">
+                        {number(source.sessions)}
+                      </p>
+
+                      <p className="text-xs text-slate-400">sessions</p>
+                    </div>
+                  </div>
+
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full ${
+                        source.source.startsWith("vizo_")
+                          ? "bg-blue-600"
+                          : "bg-slate-400"
+                      }`}
+                      style={{
+                        width: `${Math.max(source.percentage, 2)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl bg-slate-50 p-6 text-center">
+              <Globe2 className="mx-auto text-slate-300" size={32} />
+
+              <p className="mt-3 text-sm font-bold text-slate-500">
+                No attribution data yet.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className="min-w-0 overflow-hidden rounded-2xl bg-slate-950 p-5 text-white shadow-sm sm:rounded-3xl sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-300">
+                Vizo impact
+              </p>
+
+              <h2 className="mt-2 text-xl font-black">Vizo generated</h2>
+
+              <p className="mt-1 max-w-lg text-sm leading-6 text-slate-300">
+                Activity from sessions that Vizo can directly attribute to Vizo
+                Discovery, Vizo Advertising or Vizo referrals.
+              </p>
+            </div>
+
+            <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-blue-500">
+              <Sparkles size={21} />
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white/10 p-4">
+              <p className="text-xs font-bold text-slate-300">Sessions</p>
+
+              <p className="mt-2 text-2xl font-black">
+                {number(analytics.vizo_generated?.sessions ?? 0)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white/10 p-4">
+              <p className="text-xs font-bold text-slate-300">Page views</p>
+
+              <p className="mt-2 text-2xl font-black">
+                {number(analytics.vizo_generated?.page_views ?? 0)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white/10 p-4">
+              <p className="text-xs font-bold text-slate-300">Service views</p>
+
+              <p className="mt-2 text-2xl font-black">
+                {number(analytics.vizo_generated?.service_views ?? 0)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-blue-500 p-4">
+              <p className="text-xs font-bold text-blue-100">
+                Customer actions
+              </p>
+
+              <p className="mt-2 text-2xl font-black text-white">
+                {number(analytics.vizo_generated?.customer_actions ?? 0)}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-300">Booking clicks</span>
+
+              <span className="font-black">
+                {number(analytics.vizo_generated?.booking_clicks ?? 0)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-300">WhatsApp clicks</span>
+
+              <span className="font-black">
+                {number(analytics.vizo_generated?.whatsapp_clicks ?? 0)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-300">Phone clicks</span>
+
+              <span className="font-black">
+                {number(analytics.vizo_generated?.phone_clicks ?? 0)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-300">Directions</span>
+
+              <span className="font-black">
+                {number(analytics.vizo_generated?.directions_clicks ?? 0)}
+              </span>
+            </div>
+          </div>
+
+          {(analytics.vizo_generated?.sessions ?? 0) === 0 && (
+            <p className="mt-5 rounded-2xl bg-white/10 p-4 text-sm leading-6 text-slate-300">
+              Vizo attribution has started collecting data. New visits from Vizo
+              Discovery and Vizo campaigns will appear here.
+            </p>
+          )}
+        </section>
+      </div>
 
       <section className="mt-6 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

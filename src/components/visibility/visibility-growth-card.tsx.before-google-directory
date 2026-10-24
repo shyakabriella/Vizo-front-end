@@ -1,0 +1,378 @@
+"use client";
+
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Bot,
+  CircleAlert,
+  Eye,
+  Gauge,
+  LoaderCircle,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import {
+  getVisibilityGrowth,
+  getVisibilityGrowthError,
+} from "@/services/visibility-growth.service";
+import type {
+  VisibilityGrowthData,
+  VisibilityMetricChange,
+} from "@/types/visibility-growth";
+
+interface VisibilityGrowthCardProps {
+  businessId: string;
+}
+
+function formatDate(value: string | null): string {
+  if (!value) {
+    return "Not available";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function formatValue(value: number | null, suffix = ""): string {
+  if (value === null) {
+    return "N/A";
+  }
+
+  return `${new Intl.NumberFormat("en").format(value)}${suffix}`;
+}
+
+function trendInformation(trend: VisibilityGrowthData["trend"]) {
+  switch (trend) {
+    case "improving":
+      return {
+        label: "Improving",
+        description:
+          "Your latest visibility cycle shows more positive signals than the previous cycle.",
+        classes: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      };
+
+    case "declining":
+      return {
+        label: "Needs attention",
+        description:
+          "Some visibility signals declined compared with the previous cycle.",
+        classes: "bg-red-50 text-red-700 border-red-200",
+      };
+
+    case "stable":
+      return {
+        label: "Stable",
+        description:
+          "Your latest visibility measurements are mostly unchanged.",
+        classes: "bg-blue-50 text-blue-700 border-blue-200",
+      };
+
+    default:
+      return {
+        label: "Baseline established",
+        description:
+          "This is your first saved visibility cycle. Vizo will compare future cycles with this baseline.",
+        classes: "bg-violet-50 text-violet-700 border-violet-200",
+      };
+  }
+}
+
+export function VisibilityGrowthCard({
+  businessId,
+}: VisibilityGrowthCardProps) {
+  const [data, setData] = useState<VisibilityGrowthData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(
+    async (manual = false) => {
+      try {
+        if (manual) {
+          setRefreshing(true);
+        } else {
+          setLoading(true);
+        }
+
+        setError("");
+
+        const result = await getVisibilityGrowth(businessId);
+
+        setData(result);
+      } catch (requestError) {
+        setError(
+          getVisibilityGrowthError(
+            requestError,
+            "Unable to load visibility growth history.",
+          ),
+        );
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [businessId],
+  );
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const trend = useMemo(
+    () => trendInformation(data?.trend ?? "baseline_only"),
+    [data?.trend],
+  );
+
+  if (loading) {
+    return (
+      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-3 text-sm font-bold text-slate-500">
+          <LoaderCircle className="animate-spin" size={20} />
+          Loading visibility growth...
+        </div>
+      </section>
+    );
+  }
+
+  if (error || !data || !data.latest) {
+    return (
+      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex gap-3 rounded-2xl bg-red-50 p-4 text-red-700">
+          <CircleAlert className="mt-0.5 shrink-0" size={20} />
+
+          <div>
+            <p className="font-black">Visibility growth unavailable</p>
+            <p className="mt-1 text-sm leading-6">
+              {error || "No visibility cycle has been saved yet."}
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const latest = data.latest.metrics;
+  const changes = data.changes?.metrics ?? {};
+
+  return (
+    <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <TrendingUp size={21} className="text-blue-600" />
+
+            <h2 className="text-lg font-black text-slate-950">
+              Visibility growth over time
+            </h2>
+          </div>
+
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
+            Track whether your business is becoming easier to discover across
+            Google, Gemini, OpenAI and the public web.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void load(true)}
+          disabled={refreshing}
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+        >
+          <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
+
+          {refreshing ? "Refreshing..." : "Reload history"}
+        </button>
+      </div>
+
+      <div className={`mt-5 rounded-2xl border p-4 ${trend.classes}`}>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-black">{trend.label}</p>
+
+            <p className="mt-1 text-sm leading-6 opacity-90">
+              {trend.description}
+            </p>
+          </div>
+
+          <span className="shrink-0 text-xs font-black uppercase tracking-wider">
+            {data.cycle_count} cycle{data.cycle_count === 1 ? "" : "s"}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <GrowthMetric
+          icon={Gauge}
+          label="External prominence"
+          value={formatValue(latest.external_prominence, "/100")}
+          change={changes.external_prominence}
+        />
+
+        <GrowthMetric
+          icon={Eye}
+          label="Google impressions"
+          value={formatValue(latest.google_impressions)}
+          change={changes.google_impressions}
+        />
+
+        <GrowthMetric
+          icon={Sparkles}
+          label="Gemini Native"
+          value={formatValue(latest.gemini_native_score, "/100")}
+          change={changes.gemini_native_score}
+        />
+
+        <GrowthMetric
+          icon={Search}
+          label="Gemini Search"
+          value={formatValue(latest.gemini_search_score, "/100")}
+          change={changes.gemini_search_score}
+        />
+
+        <GrowthMetric
+          icon={Bot}
+          label="OpenAI visibility"
+          value={formatValue(latest.openai_score, "/100")}
+          change={changes.openai_score}
+        />
+
+        <GrowthMetric
+          icon={Target}
+          label="Visible queries"
+          value={formatValue(latest.visible_queries)}
+          change={changes.visible_queries}
+        />
+
+        <GrowthMetric
+          icon={CircleAlert}
+          label="Visibility gaps"
+          value={formatValue(latest.visibility_gaps)}
+          change={changes.visibility_gaps}
+        />
+
+        <GrowthMetric
+          icon={TrendingUp}
+          label="Growth actions"
+          value={formatValue(latest.growth_actions)}
+          change={changes.growth_actions}
+        />
+      </div>
+
+      {data.changes && (
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <SummaryMetric
+            label="Improved"
+            value={data.changes.summary.improved}
+          />
+
+          <SummaryMetric
+            label="Declined"
+            value={data.changes.summary.declined}
+          />
+
+          <SummaryMetric
+            label="Unchanged"
+            value={data.changes.summary.unchanged}
+          />
+
+          <SummaryMetric
+            label="New measurements"
+            value={data.changes.summary.new_measurements}
+          />
+        </div>
+      )}
+
+      <div className="mt-5 rounded-2xl bg-slate-50 p-4">
+        <p className="text-sm font-black text-slate-900">Latest measurement</p>
+
+        <p className="mt-1 text-sm text-slate-500">
+          {formatDate(data.latest.measured_at)}
+        </p>
+
+        <p className="mt-3 text-sm leading-6 text-slate-600">{data.note}</p>
+      </div>
+    </section>
+  );
+}
+
+function GrowthMetric({
+  icon: Icon,
+  label,
+  value,
+  change,
+}: {
+  icon: typeof TrendingUp;
+  label: string;
+  value: string;
+  change?: VisibilityMetricChange;
+}) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-slate-200 p-4">
+      <div className="flex items-center gap-2 text-slate-400">
+        <Icon size={16} />
+
+        <p className="text-xs font-black uppercase tracking-wider">{label}</p>
+      </div>
+
+      <p className="mt-3 text-2xl font-black text-slate-950">{value}</p>
+
+      {change && <MetricChange change={change} />}
+    </div>
+  );
+}
+
+function MetricChange({ change }: { change: VisibilityMetricChange }) {
+  if (change.status === "new_measurement") {
+    return (
+      <p className="mt-2 text-xs font-black text-blue-600">New measurement</p>
+    );
+  }
+
+  if (change.status === "unavailable" || change.change === null) {
+    return null;
+  }
+
+  if (change.status === "unchanged") {
+    return <p className="mt-2 text-xs font-black text-slate-400">No change</p>;
+  }
+
+  const improved = change.status === "improved";
+  const Icon = improved ? ArrowUpRight : ArrowDownRight;
+
+  return (
+    <div
+      className={`mt-2 flex items-center gap-1 text-xs font-black ${
+        improved ? "text-emerald-600" : "text-red-600"
+      }`}
+    >
+      <Icon size={14} />
+      {change.change > 0 ? "+" : ""}
+      {change.change} vs previous cycle
+    </div>
+  );
+}
+
+function SummaryMetric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-2xl bg-slate-50 p-4">
+      <p className="text-xs font-black uppercase tracking-wider text-slate-400">
+        {label}
+      </p>
+
+      <p className="mt-2 text-xl font-black text-slate-950">{value}</p>
+    </div>
+  );
+}
