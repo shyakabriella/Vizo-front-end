@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
 import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { useCart } from "@/lib/domain-cart";
 
 const solutionLinks = [
   {
@@ -36,6 +37,7 @@ const navigationLinks = [
 
 export function PublicHeader() {
   const pathname = usePathname();
+  const cart = useCart();
   // pages that start with a dark banner need a white logo
   const darkBanner = ["/", "/solutions", "/how-it-works", "/pricing", "/contact", "/solutions/retail", "/solutions/hotels", "/solutions/restaurants", "/solutions/salons", "/domains", "/websites"].includes(pathname);
 
@@ -60,8 +62,8 @@ export function PublicHeader() {
   }, []);
 
   return (
-    <header className="fade-down absolute inset-x-0 top-0 z-50">
-      <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+    <header className="fade-down pointer-events-none absolute inset-x-0 top-0 z-50">
+      <div className="pointer-events-auto mx-auto flex h-24 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
         <Link href="/" className="flex items-center gap-3" aria-label="Vizo home">
           <VizoLogo size={40} className="size-10" />
           <span
@@ -143,6 +145,17 @@ export function PublicHeader() {
 
           <span className="mx-1 h-6 w-px bg-white/15" />
 
+          {cart.length > 0 ? (
+            <Link
+              href="/cart"
+              aria-label={`Cart, ${cart.length} ${cart.length === 1 ? "domain" : "domains"}`}
+              className="flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition hover:bg-white/10"
+            >
+              <ShoppingCart aria-hidden="true" className="size-5" />
+              <span className="grid size-5 place-items-center rounded-full bg-teal-400 text-xs text-[#06121d]">{cart.length}</span>
+            </Link>
+          ) : null}
+
           <Link
             href="/login"
             className="flex h-11 items-center rounded-md px-3 text-sm xl:px-5 font-medium transition hover:bg-white/10"
@@ -158,6 +171,17 @@ export function PublicHeader() {
           </Link>
         </nav>
 
+        {cart.length > 0 ? (
+          <Link
+            href="/cart"
+            aria-label={`Cart, ${cart.length} ${cart.length === 1 ? "domain" : "domains"}`}
+            className="ml-auto mr-2 flex h-11 items-center gap-1.5 rounded-md bg-[#0b0a32] px-3 text-sm font-semibold text-white lg:hidden"
+          >
+            <ShoppingCart aria-hidden="true" className="size-5" />
+            {cart.length}
+          </Link>
+        ) : null}
+
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
@@ -172,7 +196,7 @@ export function PublicHeader() {
       <div
         className={`px-5 transition duration-300 sm:px-8 lg:hidden ${
           menuOpen
-            ? "visible translate-y-0 opacity-100"
+            ? "pointer-events-auto visible translate-y-0 opacity-100"
             : "pointer-events-none invisible -translate-y-3 opacity-0"
         }`}
       >

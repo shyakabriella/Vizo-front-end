@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { VizoLogo } from "@/components/public/vizo-logo";
 import { authPath, homeFor } from "@/features/vizo-domains/shared/purchase";
 import { useReturnPath } from "@/features/vizo-domains/shared/use-return-path";
@@ -167,6 +168,11 @@ export default function LoginPage() {
               {message}
             </div>
           ) : null}
+
+          <GoogleSignIn
+            customer={Boolean(next)}
+            onDone={(user) => router.replace(homeFor(user, next))}
+          />
 
           <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
             <div>

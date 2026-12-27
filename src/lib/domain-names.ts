@@ -1,5 +1,5 @@
 /** Name rules shared by the browser and the server. No registry access here. */
-export const domainExtensions = ["com", "rw", "co.rw", "net", "org", "africa", "online", "store"];
+export const domainExtensions = ["com", "rw", "co.rw", "net", "org", "online", "store", "site", "xyz", "app", "dev", "info"];
 export type DomainStatus = "available" | "taken" | "unknown";
 export type DomainResult = { name: string; status: DomainStatus };
 

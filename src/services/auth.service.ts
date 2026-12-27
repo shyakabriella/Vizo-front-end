@@ -56,6 +56,20 @@ export const authService = {
     return result;
   },
 
+  /** The backend checks Google's signature. The browser only passes the answer on. */
+  async google(credential: string, customer: boolean): Promise<AuthResponse> {
+    const response = await api.post<BackendAuthResponse>("/auth/google", {
+      credential,
+      account_type: customer ? "customer" : "business",
+    });
+
+    const result = normalizeAuthResponse(response.data);
+
+    saveAuth(result.token, result.user, true);
+
+    return result;
+  },
+
   async register(
     payload: RegisterPayload,
     remember = true,

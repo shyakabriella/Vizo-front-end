@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createLimiter, lookup, whoisStatus } from "../src/lib/domain-check.ts";
-import { completion, knownEnding, matchingExtensions, similarNames, splitDomain } from "../src/lib/domain-names.ts";
+import { parseCart } from "../src/lib/domain-cart.ts";
+import { sellingPrices } from "../src/lib/domain-prices.ts";
+import { completion, domainExtensions, knownEnding, matchingExtensions, similarNames, splitDomain } from "../src/lib/domain-names.ts";
 
 test("unfinished typing is understood", () => {
   assert.deepEqual(splitDomain(" https://www.Ruship.co.rw/page "), { label: "ruship", ending: "co.rw", valid: true });
@@ -11,13 +13,13 @@ test("unfinished typing is understood", () => {
   assert.equal(completion("ruship"), ".com");
   assert.equal(completion("ruship.c"), "om");
   assert.equal(completion("ruship.co."), "rw");
-  assert.equal(completion("ruship.a"), "frica");
+  assert.equal(completion("ruship.a"), "pp");
   assert.equal(completion("ruship.rw"), "");
-  assert.equal(completion("ruship.xyz"), "");
+  assert.equal(completion("ruship.zzz"), "");
   assert.deepEqual(matchingExtensions("o"), ["org", "online"]);
   assert.equal(matchingExtensions("rw")[0], "rw");
-  assert.equal(matchingExtensions("rw").length, 8);
-  assert.equal(knownEnding("xyz"), false);
+  assert.equal(matchingExtensions("rw").length, 12);
+  assert.equal(knownEnding("zzz"), false);
   assert.ok(similarNames("ruship").includes("getruship.com"));
   assert.deepEqual(similarNames("a".repeat(63)), []);
 });
@@ -43,4 +45,17 @@ test("an unclear .rw answer is never shown as available", () => {
   assert.equal(whoisStatus("shop.rw", "Domain Name: shop.rw\r\nThe queried object does not exist: No Object Found"), "available");
   assert.equal(whoisStatus("shop.rw", ""), "unknown");
   assert.equal(whoisStatus("shop.rw", "Domain Name: shop.rw\r\nRate limit exceeded"), "unknown");
+});
+
+test("prices are the registrar cost plus five dollars, and only for endings it sells", () => {
+  const prices = sellingPrices();
+  assert.deepEqual(prices.com, { first: 1617, renewal: 1617 });
+  assert.deepEqual(prices.store, { first: 999, renewal: 4720 });
+  assert.equal("rw" in prices || "co.rw" in prices, false);
+  for (const ending of Object.keys(prices)) assert.ok(domainExtensions.includes(ending));
+});
+
+test("a changed cart in the browser cannot add anything but real names", () => {
+  assert.deepEqual(parseCart('["ruship.net","ruship.net","x","<b>.com","a.b.com",5,"RUSHIP.com"]'), ["ruship.net"]);
+  for (const bad of [null, "", "{", "{}", "7"]) assert.deepEqual(parseCart(bad), []);
 });

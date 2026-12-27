@@ -24,6 +24,7 @@ interface AuthContextValue {
   isAdmin: boolean;
   login: (payload: LoginPayload, remember?: boolean) => Promise<User>;
   register: (payload: RegisterPayload) => Promise<User>;
+  google: (credential: string, customer: boolean) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -75,6 +76,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user;
   }
 
+  async function google(credential: string, customer: boolean): Promise<User> {
+    const data = await authService.google(credential, customer);
+
+    setUser(data.user);
+
+    return data.user;
+  }
+
   async function logout(): Promise<void> {
     try {
       if (getAuthToken()) {
@@ -96,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ),
       login,
       register,
+      google,
       logout,
       refreshUser,
     }),

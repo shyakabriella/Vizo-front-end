@@ -2,18 +2,21 @@
 
 import { Check, Search, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { addToCart, cartLimit, usd, useCart } from "@/lib/domain-cart";
 import { completion, type DomainResult, type DomainStatus, knownEnding, matchingExtensions, similarNames, splitDomain } from "@/lib/domain-names";
+import type { DomainPrice } from "@/lib/domain-prices";
 
 import motion from "./home-domain-request.module.css";
 
-const order = (name: string) =>
+const ask = (name: string) =>
   `https://wa.me/250782667888?text=${encodeURIComponent(`Hello Vizo, I would like to register ${name}. Please send me the price.`)}`;
 
-const examples = ["mybusiness.com", "kigalicoffee.rw", "mysalon.co.rw", "myshop.store", "mybrand.africa"];
-const endings = [".com", ".rw", ".co.rw", ".org", ".africa", ".store"];
-const facts = ["Live answers from the registries", "No business listing needed", "Price confirmed before you pay"];
+const examples = ["mybusiness.com", "kigalicoffee.rw", "mysalon.co.rw", "myshop.store", "mybrand.online"];
+const endings = [".com", ".rw", ".net", ".org", ".online", ".store"];
+const facts = ["Live answers from the registries", "No business listing needed", "Clear price, with the renewal price shown"];
 
 /** Types example names into the empty search box, once through the list. */
 function typeExamples(input: HTMLInputElement) {
@@ -38,22 +41,29 @@ function typeExamples(input: HTMLInputElement) {
 
 type Answers = Record<string, Record<string, DomainStatus>>;
 
-function OrderLink({ name, large = false }: { name: string; large?: boolean }) {
-  return (
-    <a
-      href={order(name)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Order ${name} on WhatsApp`}
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-semibold transition ${large ? "h-11 bg-teal-700 px-5 text-sm text-white hover:bg-teal-800" : "h-9 border border-teal-700 px-4 text-sm text-teal-800 hover:bg-teal-700 hover:text-white"}`}
-    >
-      {large ? "Order on WhatsApp" : "Order"}
-    </a>
-  );
+type Prices = Record<string, DomainPrice>;
+const endingOf = (name: string) => name.slice(name.indexOf(".") + 1);
+
+function BuyButton({ name, prices, large = false }: { name: string; prices: Prices; large?: boolean }) {
+  const cart = useCart();
+  const shape = `inline-flex shrink-0 items-center justify-center rounded-lg text-sm font-semibold transition ${large ? "h-11 px-5" : "h-9 px-4"}`;
+  if (!prices[endingOf(name)]) return <a href={ask(name)} target="_blank" rel="noopener noreferrer" aria-label={`Ask the price of ${name} on WhatsApp`} className={`${shape} border border-slate-300 text-slate-700 hover:border-teal-700 hover:text-teal-800`}>Ask price</a>;
+  if (cart.includes(name)) return <Link href="/cart" aria-label={`${name} is in your cart. View cart`} className={`${shape} gap-1.5 bg-emerald-100 text-emerald-900 hover:bg-emerald-200`}><Check aria-hidden="true" className="size-4" />View cart</Link>;
+  return <button type="button" disabled={cart.length >= cartLimit} onClick={() => addToCart(name)} aria-label={`Add ${name} to cart`} className={`${shape} disabled:opacity-50 ${large ? "bg-teal-700 text-white hover:bg-teal-800" : "border border-teal-700 text-teal-800 hover:bg-teal-700 hover:text-white"}`}>Add to cart</button>;
 }
 
-function Row({ name, status, index }: { name: string; status?: DomainStatus; index: number }) {
+function Price({ name, prices, large = false }: { name: string; prices: Prices; large?: boolean }) {
+  const price = prices[endingOf(name)];
+  if (!price) return null;
+  return <span className="block text-right leading-tight">
+    <span className={`block font-bold text-slate-950 ${large ? "text-xl" : "text-base"}`}>{usd(price.first)}</span>
+    <span className="block text-xs text-slate-600">{price.renewal === price.first ? "per year" : `then ${usd(price.renewal)}/yr`}</span>
+  </span>;
+}
+
+function Row({ name, status, index, prices }: { name: string; status?: DomainStatus; index: number; prices: Prices }) {
   const dot = name.indexOf(".");
+  const price = prices[endingOf(name)];
   return (
     <li className={`${motion.row} flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-5`} style={{ animationDelay: `${index * 35}ms` }}>
       <span className="flex min-w-0 items-center gap-3">
@@ -66,12 +76,18 @@ function Row({ name, status, index }: { name: string; status?: DomainStatus; ind
         <span className={`min-w-0 break-all ${status === "taken" ? "text-slate-500" : "text-slate-950"}`}>
           {name.slice(0, dot)}
           <strong className="font-bold">{name.slice(dot)}</strong>
+          {status === "available" && price ? (
+            <span className="block break-normal text-xs leading-5 text-slate-600 sm:hidden">
+              <strong className="text-sm text-slate-950">{usd(price.first)}</strong>{" "}
+              {price.renewal === price.first ? "per year" : `then ${usd(price.renewal)}/yr`}
+            </span>
+          ) : null}
         </span>
       </span>
       {status === "available" ? (
-        <span className="flex shrink-0 items-center gap-4">
-          <span className="hidden text-sm font-semibold text-emerald-700 sm:inline">Available</span>
-          <OrderLink name={name} />
+        <span className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <span className="hidden sm:block"><Price name={name} prices={prices} /></span>
+          <BuyButton name={name} prices={prices} />
         </span>
       ) : (
         <span className="shrink-0 text-sm text-slate-600">
@@ -82,8 +98,9 @@ function Row({ name, status, index }: { name: string; status?: DomainStatus; ind
   );
 }
 
-/** Live search from the public registries. Orders are completed by the team until online payment opens. */
-export function HomeDomainRequest() {
+/** Live search from the public registries, with prices and a cart. */
+export function HomeDomainRequest({ prices }: { prices: Prices }) {
+  const cart = useCart();
   const [text, setText] = useState("");
   const [answers, setAnswers] = useState<Answers>({});
   const [problem, setProblem] = useState<{ label: string; message: string } | null>(null);
@@ -310,7 +327,7 @@ export function HomeDomainRequest() {
                     {mainStatus === "available" ? "Good news, this name is available" : mainStatus === "taken" ? "This name is already taken. Try one below." : mainStatus === "unknown" ? "Could not check this name" : "Checking…"}
                   </p>
                 </div>
-                {mainStatus === "available" ? <OrderLink name={main} large /> : mainStatus ? null : <span aria-hidden="true" className={`${motion.checking} h-10 w-28 rounded-lg`} />}
+                {mainStatus === "available" ? <div className="flex items-center gap-4"><Price name={main} prices={prices} large /><BuyButton name={main} prices={prices} large /></div> : mainStatus ? null : <span aria-hidden="true" className={`${motion.checking} h-10 w-28 rounded-lg`} />}
               </div>
 
               <div className="max-h-[330px] overflow-y-auto" tabIndex={0} role="region" aria-label="Other names">
@@ -324,7 +341,7 @@ export function HomeDomainRequest() {
                       </label>
                     </div>
                     <ul className="divide-y divide-slate-100">
-                      {rows.map((name, index) => <Row key={name} name={name} status={known?.[name]} index={index} />)}
+                      {rows.map((name, index) => <Row key={name} name={name} status={known?.[name]} index={index} prices={prices} />)}
                     </ul>
                     {rows.length === 0 ? <p className="px-5 py-4 text-sm text-slate-600">No other ending is available for this name.</p> : null}
                   </>
@@ -333,14 +350,15 @@ export function HomeDomainRequest() {
                   <>
                     <p className="border-t border-slate-200 px-4 pt-3 text-sm font-semibold text-slate-700 sm:px-5">Similar names you can get</p>
                     <ul className="divide-y divide-slate-100">
-                      {ideas.map((name, index) => <Row key={name} name={name} status="available" index={index} />)}
+                      {ideas.map((name, index) => <Row key={name} name={name} status="available" index={index} prices={prices} />)}
                     </ul>
                   </>
                 ) : null}
               </div>
-              <p className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600 sm:px-5">
-                Orders open in WhatsApp. We confirm the name and price before you pay. Online payment is coming soon.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+                <p className="max-w-md text-xs leading-5 text-slate-600">Estimated prices in US dollars for one year. The final price is confirmed at checkout.</p>
+                {cart.length > 0 ? <Link href="/cart" className="inline-flex h-10 items-center rounded-lg bg-[#10104b] px-5 text-sm font-semibold text-white hover:bg-[#1b1b6b]">View cart ({cart.length})</Link> : null}
+              </div>
             </div>
           ) : (
             <>

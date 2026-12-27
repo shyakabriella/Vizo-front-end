@@ -10,9 +10,13 @@ const registries: Record<string, string> = {
   "co.rw": whois,
   net: "https://rdap.verisign.com/net/v1/domain/",
   org: "https://rdap.publicinterestregistry.org/rdap/domain/",
-  africa: "https://rdap.nic.africa/rdap/domain/",
   online: "https://rdap.radix.host/rdap/domain/",
   store: "https://rdap.radix.host/rdap/domain/",
+  site: "https://rdap.radix.host/rdap/domain/",
+  xyz: "https://rdap.centralnic.com/xyz/domain/",
+  app: "https://pubapi.registry.google/rdap/domain/",
+  dev: "https://pubapi.registry.google/rdap/domain/",
+  info: "https://rdap.identitydigital.services/rdap/domain/",
 };
 
 /** The .rw registry offers WHOIS; its RDAP address has no valid certificate. */
