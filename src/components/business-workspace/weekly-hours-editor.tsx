@@ -1,8 +1,12 @@
 "use client";
 
-import { Clock3, Copy, Plus, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Plus,
+  Trash2,
+} from "lucide-react";
 
-import type { OpeningDay, OpeningPeriod } from "@/types/opening-hour";
+import type { OpeningDay } from "@/types/opening-hour";
 
 interface WeeklyHoursEditorProps {
   days: OpeningDay[];
@@ -10,14 +14,7 @@ interface WeeklyHoursEditorProps {
   onChange: (days: OpeningDay[]) => void;
 }
 
-const displayOrder = [1, 2, 3, 4, 5, 6, 0];
-
-function makeDefaultPeriod(): OpeningPeriod {
-  return {
-    opens_at: "08:00",
-    closes_at: "18:00",
-  };
-}
+const orderedDays = [1, 2, 3, 4, 5, 6, 0];
 
 export function WeeklyHoursEditor({
   days,
@@ -29,75 +26,95 @@ export function WeeklyHoursEditor({
     updater: (day: OpeningDay) => OpeningDay,
   ) {
     onChange(
-      days.map((day) => (day.day_of_week === dayOfWeek ? updater(day) : day)),
+      days.map((day) =>
+        day.day_of_week === dayOfWeek
+          ? updater(day)
+          : day,
+      ),
     );
   }
 
-  function setClosed(dayOfWeek: number, isClosed: boolean) {
-    updateDay(dayOfWeek, (day) => ({
-      ...day,
-      is_closed: isClosed,
-      periods: isClosed
-        ? []
-        : day.periods.length > 0
-          ? day.periods
-          : [makeDefaultPeriod()],
-    }));
-  }
-
-  function updatePeriod(
-    dayOfWeek: number,
-    periodIndex: number,
-    field: keyof OpeningPeriod,
-    value: string,
-  ) {
-    updateDay(dayOfWeek, (day) => ({
-      ...day,
-      periods: day.periods.map((period, index) =>
-        index === periodIndex
-          ? {
-              ...period,
-              [field]: value,
-            }
-          : period,
-      ),
-    }));
-  }
-
-  function addPeriod(dayOfWeek: number) {
-    updateDay(dayOfWeek, (day) => {
-      if (day.periods.length >= 3) {
-        return day;
+  function toggleDay(day: OpeningDay) {
+    updateDay(day.day_of_week, (current) => {
+      if (current.is_closed) {
+        return {
+          ...current,
+          is_closed: false,
+          periods:
+            current.periods.length > 0
+              ? current.periods
+              : [
+                  {
+                    opens_at: "08:00",
+                    closes_at: "18:00",
+                  },
+                ],
+        };
       }
 
       return {
-        ...day,
-        periods: [
-          ...day.periods,
-          {
-            opens_at: "14:00",
-            closes_at: "18:00",
-          },
-        ],
+        ...current,
+        is_closed: true,
+        periods: [],
       };
     });
   }
 
-  function removePeriod(dayOfWeek: number, periodIndex: number) {
-    updateDay(dayOfWeek, (day) => {
-      if (day.periods.length <= 1) {
-        return day;
-      }
+  function updatePeriod(
+    day: OpeningDay,
+    periodIndex: number,
+    field: "opens_at" | "closes_at",
+    value: string,
+  ) {
+    updateDay(day.day_of_week, (current) => ({
+      ...current,
+      periods: current.periods.map(
+        (period, index) =>
+          index === periodIndex
+            ? {
+                ...period,
+                [field]: value,
+              }
+            : period,
+      ),
+    }));
+  }
+
+  function addPeriod(day: OpeningDay) {
+    updateDay(day.day_of_week, (current) => ({
+      ...current,
+      is_closed: false,
+      periods: [
+        ...current.periods,
+        {
+          opens_at: "09:00",
+          closes_at: "17:00",
+        },
+      ],
+    }));
+  }
+
+  function removePeriod(
+    day: OpeningDay,
+    periodIndex: number,
+  ) {
+    updateDay(day.day_of_week, (current) => {
+      const periods = current.periods.filter(
+        (_, index) => index !== periodIndex,
+      );
 
       return {
-        ...day,
-        periods: day.periods.filter((_, index) => index !== periodIndex),
+        ...current,
+        periods,
+        is_closed: periods.length === 0,
       };
     });
   }
 
   function copyMondayToWeekdays() {
-    const monday = days.find((day) => day.day_of_week === 1);
+    const monday = days.find(
+      (day) => day.day_of_week === 1,
+    );
 
     if (!monday) {
       return;
@@ -105,30 +122,49 @@ export function WeeklyHoursEditor({
 
     onChange(
       days.map((day) => {
-        if (day.day_of_week < 1 || day.day_of_week > 5) {
+        if (
+          day.day_of_week < 2 ||
+          day.day_of_week > 5
+        ) {
           return day;
         }
 
         return {
           ...day,
           is_closed: monday.is_closed,
-          periods: monday.periods.map((period) => ({ ...period })),
+          periods: monday.periods.map(
+            (period) => ({
+              ...period,
+            }),
+          ),
         };
       }),
     );
   }
 
-  const orderedDays = displayOrder
-    .map((dayNumber) => days.find((day) => day.day_of_week === dayNumber))
-    .filter((day): day is OpeningDay => day !== undefined);
+  const visibleDays = orderedDays
+    .map((dayOfWeek) =>
+      days.find(
+        (day) =>
+          day.day_of_week === dayOfWeek,
+      ),
+    )
+    .filter(
+      (day): day is OpeningDay =>
+        Boolean(day),
+    );
 
   return (
     <div>
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* Schedule header */}
+      <div className="flex flex-col gap-3 border-b border-[#edf0f5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-black text-slate-950">Weekly schedule</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Configure regular opening hours for this branch.
+          <h2 className="text-[14px] font-semibold text-slate-900">
+            Weekly schedule
+          </h2>
+
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            Configure the regular operating hours for this location.
           </p>
         </div>
 
@@ -136,126 +172,211 @@ export function WeeklyHoursEditor({
           type="button"
           disabled={disabled}
           onClick={copyMondayToWeekdays}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-black text-slate-700 transition hover:border-blue-200 hover:text-blue-600 disabled:opacity-50"
+          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-500 disabled:opacity-50"
         >
-          <Copy size={16} />
+          <Copy size={13} />
           Copy Monday to weekdays
         </button>
       </div>
 
-      <div className="divide-y divide-slate-200">
-        {orderedDays.map((day) => (
+      {/* Desktop column labels */}
+      <div className="hidden grid-cols-[130px_90px_minmax(0,1fr)_115px] border-b border-[#edf0f5] bg-slate-50/60 px-5 py-2.5 lg:grid">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          Day
+        </span>
+
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          Status
+        </span>
+
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          Business hours
+        </span>
+
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          Action
+        </span>
+      </div>
+
+      {/* Schedule rows */}
+      <div className="divide-y divide-[#edf0f5]">
+        {visibleDays.map((day) => (
           <div
             key={day.day_of_week}
-            className="grid gap-4 py-6 lg:grid-cols-[150px_130px_1fr]"
+            className="px-5 py-3"
           >
-            <div>
-              <p className="font-black text-slate-950">{day.day_name}</p>
-              <p className="mt-1 text-xs text-slate-400">
-                Day {day.day_of_week}
-              </p>
-            </div>
+            <div className="grid gap-3 lg:grid-cols-[130px_90px_minmax(0,1fr)_115px] lg:items-start">
+              {/* Day */}
+              <div className="flex items-center justify-between lg:block">
+                <div>
+                  <p className="text-[13px] font-semibold text-slate-800">
+                    {day.day_name}
+                  </p>
 
-            <label className="flex h-11 cursor-pointer items-center gap-3 rounded-xl bg-slate-50 px-4">
-              <input
-                type="checkbox"
-                checked={!day.is_closed}
-                disabled={disabled}
-                onChange={(event) =>
-                  setClosed(day.day_of_week, !event.target.checked)
-                }
-                className="size-4 accent-blue-600"
-              />
+                  <p className="mt-0.5 text-[10px] text-slate-400 lg:hidden">
+                    Business hours
+                  </p>
+                </div>
 
-              <span
-                className={`text-sm font-black ${
-                  day.is_closed ? "text-slate-500" : "text-emerald-700"
-                }`}
-              >
-                {day.is_closed ? "Closed" : "Open"}
-              </span>
-            </label>
-
-            {day.is_closed ? (
-              <div className="flex min-h-11 items-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 text-sm text-slate-500">
-                Closed all day
+                <span
+                  className={`lg:hidden rounded-md px-2 py-1 text-[10px] font-semibold ${
+                    day.is_closed
+                      ? "bg-slate-100 text-slate-500"
+                      : "bg-emerald-50 text-emerald-600"
+                  }`}
+                >
+                  {day.is_closed
+                    ? "Closed"
+                    : "Open"}
+                </span>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {day.periods.map((period, periodIndex) => (
-                  <div
-                    key={`${day.day_of_week}-${periodIndex}`}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center"
-                  >
-                    <div className="flex flex-1 items-center gap-2">
-                      <Clock3 className="shrink-0 text-blue-600" size={17} />
 
-                      <input
-                        type="time"
-                        value={period.opens_at}
-                        disabled={disabled}
-                        onChange={(event) =>
-                          updatePeriod(
-                            day.day_of_week,
-                            periodIndex,
-                            "opens_at",
-                            event.target.value,
-                          )
-                        }
-                        className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                      />
+              {/* Status */}
+              <div className="hidden lg:block">
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() =>
+                    toggleDay(day)
+                  }
+                  className={`inline-flex h-8 min-w-[72px] items-center justify-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition disabled:opacity-50 ${
+                    day.is_closed
+                      ? "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                      : "border-emerald-100 bg-emerald-50 text-emerald-600"
+                  }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      day.is_closed
+                        ? "bg-slate-300"
+                        : "bg-emerald-500"
+                    }`}
+                  />
 
-                      <span className="text-sm font-semibold text-slate-400">
-                        to
-                      </span>
+                  {day.is_closed
+                    ? "Closed"
+                    : "Open"}
+                </button>
+              </div>
 
-                      <input
-                        type="time"
-                        value={period.closes_at}
-                        disabled={disabled}
-                        onChange={(event) =>
-                          updatePeriod(
-                            day.day_of_week,
-                            periodIndex,
-                            "closes_at",
-                            event.target.value,
-                          )
-                        }
-                        className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                      />
-                    </div>
-
-                    {day.periods.length > 1 ? (
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() =>
-                          removePeriod(day.day_of_week, periodIndex)
-                        }
-                        className="grid size-10 shrink-0 place-items-center rounded-xl text-red-500 transition hover:bg-red-50 disabled:opacity-50"
-                        aria-label="Remove period"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    ) : null}
-                  </div>
-                ))}
-
-                {day.periods.length < 3 ? (
+              {/* Hours */}
+              <div className="min-w-0">
+                {day.is_closed ? (
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={() => addPeriod(day.day_of_week)}
-                    className="inline-flex items-center gap-2 text-sm font-black text-blue-600 disabled:opacity-50"
+                    onClick={() =>
+                      toggleDay(day)
+                    }
+                    className="flex h-9 w-full items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 text-left text-[11px] text-slate-400 transition hover:border-indigo-200 hover:text-indigo-500 disabled:opacity-50"
                   >
-                    <Plus size={16} />
-                    Add another period
+                    Closed all day — click to add opening hours
+                  </button>
+                ) : (
+                  <div className="space-y-2">
+                    {day.periods.map(
+                      (period, periodIndex) => (
+                        <div
+                          key={periodIndex}
+                          className="grid grid-cols-[minmax(0,1fr)_22px_minmax(0,1fr)_34px] items-center gap-2"
+                        >
+                          <input
+                            type="time"
+                            disabled={disabled}
+                            value={period.opens_at}
+                            onChange={(event) =>
+                              updatePeriod(
+                                day,
+                                periodIndex,
+                                "opens_at",
+                                event.target.value,
+                              )
+                            }
+                            className="h-9 min-w-0 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[12px] font-medium text-slate-700 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 disabled:bg-slate-50"
+                          />
+
+                          <span className="text-center text-[10px] text-slate-400">
+                            to
+                          </span>
+
+                          <input
+                            type="time"
+                            disabled={disabled}
+                            value={period.closes_at}
+                            onChange={(event) =>
+                              updatePeriod(
+                                day,
+                                periodIndex,
+                                "closes_at",
+                                event.target.value,
+                              )
+                            }
+                            className="h-9 min-w-0 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[12px] font-medium text-slate-700 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 disabled:bg-slate-50"
+                          />
+
+                          <button
+                            type="button"
+                            disabled={
+                              disabled ||
+                              day.periods.length === 1
+                            }
+                            onClick={() =>
+                              removePeriod(
+                                day,
+                                periodIndex,
+                              )
+                            }
+                            aria-label={`Remove ${day.day_name} period`}
+                            className="grid size-8 place-items-center rounded-lg text-slate-300 transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-20"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center gap-3 lg:justify-start">
+                {!day.is_closed ? (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() =>
+                      addPeriod(day)
+                    }
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-indigo-500 transition hover:bg-indigo-50 disabled:opacity-50"
+                  >
+                    <Plus size={13} />
+                    Add period
                   </button>
                 ) : null}
+
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() =>
+                    toggleDay(day)
+                  }
+                  className="text-[10px] font-medium text-slate-400 transition hover:text-indigo-500 lg:hidden"
+                >
+                  {day.is_closed
+                    ? "Mark open"
+                    : "Mark closed"}
+                </button>
               </div>
-            )}
+            </div>
           </div>
         ))}
+      </div>
+
+      {/* Footer helper */}
+      <div className="border-t border-[#edf0f5] bg-slate-50/50 px-5 py-2.5">
+        <p className="text-[10px] leading-4 text-slate-400">
+          Add more than one period when a business closes temporarily during the day and reopens later.
+        </p>
       </div>
     </div>
   );

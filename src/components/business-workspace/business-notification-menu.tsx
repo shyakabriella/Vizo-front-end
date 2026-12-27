@@ -46,7 +46,9 @@ export function BusinessNotificationMenu() {
   }, []);
 
   useEffect(() => {
-    void loadNotifications();
+    const initialLoad = window.setTimeout(() => {
+      void loadNotifications();
+    }, 0);
 
     const interval = window.setInterval(() => {
       void loadNotifications();
@@ -59,6 +61,7 @@ export function BusinessNotificationMenu() {
     window.addEventListener("vizo:notifications-changed", refreshNotifications);
 
     return () => {
+      window.clearTimeout(initialLoad);
       window.clearInterval(interval);
       window.removeEventListener(
         "vizo:notifications-changed",
@@ -109,12 +112,12 @@ export function BusinessNotificationMenu() {
         onClick={() => setOpen((current) => !current)}
         aria-label="Notifications"
         aria-expanded={open}
-        className="relative grid size-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-blue-200 hover:text-blue-700"
+        className="relative grid size-10 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
       >
         <Bell className="size-5" />
 
         {unreadCount > 0 ? (
-          <span className="absolute -right-1.5 -top-1.5 grid min-h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white ring-2 ring-white">
+          <span className="absolute -right-1.5 -top-1.5 grid min-h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white ring-2 ring-white">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}
@@ -129,10 +132,10 @@ export function BusinessNotificationMenu() {
             className="fixed inset-0 z-40 cursor-default"
           />
 
-          <div className="absolute right-0 top-14 z-50 w-[min(390px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/15">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="absolute right-0 top-14 z-50 w-[min(390px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-950/10">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
               <div>
-                <p className="font-black text-slate-950">Notifications</p>
+                <p className="text-sm font-semibold text-slate-950">Notifications</p>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {unreadCount} unread
                 </p>
@@ -143,7 +146,7 @@ export function BusinessNotificationMenu() {
                   type="button"
                   disabled={markingAll}
                   onClick={() => void readAll()}
-                  className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 disabled:opacity-50"
                 >
                   {markingAll ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -163,7 +166,7 @@ export function BusinessNotificationMenu() {
               ) : notifications.length === 0 ? (
                 <div className="px-6 py-12 text-center">
                   <Bell className="mx-auto size-8 text-slate-300" />
-                  <p className="mt-3 font-black text-slate-800">
+                  <p className="mt-3 text-sm font-semibold text-slate-800">
                     No notifications
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
@@ -180,7 +183,7 @@ export function BusinessNotificationMenu() {
                         void readNotification(notification);
                         setOpen(false);
                       }}
-                      className={`relative block px-5 py-4 transition hover:bg-slate-50 ${
+                      className={`relative block px-4 py-3.5 transition hover:bg-slate-50 ${
                         notification.is_read ? "bg-white" : "bg-blue-50/60"
                       }`}
                     >
@@ -188,7 +191,7 @@ export function BusinessNotificationMenu() {
                         <span className="absolute left-2 top-6 size-2 rounded-full bg-blue-600" />
                       ) : null}
 
-                      <p className="pr-4 text-sm font-black text-slate-900">
+                      <p className="pr-4 text-sm font-semibold text-slate-900">
                         {notificationTitle(notification)}
                       </p>
 
@@ -208,7 +211,7 @@ export function BusinessNotificationMenu() {
             <Link
               href="/dashboard/notifications"
               onClick={() => setOpen(false)}
-              className="block border-t border-slate-100 px-5 py-4 text-center text-sm font-black text-blue-600 transition hover:bg-slate-50"
+              className="block border-t border-slate-100 px-4 py-3 text-center text-sm font-semibold text-blue-600 transition hover:bg-slate-50"
             >
               View all notifications
             </Link>

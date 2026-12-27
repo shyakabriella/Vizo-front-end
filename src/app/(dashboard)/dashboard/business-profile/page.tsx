@@ -1,6 +1,12 @@
 "use client";
 
-import { Building2, LoaderCircle, Plus } from "lucide-react";
+import {
+  Building2,
+  CheckCircle2,
+  LoaderCircle,
+  Plus,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -94,11 +100,6 @@ export default function BusinessProfilePage() {
       await refreshBusinesses();
 
       setSuccess("Business profile updated successfully.");
-
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
     } catch (error) {
       setPageError(
         getBusinessError(error, "Unable to update the business profile."),
@@ -110,25 +111,72 @@ export default function BusinessProfilePage() {
 
   return (
     <>
-      {success ? (
-        <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-700">
-          {success}
-        </div>
-      ) : null}
-
       {pageError ? (
-        <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-bold text-red-700">
+        <div className="mx-auto mb-4 max-w-[1500px] rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] font-medium text-red-700">
           {pageError}
         </div>
       ) : null}
 
       <BusinessProfileForm
+        key={selectedBusiness.public_id}
         title={`Edit ${selectedBusiness.name}`}
         description="Keep your business information accurate and consistent across your website, public Vizo profile, search engines and AI platforms."
         submitLabel="Save profile"
         initialValues={initialValues}
         onSubmit={save}
       />
+
+      {success ? (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/30 px-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-success-title"
+        >
+          <button
+            type="button"
+            aria-label="Close confirmation"
+            onClick={() => setSuccess("")}
+            className="absolute inset-0 cursor-default"
+          />
+
+          <div className="relative z-10 w-full max-w-[390px] rounded-xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-950/10">
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              aria-label="Close"
+              className="absolute right-4 top-4 grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="grid size-11 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={22} />
+            </div>
+
+            <h2
+              id="profile-success-title"
+              className="mt-4 text-[18px] font-semibold text-slate-900"
+            >
+              Profile updated
+            </h2>
+
+            <p className="mt-2 text-[13px] leading-5 text-slate-500">
+              Your business information was saved successfully.
+            </p>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSuccess("")}
+                className="inline-flex h-9 items-center justify-center rounded-lg bg-indigo-500 px-5 text-[12px] font-semibold text-white transition hover:bg-indigo-600"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }

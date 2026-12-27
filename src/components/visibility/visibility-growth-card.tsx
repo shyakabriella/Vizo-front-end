@@ -432,7 +432,7 @@ export function VisibilityGrowthCard({
           description="Latest reliable AI checks. Provider failures or quota limits are shown as unavailable rather than interpreted as visibility decline."
         />
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <GrowthMetric
             icon={Sparkles}
             label="Gemini Native"
@@ -452,6 +452,13 @@ export function VisibilityGrowthCard({
             label="OpenAI Search"
             value={formatValue(current.openai_score, "/100")}
             change={changes.openai_score}
+          />
+
+          <GrowthMetric
+            icon={Search}
+            label="Tavily Search"
+            value={formatValue(current.tavily_score, "/100")}
+            change={changes.tavily_score}
           />
         </div>
 

@@ -1,20 +1,43 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import {
+  LoaderCircle,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useState,
+} from "react";
 
 import { AdminFooter } from "@/components/admin/admin-footer";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { useAuth } from "@/hooks/use-auth";
 
-export function AdminShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const { user, isLoading, logout } = useAuth();
-  const [navigationOpen, setNavigationOpen] = useState(false);
+export function AdminShell({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const router =
+    useRouter();
 
-  const isSuperAdmin = user?.roles.includes("super_admin") ?? false;
+  const {
+    user,
+    isLoading,
+    logout,
+  } = useAuth();
+
+  const [
+    navigationOpen,
+    setNavigationOpen,
+  ] = useState(false);
+
+  const isSuperAdmin =
+    user?.roles.includes(
+      "super_admin",
+    ) ?? false;
 
   useEffect(() => {
     if (isLoading) {
@@ -22,30 +45,47 @@ export function AdminShell({ children }: { children: ReactNode }) {
     }
 
     if (!user) {
-      router.replace("/login");
+      router.replace(
+        "/login",
+      );
       return;
     }
 
     if (!isSuperAdmin) {
-      router.replace("/dashboard");
+      router.replace(
+        "/dashboard",
+      );
     }
-  }, [isLoading, isSuperAdmin, router, user]);
+  }, [
+    isLoading,
+    isSuperAdmin,
+    router,
+    user,
+  ]);
 
   async function handleLogout() {
     await logout();
-    router.replace("/login");
+
+    router.replace(
+      "/login",
+    );
   }
 
-  if (isLoading || !user || !isSuperAdmin) {
+  if (
+    isLoading ||
+    !user ||
+    !isSuperAdmin
+  ) {
     return (
-      <div className="grid min-h-screen place-items-center bg-slate-50">
+      <div className="grid min-h-screen place-items-center bg-[#f6f7fb]">
         <div className="text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#10104b] text-white shadow-xl">
-            <Loader2 className="size-6 animate-spin" />
-          </span>
+          <LoaderCircle
+            className="mx-auto animate-spin text-indigo-500"
+            size={28}
+          />
 
-          <p className="mt-4 text-sm font-bold text-slate-600">
-            Preparing administration portal…
+          <p className="mt-3 text-[13px] text-slate-500">
+            Loading administration...
           </p>
         </div>
       </div>
@@ -57,17 +97,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <AdminSidebar
         user={user}
         open={navigationOpen}
-        onClose={() => setNavigationOpen(false)}
-        onLogout={handleLogout}
+        onClose={() =>
+          setNavigationOpen(
+            false,
+          )
+        }
+        onLogout={
+          handleLogout
+        }
       />
 
-      <div className="flex min-h-screen flex-col lg:pl-[290px]">
+      <div className="flex min-h-screen flex-col lg:pl-[252px]">
         <AdminHeader
           user={user}
-          onOpenNavigation={() => setNavigationOpen(true)}
+          onOpenNavigation={() =>
+            setNavigationOpen(
+              true,
+            )
+          }
         />
 
-        <div className="flex-1">{children}</div>
+        <main className="flex-1">
+          {children}
+        </main>
 
         <AdminFooter />
       </div>

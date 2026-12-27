@@ -39,11 +39,11 @@ const emptyPagination: BillingPagination = {
   total: 0,
 };
 
-function money(amount: string | number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
+function money(amount: string | number, currency = "RWF") {
+  return new Intl.NumberFormat("en-RW", {
     style: "currency",
     currency,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: currency === "RWF" ? 0 : 2,
   }).format(Number(amount || 0));
 }
 
@@ -74,7 +74,7 @@ function statusClass(status: string) {
 function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold capitalize ring-1 ring-inset ${statusClass(
+      className={`inline-flex rounded-md px-2 py-1 text-[10px] font-semibold capitalize ring-1 ring-inset ${statusClass(
         status,
       )}`}
     >
@@ -93,8 +93,8 @@ function Pagination({
   if (pagination.last_page <= 1) return null;
 
   return (
-    <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-slate-500">
+    <div className="flex flex-col gap-2 border-t border-[#edf0f5] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-[11px] text-slate-400">
         Page {pagination.current_page} of {pagination.last_page} ·{" "}
         {pagination.total} records
       </p>
@@ -104,7 +104,7 @@ function Pagination({
           type="button"
           disabled={pagination.current_page <= 1}
           onClick={() => onPageChange(pagination.current_page - 1)}
-          className="rounded-lg border border-slate-300 px-4 py-2 font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-9 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[11px] font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Previous
         </button>
@@ -113,7 +113,7 @@ function Pagination({
           type="button"
           disabled={pagination.current_page >= pagination.last_page}
           onClick={() => onPageChange(pagination.current_page + 1)}
-          className="rounded-lg border border-slate-300 px-4 py-2 font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-9 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[11px] font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
         </button>
@@ -198,11 +198,23 @@ export default function AdminBillingPage() {
   }, [page, provider, search, status, tab]);
 
   useEffect(() => {
-    void loadSummary();
+    const initialSummaryLoad = window.setTimeout(() => {
+      void loadSummary();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialSummaryLoad);
+    };
   }, [loadSummary]);
 
   useEffect(() => {
-    void loadTable();
+    const initialTableLoad = window.setTimeout(() => {
+      void loadTable();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialTableLoad);
+    };
   }, [loadTable]);
 
   function changeTab(nextTab: BillingTab) {
@@ -254,16 +266,16 @@ export default function AdminBillingPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] px-6 py-7 sm:px-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Revenue management
           </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+          <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
             Billing
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-slate-500">
             Monitor subscriptions, invoices, payment activity and outstanding
             balances.
           </p>
@@ -275,55 +287,66 @@ export default function AdminBillingPage() {
             void loadSummary();
             void loadTable();
           }}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[12px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600"
         >
-          <RefreshCw className="size-4" />
+          <RefreshCw size={14} />
           Refresh
         </button>
       </div>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          <AlertCircle className="mt-0.5 size-5 shrink-0" />
+        <div className="mt-5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
           <p>{error}</p>
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {loadingSummary
-          ? Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-white"
-              />
-            ))
-          : cards.map((card) => {
-              const Icon = card.icon;
+      <section className="mt-6 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="border-b border-[#edf0f5] px-4 py-3">
+          <h2 className="text-[14px] font-semibold text-slate-900">
+            Billing summary
+          </h2>
 
-              return (
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            Subscription, invoice and payment activity across Vizo.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4">
+          {loadingSummary
+            ? Array.from({ length: 4 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-[102px] animate-pulse border-r border-[#edf0f5] bg-slate-50/50"
+                />
+              ))
+            : cards.map((card, index) => (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className={`min-w-0 px-5 py-4 ${
+                    index > 0
+                      ? "border-l border-[#edf0f5]"
+                      : ""
+                  }`}
                 >
-                  <div
-                    className={`grid size-11 place-items-center rounded-xl ${card.color}`}
-                  >
-                    <Icon className="size-5" />
-                  </div>
-                  <p className="mt-4 text-sm font-bold text-slate-500">
+                  <p className="text-[11px] font-medium text-slate-400">
                     {card.label}
                   </p>
-                  <p className="mt-1 text-2xl font-black text-slate-950">
+
+                  <p className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-slate-900">
                     {card.value}
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">{card.detail}</p>
-                </div>
-              );
-            })}
-      </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-4 pt-4 sm:px-6">
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    {card.detail}
+                  </p>
+                </div>
+              ))}
+        </div>
+      </section>
+
+      <section className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="border-b border-[#edf0f5] px-4">
           <div className="flex gap-2 overflow-x-auto">
             {(
               [
@@ -336,9 +359,9 @@ export default function AdminBillingPage() {
                 key={value}
                 type="button"
                 onClick={() => changeTab(value)}
-                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-black ${
+                className={`inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-[12px] font-semibold ${
                   tab === value
-                    ? "border-blue-600 text-blue-700"
+                    ? "border-indigo-500 text-indigo-600"
                     : "border-transparent text-slate-500 hover:text-slate-900"
                 }`}
               >
@@ -349,21 +372,21 @@ export default function AdminBillingPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <form onSubmit={submitSearch} className="flex w-full max-w-lg gap-2">
+        <div className="flex flex-col gap-2 border-b border-[#edf0f5] p-3 lg:flex-row lg:items-center lg:justify-between">
+          <form onSubmit={submitSearch} className="flex w-full max-w-[620px] gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder={`Search ${tab}...`}
-                className="h-11 w-full rounded-xl border border-slate-300 pl-10 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="h-10 w-full rounded-lg border border-[#dfe3ec] bg-white pl-10 pr-3 text-[12px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
               />
             </div>
 
             <button
               type="submit"
-              className="h-11 rounded-xl bg-[#10104b] px-5 text-sm font-black text-white"
+              className="h-10 rounded-lg bg-indigo-500 px-4 text-[12px] font-semibold text-white hover:bg-indigo-600"
             >
               Search
             </button>
@@ -376,7 +399,7 @@ export default function AdminBillingPage() {
                 setStatus(event.target.value);
                 setPage(1);
               }}
-              className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
+              className="h-10 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[12px] font-medium text-slate-700 outline-none focus:border-indigo-300"
             >
               <option value="">All statuses</option>
 
@@ -422,57 +445,57 @@ export default function AdminBillingPage() {
                   setPage(1);
                 }}
                 placeholder="Provider"
-                className="h-11 w-32 rounded-xl border border-slate-300 px-3 text-sm outline-none"
+                className="h-10 w-36 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[12px] text-slate-700 outline-none focus:border-indigo-300"
               />
             ) : null}
           </div>
         </div>
 
         {loadingTable ? (
-          <div className="grid min-h-72 place-items-center">
+          <div className="grid min-h-[260px] place-items-center">
             <div className="text-center text-slate-500">
-              <Loader2 className="mx-auto size-7 animate-spin text-blue-600" />
-              <p className="mt-3 text-sm">Loading billing records...</p>
+              <Loader2 size={23} className="mx-auto animate-spin text-indigo-500" />
+              <p className="mt-3 text-[12px]">Loading billing records...</p>
             </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
             {tab === "subscriptions" ? (
-              <table className="min-w-[900px] w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <table className="w-full min-w-[900px] text-left text-[12px]">
+                <thead className="bg-slate-50/70 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                   <tr>
-                    <th className="px-6 py-4">Business</th>
-                    <th className="px-6 py-4">Plan</th>
-                    <th className="px-6 py-4">Price</th>
-                    <th className="px-6 py-4">Cycle</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Period ends</th>
+                    <th className="px-4 py-3">Business</th>
+                    <th className="px-4 py-3">Plan</th>
+                    <th className="px-4 py-3">Price</th>
+                    <th className="px-4 py-3">Cycle</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Period ends</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#edf0f5]">
                   {subscriptions.map((item) => (
                     <tr key={item.public_id} className="hover:bg-slate-50/70">
-                      <td className="px-6 py-4">
-                        <p className="font-black text-slate-900">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">
                           {item.business.name}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-0.5 text-[10px] text-slate-400">
                           {item.business.owner_email ?? "No owner email"}
                         </p>
                       </td>
-                      <td className="px-6 py-4 font-bold text-slate-700">
+                      <td className="px-4 py-3 font-medium text-slate-700">
                         {item.plan.name}
                       </td>
-                      <td className="px-6 py-4 font-black text-slate-900">
+                      <td className="px-4 py-3 font-semibold text-slate-900">
                         {money(item.price, item.currency)}
                       </td>
-                      <td className="px-6 py-4 capitalize text-slate-600">
+                      <td className="px-4 py-3 capitalize text-slate-600">
                         {item.billing_cycle}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="px-6 py-4 text-slate-600">
+                      <td className="px-4 py-3 text-slate-600">
                         {dateTime(item.current_period_ends_at)}
                       </td>
                     </tr>
@@ -482,34 +505,34 @@ export default function AdminBillingPage() {
             ) : null}
 
             {tab === "invoices" ? (
-              <table className="min-w-[980px] w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <table className="w-full min-w-[980px] text-left text-[12px]">
+                <thead className="bg-slate-50/70 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                   <tr>
-                    <th className="px-6 py-4">Invoice</th>
-                    <th className="px-6 py-4">Business</th>
-                    <th className="px-6 py-4">Total</th>
-                    <th className="px-6 py-4">Paid</th>
-                    <th className="px-6 py-4">Due</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Issued</th>
+                    <th className="px-4 py-3">Invoice</th>
+                    <th className="px-4 py-3">Business</th>
+                    <th className="px-4 py-3">Total</th>
+                    <th className="px-4 py-3">Paid</th>
+                    <th className="px-4 py-3">Due</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Issued</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#edf0f5]">
                   {invoices.map((item) => (
                     <tr key={item.public_id} className="hover:bg-slate-50/70">
-                      <td className="px-6 py-4">
-                        <p className="font-black text-slate-900">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">
                           {item.invoice_number}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-0.5 text-[10px] text-slate-400">
                           {item.plan?.name ?? "No plan"}
                         </p>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <p className="font-bold text-slate-800">
                           {item.business.name}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-0.5 text-[10px] text-slate-400">
                           {item.business.owner_email}
                         </p>
                       </td>
@@ -519,13 +542,13 @@ export default function AdminBillingPage() {
                       <td className="px-6 py-4 text-emerald-700">
                         {money(item.amount_paid, item.currency)}
                       </td>
-                      <td className="px-6 py-4 font-black text-slate-900">
+                      <td className="px-4 py-3 font-semibold text-slate-900">
                         {money(item.amount_due, item.currency)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="px-6 py-4 text-slate-600">
+                      <td className="px-4 py-3 text-slate-600">
                         {dateTime(item.issued_at)}
                       </td>
                     </tr>
@@ -536,34 +559,34 @@ export default function AdminBillingPage() {
 
             {tab === "transactions" ? (
               <table className="min-w-[1160px] w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-slate-50/70 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                   <tr>
-                    <th className="px-6 py-4">Reference</th>
-                    <th className="px-6 py-4">Business</th>
-                    <th className="px-6 py-4">Provider</th>
-                    <th className="px-6 py-4">Method</th>
-                    <th className="px-6 py-4">Amount</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Date</th>
-                    <th className="px-6 py-4">Actions</th>
+                    <th className="px-4 py-3">Reference</th>
+                    <th className="px-4 py-3">Business</th>
+                    <th className="px-4 py-3">Provider</th>
+                    <th className="px-4 py-3">Method</th>
+                    <th className="px-4 py-3">Amount</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#edf0f5]">
                   {transactions.map((item) => (
                     <tr key={item.public_id} className="hover:bg-slate-50/70">
-                      <td className="px-6 py-4">
-                        <p className="font-black text-slate-900">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">
                           {item.reference}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-0.5 text-[10px] text-slate-400">
                           {item.invoice_number ?? "No invoice"}
                         </p>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <p className="font-bold text-slate-800">
                           {item.business.name}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-0.5 text-[10px] text-slate-400">
                           {item.customer_email ??
                             item.business.owner_email ??
                             "—"}
@@ -575,16 +598,16 @@ export default function AdminBillingPage() {
                       <td className="px-6 py-4 capitalize text-slate-700">
                         {item.payment_method?.replaceAll("_", " ") ?? "—"}
                       </td>
-                      <td className="px-6 py-4 font-black text-slate-900">
+                      <td className="px-4 py-3 font-semibold text-slate-900">
                         {money(item.amount, item.currency)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="px-6 py-4 text-slate-600">
+                      <td className="px-4 py-3 text-slate-600">
                         {dateTime(item.created_at)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <AdminManualPaymentReviewButton
                           transaction={item}
                           onReviewed={() => {

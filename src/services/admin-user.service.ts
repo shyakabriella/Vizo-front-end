@@ -53,6 +53,18 @@ export const adminUserService = {
     return response.data.data.user;
   },
 
+  async update(id: number, fields: Pick<AdminUser, "name" | "email" | "phone">) {
+    const response = await api.patch<AdminUserDetailResponse>(`/admin/users/${id}`, fields);
+    return response.data.data.user;
+  },
+
+  async sendReset(user: AdminUser) {
+    const response = await api.post<{ message: string }>(
+      `/admin/users/${user.id}/password-reset`, { email: user.email },
+    );
+    return response.data.message;
+  },
+
   async updateStatus(
     userId: number,
     isActive: boolean,

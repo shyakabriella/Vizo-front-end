@@ -1,14 +1,11 @@
 "use client";
 
+import { AdminCommerceActivation } from "@/features/commerce/admin-activation";
 import {
-  Ban,
   Building2,
   CalendarDays,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  CircleAlert,
-  CreditCard,
   Eye,
   Globe2,
   Loader2,
@@ -17,13 +14,15 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
-  ShieldCheck,
-  Store,
-  UserRound,
+  ShieldAlert,
   X,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import {
   getAdminBusiness,
@@ -34,800 +33,1432 @@ import {
 } from "@/services/admin-business.service";
 import type {
   AdminBusiness,
-  AdminBusinessPagination,
-  AdminBusinessStatus,
+  AdminBusinessFilters,
 } from "@/types/admin-business";
 
-const emptyPagination: AdminBusinessPagination = {
-  current_page: 1,
-  last_page: 1,
-  per_page: 15,
-  total: 0,
-};
-
-const statusFilters: Array<{
+const statuses: Array<{
   label: string;
-  value: AdminBusinessStatus | "";
+  value: AdminBusinessFilters["status"];
 }> = [
-  { label: "All businesses", value: "" },
-  { label: "Published", value: "published" },
-  { label: "Draft", value: "draft" },
-  { label: "Suspended", value: "suspended" },
+  {
+    label: "All businesses",
+    value: "",
+  },
+  {
+    label: "Published",
+    value: "published",
+  },
+  {
+    label: "Draft",
+    value: "draft",
+  },
+  {
+    label: "Suspended",
+    value: "suspended",
+  },
 ];
 
-function formatDate(value: string | null): string {
+interface Pagination {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+function formatDate(
+  value?: string | null,
+): string {
   if (!value) {
-    return "Not available";
+    return "—";
   }
 
-  const date = new Date(value);
+  const parsed = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
-    return "Not available";
+  if (
+    Number.isNaN(
+      parsed.getTime(),
+    )
+  ) {
+    return value;
   }
 
-  return new Intl.DateTimeFormat("en", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    "en",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  ).format(parsed);
 }
 
-function statusClasses(status: AdminBusinessStatus): string {
-  if (status === "published") {
-    return "bg-emerald-50 text-emerald-700 ring-emerald-600/15";
-  }
+function StatusBadge({
+  status,
+}: {
+  status: AdminBusiness["status"];
+}) {
+  const style = {
+    published:
+      "bg-emerald-50 text-emerald-600",
+    draft:
+      "bg-amber-50 text-amber-600",
+    suspended:
+      "bg-red-50 text-red-600",
+  }[status];
 
-  if (status === "suspended") {
-    return "bg-rose-50 text-rose-700 ring-rose-600/15";
-  }
-
-  return "bg-amber-50 text-amber-700 ring-amber-600/15";
-}
-
-function StatusBadge({ status }: { status: AdminBusinessStatus }) {
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ring-inset ${statusClasses(
-        status,
-      )}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold ${style}`}
     >
-      {status}
+      <span
+        className={`size-1.5 rounded-full ${
+          status ===
+          "published"
+            ? "bg-emerald-500"
+            : status ===
+                "suspended"
+              ? "bg-red-500"
+              : "bg-amber-500"
+        }`}
+      />
+
+      {status
+        .charAt(0)
+        .toUpperCase() +
+        status.slice(1)}
     </span>
   );
 }
 
-interface DetailItemProps {
-  icon: LucideIcon;
-  label: string;
-  value: string | null | undefined;
+function BusinessIcon() {
+  return (
+    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-500">
+      <Building2
+        size={16}
+        strokeWidth={1.8}
+      />
+    </span>
+  );
 }
 
-function DetailItem({ icon: Icon, label, value }: DetailItemProps) {
+function DetailRow({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Mail;
+  label: string;
+  value: string;
+}) {
   return (
-    <div className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700">
-        <Icon className="size-5" />
-      </span>
+    <div className="border-b border-[#edf0f5] py-3 last:border-b-0">
+      <div className="flex items-start gap-3">
+        <Icon
+          size={14}
+          className="mt-0.5 shrink-0 text-slate-400"
+        />
 
-      <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-          {label}
-        </p>
-        <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-          {value || "Not available"}
-        </p>
+        <div className="min-w-0">
+          <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate-400">
+            {label}
+          </p>
+
+          <p className="mt-1 break-words text-[12px] font-medium text-slate-700">
+            {value}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BusinessDetailsModal({
+  business,
+  loading,
+  onClose,
+  onAction,
+}: {
+  business: AdminBusiness | null;
+  loading: boolean;
+  onClose: () => void;
+  onAction: (
+    business: AdminBusiness,
+  ) => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/35 p-4 backdrop-blur-[2px]">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-[760px] overflow-y-auto rounded-xl bg-white shadow-xl">
+        <div className="flex items-start justify-between border-b border-[#e5e8ef] px-5 py-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-500">
+              Business account
+            </p>
+
+            <h2 className="mt-1 text-[18px] font-semibold text-slate-900">
+              Business information
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {loading ||
+        !business ? (
+          <div className="grid min-h-[390px] place-items-center">
+            <Loader2
+              size={24}
+              className="animate-spin text-indigo-500"
+            />
+          </div>
+        ) : (
+          <>
+            <div className="px-5 py-4">
+              <div className="flex items-start gap-3 border-b border-[#edf0f5] pb-4">
+                <BusinessIcon />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[16px] font-semibold text-slate-900">
+                      {
+                        business.name
+                      }
+                    </h3>
+
+                    <StatusBadge
+                      status={
+                        business.status
+                      }
+                    />
+                  </div>
+
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    {
+                      business.public_id
+                    }
+                  </p>
+
+                  {business.description ? (
+                    <p className="mt-2 line-clamp-2 max-w-2xl text-[12px] leading-5 text-slate-500">
+                      {
+                        business.description
+                      }
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="grid gap-x-6 sm:grid-cols-2">
+                <DetailRow
+                  icon={Building2}
+                  label="Business type"
+                  value={
+                    business.type
+                      ?.name ||
+                    "Not assigned"
+                  }
+                />
+
+                <DetailRow
+                  icon={Mail}
+                  label="Owner"
+                  value={
+                    business.owner
+                      ?.name ||
+                    "Not available"
+                  }
+                />
+
+                <DetailRow
+                  icon={Mail}
+                  label="Owner email"
+                  value={
+                    business.owner
+                      ?.email ||
+                    "Not available"
+                  }
+                />
+
+                <DetailRow
+                  icon={Mail}
+                  label="Business email"
+                  value={
+                    business.email ||
+                    "Not provided"
+                  }
+                />
+
+                <DetailRow
+                  icon={Phone}
+                  label="Phone"
+                  value={
+                    business.phone ||
+                    "Not provided"
+                  }
+                />
+
+                <DetailRow
+                  icon={Globe2}
+                  label="Website"
+                  value={
+                    business.website ||
+                    "Not provided"
+                  }
+                />
+
+                <DetailRow
+                  icon={Globe2}
+                  label="Publication"
+                  value={
+                    business
+                      .publication
+                      ?.status ||
+                    "Not configured"
+                  }
+                />
+
+                <DetailRow
+                  icon={Building2}
+                  label="Subscription"
+                  value={
+                    business
+                      .subscription
+                      ?.plan ||
+                    "No active plan"
+                  }
+                />
+
+                <DetailRow
+                  icon={CalendarDays}
+                  label="Created"
+                  value={formatDate(
+                    business.created_at,
+                  )}
+                />
+
+                <DetailRow
+                  icon={CalendarDays}
+                  label="Published"
+                  value={formatDate(
+                    business.published_at,
+                  )}
+                />
+              </div>
+            </div>
+
+            <AdminCommerceActivation key={business.public_id} business={business.public_id} />
+            <div className="flex items-center justify-between border-t border-[#e5e8ef] bg-slate-50/60 px-5 py-3.5">
+              <p className="text-[11px] text-slate-400">
+                {
+                  business.currency
+                }{" "}
+                ·{" "}
+                {
+                  business.timezone
+                }
+              </p>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="h-9 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[12px] font-semibold text-slate-600"
+                >
+                  Close
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAction(
+                      business,
+                    )
+                  }
+                  className={`inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[12px] font-semibold ${
+                    business.status ===
+                    "suspended"
+                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                      : "bg-red-50 text-red-600 hover:bg-red-100"
+                  }`}
+                >
+                  {business.status ===
+                  "suspended" ? (
+                    <RotateCcw
+                      size={14}
+                    />
+                  ) : (
+                    <ShieldAlert
+                      size={14}
+                    />
+                  )}
+
+                  {business.status ===
+                  "suspended"
+                    ? "Reactivate"
+                    : "Suspend"}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
 export default function AdminBusinessesPage() {
-  const [businesses, setBusinesses] = useState<AdminBusiness[]>([]);
-  const [pagination, setPagination] =
-    useState<AdminBusinessPagination>(emptyPagination);
+  const [
+    businesses,
+    setBusinesses,
+  ] =
+    useState<
+      AdminBusiness[]
+    >([]);
 
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<AdminBusinessStatus | "">("");
+  const [
+    pagination,
+    setPagination,
+  ] =
+    useState<Pagination>({
+      current_page: 1,
+      last_page: 1,
+      per_page: 15,
+      total: 0,
+    });
 
-  const [selectedBusiness, setSelectedBusiness] =
-    useState<AdminBusiness | null>(null);
+  const [
+    search,
+    setSearch,
+  ] = useState("");
 
-  const [loading, setLoading] = useState(true);
-  const [detailsLoading, setDetailsLoading] = useState(false);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [
+    status,
+    setStatus,
+  ] =
+    useState<
+      AdminBusinessFilters["status"]
+    >("");
 
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [
+    filters,
+    setFilters,
+  ] =
+    useState<AdminBusinessFilters>({
+      page: 1,
+      per_page: 15,
+    });
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
+
+  const [
+    refreshing,
+    setRefreshing,
+  ] = useState(false);
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+  const [
+    success,
+    setSuccess,
+  ] = useState("");
+
+  const [
+    selectedBusiness,
+    setSelectedBusiness,
+  ] =
+    useState<AdminBusiness | null>(
+      null,
+    );
+
+  const [
+    detailsOpen,
+    setDetailsOpen,
+  ] = useState(false);
+
+  const [
+    detailsLoading,
+    setDetailsLoading,
+  ] = useState(false);
+
+  const [
+    confirmBusiness,
+    setConfirmBusiness,
+  ] =
+    useState<AdminBusiness | null>(
+      null,
+    );
+
+  const [
+    actionLoading,
+    setActionLoading,
+  ] = useState(false);
+
+  const loadBusinesses =
+    useCallback(
+      async (
+        currentFilters: AdminBusinessFilters,
+        refresh = false,
+      ) => {
+        try {
+          if (refresh) {
+            setRefreshing(
+              true,
+            );
+          } else {
+            setLoading(true);
+          }
+
+          setError("");
+
+          const result =
+            await getAdminBusinesses(
+              currentFilters,
+            );
+
+          setBusinesses(
+            result.businesses,
+          );
+
+          setPagination(
+            result.pagination,
+          );
+        } catch (
+          requestError
+        ) {
+          setError(
+            getAdminBusinessError(
+              requestError,
+              "Unable to load businesses.",
+            ),
+          );
+        } finally {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      },
+      [],
+    );
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setSearch(searchInput.trim());
-    }, 400);
+    const timer =
+      window.setTimeout(
+        () => {
+          void loadBusinesses(
+            filters,
+          );
+        },
+        0,
+      );
 
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
+    return () => {
+      window.clearTimeout(
+        timer,
+      );
+    };
+  }, [
+    filters,
+    loadBusinesses,
+  ]);
 
-  const loadBusinesses = useCallback(
-    async (page = 1) => {
-      setLoading(true);
-      setError("");
+  function submitSearch(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
 
-      try {
-        const data = await getAdminBusinesses({
-          search,
-          status,
-          page,
-          per_page: 15,
-        });
+    setFilters(
+      (current) => ({
+        ...current,
+        search:
+          search.trim() ||
+          undefined,
+        status:
+          status ||
+          undefined,
+        page: 1,
+      }),
+    );
+  }
 
-        setBusinesses(data.businesses);
-        setPagination(data.pagination);
-      } catch (requestError) {
-        setError(
-          getAdminBusinessError(requestError, "Unable to load businesses."),
-        );
-      } finally {
-        setLoading(false);
-      }
-    },
-    [search, status],
-  );
+  function changeStatus(
+    nextStatus: AdminBusinessFilters["status"],
+  ) {
+    setStatus(nextStatus);
 
-  useEffect(() => {
-    void loadBusinesses(1);
-  }, [loadBusinesses]);
+    setFilters(
+      (current) => ({
+        ...current,
+        search:
+          search.trim() ||
+          undefined,
+        status:
+          nextStatus ||
+          undefined,
+        page: 1,
+      }),
+    );
+  }
 
-  async function openBusiness(publicId: string) {
+  function changePage(
+    page: number,
+  ) {
+    if (
+      page < 1 ||
+      page >
+        pagination.last_page ||
+      page ===
+        pagination.current_page
+    ) {
+      return;
+    }
+
+    setFilters(
+      (current) => ({
+        ...current,
+        page,
+      }),
+    );
+  }
+
+  async function openDetails(
+    publicId: string,
+  ) {
+    setDetailsOpen(true);
     setDetailsLoading(true);
-    setError("");
-
-    try {
-      const business = await getAdminBusiness(publicId);
-      setSelectedBusiness(business);
-    } catch (requestError) {
-      setError(
-        getAdminBusinessError(requestError, "Unable to load business details."),
-      );
-    } finally {
-      setDetailsLoading(false);
-    }
-  }
-
-  async function suspendBusiness(business: AdminBusiness) {
-    const confirmed = window.confirm(
-      `Suspend ${business.name}? Its active publication will be paused.`,
+    setSelectedBusiness(
+      null,
     );
 
-    if (!confirmed) {
-      return;
-    }
-
-    setActionLoading(business.public_id);
-    setError("");
-    setMessage("");
-
     try {
-      const response = await suspendAdminBusiness(business.public_id);
+      const business =
+        await getAdminBusiness(
+          publicId,
+        );
 
-      setMessage(response.message ?? "Business suspended successfully.");
-      setSelectedBusiness(response.data.business);
-
-      await loadBusinesses(pagination.current_page);
-    } catch (requestError) {
-      setError(
-        getAdminBusinessError(requestError, "Unable to suspend the business."),
+      setSelectedBusiness(
+        business,
       );
-    } finally {
-      setActionLoading(null);
-    }
-  }
+    } catch (
+      requestError
+    ) {
+      setDetailsOpen(false);
 
-  async function reactivateBusiness(business: AdminBusiness) {
-    const confirmed = window.confirm(
-      `Reactivate ${business.name}? It will return to draft status.`,
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setActionLoading(business.public_id);
-    setError("");
-    setMessage("");
-
-    try {
-      const response = await reactivateAdminBusiness(business.public_id);
-
-      setMessage(response.message ?? "Business reactivated successfully.");
-      setSelectedBusiness(response.data.business);
-
-      await loadBusinesses(pagination.current_page);
-    } catch (requestError) {
       setError(
         getAdminBusinessError(
           requestError,
-          "Unable to reactivate the business.",
+          "Unable to load business information.",
         ),
       );
     } finally {
-      setActionLoading(null);
+      setDetailsLoading(
+        false,
+      );
     }
   }
 
-  function resetFilters() {
-    setSearchInput("");
-    setSearch("");
-    setStatus("");
+  async function updateStatus() {
+    if (!confirmBusiness) {
+      return;
+    }
+
+    const business =
+      confirmBusiness;
+
+    try {
+      setActionLoading(
+        true,
+      );
+
+      setError("");
+      setSuccess("");
+
+      if (
+        business.status ===
+        "suspended"
+      ) {
+        await reactivateAdminBusiness(
+          business.public_id,
+        );
+
+        setSuccess(
+          `${business.name} was reactivated successfully.`,
+        );
+      } else {
+        await suspendAdminBusiness(
+          business.public_id,
+        );
+
+        setSuccess(
+          `${business.name} was suspended successfully.`,
+        );
+      }
+
+      setConfirmBusiness(
+        null,
+      );
+
+      await loadBusinesses(
+        filters,
+        true,
+      );
+
+      if (
+        detailsOpen &&
+        selectedBusiness
+          ?.public_id ===
+          business.public_id
+      ) {
+        const refreshed =
+          await getAdminBusiness(
+            business.public_id,
+          );
+
+        setSelectedBusiness(
+          refreshed,
+        );
+      }
+    } catch (
+      requestError
+    ) {
+      setError(
+        getAdminBusinessError(
+          requestError,
+          "Unable to update the business.",
+        ),
+      );
+
+      setConfirmBusiness(
+        null,
+      );
+    } finally {
+      setActionLoading(
+        false,
+      );
+    }
   }
 
   return (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-3xl bg-[#10104b] px-5 py-7 text-white shadow-xl sm:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <main className="px-6 py-7 sm:px-8">
+      <div className="mx-auto w-full max-w-[1500px]">
+        {/* HEADER */}
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-200">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
               Business management
             </p>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
               Vizo businesses
             </h1>
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">
-              Review registered businesses, monitor publication and subscription
-              status, and control suspended accounts.
+            <p className="mt-1.5 text-[13px] text-slate-500">
+              Review registered businesses, publication status and account access.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 rounded-2xl bg-white/10 px-5 py-4 backdrop-blur-sm">
-            <span className="grid size-12 place-items-center rounded-2xl bg-white text-[#10104b]">
-              <Building2 className="size-6" />
-            </span>
-
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
-                Total businesses
-              </p>
-              <p className="text-2xl font-black">{pagination.total}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {message ? (
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="size-5" />
-            {message}
-          </span>
-
           <button
             type="button"
-            onClick={() => setMessage("")}
-            aria-label="Close message"
+            disabled={
+              refreshing
+            }
+            onClick={() =>
+              void loadBusinesses(
+                filters,
+                true,
+              )
+            }
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[12px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
           >
-            <X className="size-4" />
-          </button>
-        </div>
-      ) : null}
-
-      {error ? (
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
-          <span className="flex items-center gap-2">
-            <CircleAlert className="size-5" />
-            {error}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setError("")}
-            aria-label="Close error"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      ) : null}
-
-      <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-xl">
-            <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-
-            <input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search business, owner email or business ID"
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+            <RefreshCw
+              size={14}
+              className={
+                refreshing
+                  ? "animate-spin"
+                  : ""
+              }
             />
-          </div>
 
-          <div className="flex flex-wrap gap-2">
-            {statusFilters.map((filter) => (
-              <button
-                key={filter.label}
-                type="button"
-                onClick={() => setStatus(filter.value)}
-                className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                  status === filter.value
-                    ? "bg-[#10104b] text-white shadow-md"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {filter.label}
-              </button>
-            ))}
-
-            {(search || status) && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
-              >
-                <RefreshCw className="size-4" />
-                Reset
-              </button>
-            )}
-          </div>
+            Refresh
+          </button>
         </div>
-      </section>
 
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        {loading ? (
-          <div className="grid min-h-72 place-items-center">
-            <div className="text-center">
-              <Loader2 className="mx-auto size-8 animate-spin text-blue-600" />
-              <p className="mt-3 text-sm font-semibold text-slate-500">
-                Loading businesses...
-              </p>
-            </div>
-          </div>
-        ) : businesses.length === 0 ? (
-          <div className="grid min-h-72 place-items-center px-5 text-center">
-            <div>
-              <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-slate-100 text-slate-400">
-                <Store className="size-8" />
-              </span>
-
-              <h2 className="mt-4 text-xl font-black text-slate-900">
-                No businesses found
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                Try changing the search or status filter.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full">
-                <thead className="bg-slate-50 text-left">
-                  <tr className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-4">Business</th>
-                    <th className="px-6 py-4">Owner</th>
-                    <th className="px-6 py-4">Type</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Subscription</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-slate-100">
-                  {businesses.map((business) => (
-                    <tr
-                      key={business.public_id}
-                      className="transition hover:bg-slate-50/70"
-                    >
-                      <td className="px-6 py-5">
-                        <div className="flex items-center gap-3">
-                          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700">
-                            <Building2 className="size-5" />
-                          </span>
-
-                          <div>
-                            <p className="font-black text-slate-900">
-                              {business.name}
-                            </p>
-                            <p className="mt-1 text-xs text-slate-400">
-                              {business.public_id}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-6 py-5">
-                        <p className="text-sm font-bold text-slate-700">
-                          {business.owner?.name ?? "No owner"}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-400">
-                          {business.owner?.email ?? "No email"}
-                        </p>
-                      </td>
-
-                      <td className="px-6 py-5 text-sm font-semibold text-slate-600">
-                        {business.type?.name ?? "Not assigned"}
-                      </td>
-
-                      <td className="px-6 py-5">
-                        <StatusBadge status={business.status} />
-                      </td>
-
-                      <td className="px-6 py-5">
-                        <p className="text-sm font-bold text-slate-700">
-                          {business.subscription?.plan ?? "No plan"}
-                        </p>
-                        <p className="mt-1 text-xs capitalize text-slate-400">
-                          {business.subscription?.status ?? "Not subscribed"}
-                        </p>
-                      </td>
-
-                      <td className="px-6 py-5">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void openBusiness(business.public_id)
-                            }
-                            className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
-                            aria-label={`View ${business.name}`}
-                          >
-                            <Eye className="size-4" />
-                          </button>
-
-                          {business.status === "suspended" ? (
-                            <button
-                              type="button"
-                              disabled={actionLoading === business.public_id}
-                              onClick={() => void reactivateBusiness(business)}
-                              className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
-                              aria-label={`Reactivate ${business.name}`}
-                            >
-                              {actionLoading === business.public_id ? (
-                                <Loader2 className="size-4 animate-spin" />
-                              ) : (
-                                <RotateCcw className="size-4" />
-                              )}
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={actionLoading === business.public_id}
-                              onClick={() => void suspendBusiness(business)}
-                              className="grid size-10 place-items-center rounded-xl bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
-                              aria-label={`Suspend ${business.name}`}
-                            >
-                              {actionLoading === business.public_id ? (
-                                <Loader2 className="size-4 animate-spin" />
-                              ) : (
-                                <Ban className="size-4" />
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="divide-y divide-slate-100 lg:hidden">
-              {businesses.map((business) => (
-                <article key={business.public_id} className="p-5">
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700">
-                      <Building2 className="size-5" />
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="truncate font-black text-slate-900">
-                          {business.name}
-                        </h2>
-                        <StatusBadge status={business.status} />
-                      </div>
-
-                      <p className="mt-1 text-xs text-slate-400">
-                        {business.public_id}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <p className="text-xs font-bold uppercase text-slate-400">
-                        Owner
-                      </p>
-                      <p className="mt-1 truncate font-semibold text-slate-700">
-                        {business.owner?.name ?? "No owner"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-bold uppercase text-slate-400">
-                        Type
-                      </p>
-                      <p className="mt-1 truncate font-semibold text-slate-700">
-                        {business.type?.name ?? "Not assigned"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void openBusiness(business.public_id)}
-                      className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 text-sm font-bold text-slate-700"
-                    >
-                      <Eye className="size-4" />
-                      View
-                    </button>
-
-                    {business.status === "suspended" ? (
-                      <button
-                        type="button"
-                        disabled={actionLoading === business.public_id}
-                        onClick={() => void reactivateBusiness(business)}
-                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-50 text-sm font-bold text-emerald-700 disabled:opacity-50"
-                      >
-                        <RotateCcw className="size-4" />
-                        Reactivate
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={actionLoading === business.public_id}
-                        onClick={() => void suspendBusiness(business)}
-                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-rose-50 text-sm font-bold text-rose-700 disabled:opacity-50"
-                      >
-                        <Ban className="size-4" />
-                        Suspend
-                      </button>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-
-        {!loading && pagination.total > 0 ? (
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-semibold text-slate-500">
-              Page {pagination.current_page} of {pagination.last_page} ·{" "}
-              {pagination.total} businesses
+        {/* SUCCESS */}
+        {success ? (
+          <div className="fixed right-5 top-24 z-[120] flex max-w-sm items-start gap-3 rounded-lg border border-emerald-200 bg-white px-4 py-3 shadow-lg">
+            <p className="flex-1 text-[12px] text-slate-700">
+              {success}
             </p>
 
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={pagination.current_page <= 1}
-                onClick={() => void loadBusinesses(pagination.current_page - 1)}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft className="size-4" />
-                Previous
-              </button>
-
-              <button
-                type="button"
-                disabled={pagination.current_page >= pagination.last_page}
-                onClick={() => void loadBusinesses(pagination.current_page + 1)}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Next
-                <ChevronRight className="size-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setSuccess("")
+              }
+              className="text-slate-400 hover:text-slate-700"
+            >
+              <X size={14} />
+            </button>
           </div>
         ) : null}
-      </section>
 
-      {detailsLoading ? (
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/60 backdrop-blur-sm">
-          <div className="rounded-3xl bg-white px-8 py-7 text-center shadow-2xl">
-            <Loader2 className="mx-auto size-8 animate-spin text-blue-600" />
-            <p className="mt-3 text-sm font-semibold text-slate-600">
-              Loading business...
-            </p>
+        {error ? (
+          <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
+            {error}
           </div>
-        </div>
+        ) : null}
+
+        {/* SUMMARY */}
+        <section className="mt-6 grid grid-cols-2 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white sm:grid-cols-4">
+          {[
+            {
+              label:
+                "Total businesses",
+              value:
+                pagination.total,
+            },
+            {
+              label:
+                "Published",
+              value:
+                businesses.filter(
+                  (business) =>
+                    business.status ===
+                    "published",
+                ).length,
+            },
+            {
+              label:
+                "Draft",
+              value:
+                businesses.filter(
+                  (business) =>
+                    business.status ===
+                    "draft",
+                ).length,
+            },
+            {
+              label:
+                "Suspended",
+              value:
+                businesses.filter(
+                  (business) =>
+                    business.status ===
+                    "suspended",
+                ).length,
+            },
+          ].map(
+            (
+              item,
+              index,
+            ) => (
+              <div
+                key={
+                  item.label
+                }
+                className={`px-5 py-3.5 ${
+                  index > 0
+                    ? "border-l border-[#edf0f5]"
+                    : ""
+                }`}
+              >
+                <p className="text-[11px] text-slate-400">
+                  {
+                    item.label
+                  }
+                </p>
+
+                <p className="mt-1 text-[20px] font-semibold text-slate-900">
+                  {item.value.toLocaleString()}
+                </p>
+              </div>
+            ),
+          )}
+        </section>
+
+        {/* SEARCH / FILTER */}
+        <section className="mt-4 rounded-xl border border-[#e2e5ed] bg-white p-3">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <form
+              onSubmit={
+                submitSearch
+              }
+              className="relative w-full max-w-[600px]"
+            >
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+
+              <input
+                type="search"
+                value={search}
+                onChange={(
+                  event,
+                ) =>
+                  setSearch(
+                    event
+                      .target
+                      .value,
+                  )
+                }
+                placeholder="Search business, owner email or business ID"
+                className="h-10 w-full rounded-lg border border-[#dfe3ec] bg-white pl-10 pr-4 text-[12px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
+              />
+            </form>
+
+            <div className="flex flex-wrap gap-1.5">
+              {statuses.map(
+                (item) => {
+                  const active =
+                    status ===
+                    item.value;
+
+                  return (
+                    <button
+                      key={
+                        item.label
+                      }
+                      type="button"
+                      onClick={() =>
+                        changeStatus(
+                          item.value,
+                        )
+                      }
+                      className={`h-9 rounded-lg px-3 text-[11px] font-semibold transition ${
+                        active
+                          ? "bg-indigo-500 text-white"
+                          : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      }`}
+                    >
+                      {
+                        item.label
+                      }
+                    </button>
+                  );
+                },
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* BUSINESS TABLE */}
+        <section className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+          <div className="flex items-center justify-between border-b border-[#edf0f5] px-4 py-3">
+            <div>
+              <h2 className="text-[14px] font-semibold text-slate-900">
+                Businesses
+              </h2>
+
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                Registered platform businesses
+              </p>
+            </div>
+
+            <div className="text-right">
+              <p className="text-[12px] font-medium text-slate-600">
+                {pagination.total.toLocaleString()}{" "}
+                businesses
+              </p>
+
+              <p className="mt-0.5 text-[10px] text-slate-400">
+                Page{" "}
+                {
+                  pagination.current_page
+                }{" "}
+                of{" "}
+                {
+                  pagination.last_page
+                }
+              </p>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="grid min-h-[300px] place-items-center">
+              <div className="text-center">
+                <Loader2
+                  size={23}
+                  className="mx-auto animate-spin text-indigo-500"
+                />
+
+                <p className="mt-3 text-[12px] text-slate-500">
+                  Loading businesses...
+                </p>
+              </div>
+            </div>
+          ) : businesses.length ===
+            0 ? (
+            <div className="px-6 py-12 text-center">
+              <Building2
+                size={24}
+                className="mx-auto text-slate-300"
+              />
+
+              <p className="mt-3 text-[14px] font-semibold text-slate-800">
+                No businesses found
+              </p>
+
+              <p className="mt-1 text-[12px] text-slate-400">
+                No businesses match the current filters.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[980px]">
+                  <thead className="bg-slate-50/70">
+                    <tr>
+                      {[
+                        "Business",
+                        "Owner",
+                        "Type",
+                        "Status",
+                        "Subscription",
+                        "Actions",
+                      ].map(
+                        (
+                          heading,
+                        ) => (
+                          <th
+                            key={
+                              heading
+                            }
+                            className={`px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 ${
+                              heading ===
+                              "Actions"
+                                ? "text-right"
+                                : ""
+                            }`}
+                          >
+                            {
+                              heading
+                            }
+                          </th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-[#edf0f5]">
+                    {businesses.map(
+                      (
+                        business,
+                      ) => (
+                        <tr
+                          key={
+                            business.public_id
+                          }
+                          className="transition hover:bg-slate-50/70"
+                        >
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <BusinessIcon />
+
+                              <div className="min-w-0">
+                                <p className="max-w-[260px] truncate text-[13px] font-semibold text-slate-900">
+                                  {
+                                    business.name
+                                  }
+                                </p>
+
+                                <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                                  {
+                                    business.public_id
+                                  }
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <p className="max-w-[220px] truncate text-[12px] font-medium text-slate-700">
+                              {business
+                                .owner
+                                ?.name ||
+                                "—"}
+                            </p>
+
+                            <p className="mt-0.5 max-w-[220px] truncate text-[10px] text-slate-400">
+                              {business
+                                .owner
+                                ?.email ||
+                                ""}
+                            </p>
+                          </td>
+
+                          <td className="px-4 py-3 text-[12px] text-slate-600">
+                            {business.type
+                              ?.name ||
+                              "—"}
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <StatusBadge
+                              status={
+                                business.status
+                              }
+                            />
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <p className="text-[12px] font-medium text-slate-700">
+                              {business
+                                .subscription
+                                ?.plan ||
+                                "No plan"}
+                            </p>
+
+                            <p className="mt-0.5 text-[10px] capitalize text-slate-400">
+                              {business
+                                .subscription
+                                ?.status ||
+                                "—"}
+                            </p>
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <div className="flex justify-end gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void openDetails(
+                                    business.public_id,
+                                  )
+                                }
+                                className="grid size-8 place-items-center rounded-md text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                              >
+                                <Eye
+                                  size={
+                                    14
+                                  }
+                                />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConfirmBusiness(
+                                    business,
+                                  )
+                                }
+                                className={`grid size-8 place-items-center rounded-md transition ${
+                                  business.status ===
+                                  "suspended"
+                                    ? "text-emerald-600 hover:bg-emerald-50"
+                                    : "text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                }`}
+                              >
+                                {business.status ===
+                                "suspended" ? (
+                                  <RotateCcw
+                                    size={
+                                      14
+                                    }
+                                  />
+                                ) : (
+                                  <ShieldAlert
+                                    size={
+                                      14
+                                    }
+                                  />
+                                )}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ),
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* MOBILE */}
+              <div className="divide-y divide-[#edf0f5] md:hidden">
+                {businesses.map(
+                  (
+                    business,
+                  ) => (
+                    <article
+                      key={
+                        business.public_id
+                      }
+                      className="p-4"
+                    >
+                      <div className="flex items-start gap-3">
+                        <BusinessIcon />
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[13px] font-semibold text-slate-900">
+                            {
+                              business.name
+                            }
+                          </p>
+
+                          <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                            {business.type
+                              ?.name ||
+                              "No type"}
+                          </p>
+                        </div>
+
+                        <StatusBadge
+                          status={
+                            business.status
+                          }
+                        />
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-[11px]">
+                        <div>
+                          <p className="text-slate-400">
+                            Owner
+                          </p>
+
+                          <p className="mt-0.5 truncate font-medium text-slate-700">
+                            {business
+                              .owner
+                              ?.name ||
+                              "—"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-slate-400">
+                            Plan
+                          </p>
+
+                          <p className="mt-0.5 truncate font-medium text-slate-700">
+                            {business
+                              .subscription
+                              ?.plan ||
+                              "No plan"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex justify-end gap-1 border-t border-[#edf0f5] pt-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void openDetails(
+                              business.public_id,
+                            )
+                          }
+                          className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+                        >
+                          <Eye
+                            size={
+                              14
+                            }
+                          />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmBusiness(
+                              business,
+                            )
+                          }
+                          className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        >
+                          {business.status ===
+                          "suspended" ? (
+                            <RotateCcw
+                              size={
+                                14
+                              }
+                            />
+                          ) : (
+                            <ShieldAlert
+                              size={
+                                14
+                              }
+                            />
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  ),
+                )}
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* PAGINATION */}
+        {pagination.last_page >
+        1 ? (
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              disabled={
+                pagination.current_page <=
+                1
+              }
+              onClick={() =>
+                changePage(
+                  pagination.current_page -
+                    1,
+                )
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[11px] font-semibold text-slate-600 disabled:opacity-40"
+            >
+              <ChevronLeft
+                size={13}
+              />
+              Previous
+            </button>
+
+            <span className="grid min-w-9 place-items-center rounded-lg bg-indigo-500 px-3 py-2 text-[11px] font-semibold text-white">
+              {
+                pagination.current_page
+              }
+            </span>
+
+            <button
+              type="button"
+              disabled={
+                pagination.current_page >=
+                pagination.last_page
+              }
+              onClick={() =>
+                changePage(
+                  pagination.current_page +
+                    1,
+                )
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[11px] font-semibold text-slate-600 disabled:opacity-40"
+            >
+              Next
+              <ChevronRight
+                size={13}
+              />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {detailsOpen ? (
+        <BusinessDetailsModal
+          business={
+            selectedBusiness
+          }
+          loading={
+            detailsLoading
+          }
+          onClose={() => {
+            setDetailsOpen(false);
+            setSelectedBusiness(
+              null,
+            );
+          }}
+          onAction={(
+            business,
+          ) =>
+            setConfirmBusiness(
+              business,
+            )
+          }
+        />
       ) : null}
 
-      {selectedBusiness ? (
-        <div
-          className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedBusiness(null);
-            }
-          }}
-        >
-          <div className="mx-auto my-6 w-full max-w-4xl overflow-hidden rounded-3xl bg-slate-50 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 bg-[#10104b] px-5 py-6 text-white sm:px-7">
-              <div className="flex items-center gap-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10">
-                  <Building2 className="size-6" />
-                </span>
-
-                <div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h2 className="text-xl font-black sm:text-2xl">
-                      {selectedBusiness.name}
-                    </h2>
-                    <StatusBadge status={selectedBusiness.status} />
-                  </div>
-
-                  <p className="mt-1 text-sm text-white/60">
-                    {selectedBusiness.public_id}
-                  </p>
-                </div>
+      {/* CONFIRM ACTION */}
+      {confirmBusiness ? (
+        <div className="fixed inset-0 z-[110] grid place-items-center bg-slate-950/35 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-[420px] overflow-hidden rounded-xl bg-white shadow-xl">
+            <div className="px-5 py-5">
+              <div
+                className={`grid size-9 place-items-center rounded-lg ${
+                  confirmBusiness.status ===
+                  "suspended"
+                    ? "bg-emerald-50 text-emerald-600"
+                    : "bg-red-50 text-red-600"
+                }`}
+              >
+                {confirmBusiness.status ===
+                "suspended" ? (
+                  <RotateCcw
+                    size={17}
+                  />
+                ) : (
+                  <ShieldAlert
+                    size={17}
+                  />
+                )}
               </div>
+
+              <h2 className="mt-4 text-[17px] font-semibold text-slate-900">
+                {confirmBusiness.status ===
+                "suspended"
+                  ? "Reactivate this business?"
+                  : "Suspend this business?"}
+              </h2>
+
+              <p className="mt-2 text-[12px] leading-5 text-slate-500">
+                {confirmBusiness.status ===
+                "suspended"
+                  ? `${confirmBusiness.name} will return to draft status and can be managed again.`
+                  : `${confirmBusiness.name} will lose active platform publication access until reactivated.`}
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[#e5e8ef] bg-slate-50/60 px-5 py-3.5">
+              <button
+                type="button"
+                disabled={
+                  actionLoading
+                }
+                onClick={() =>
+                  setConfirmBusiness(
+                    null,
+                  )
+                }
+                className="h-9 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[12px] font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
 
               <button
                 type="button"
-                onClick={() => setSelectedBusiness(null)}
-                className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 transition hover:bg-white/20"
-                aria-label="Close details"
+                disabled={
+                  actionLoading
+                }
+                onClick={() =>
+                  void updateStatus()
+                }
+                className={`inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[12px] font-semibold text-white disabled:opacity-60 ${
+                  confirmBusiness.status ===
+                  "suspended"
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-red-600 hover:bg-red-700"
+                }`}
               >
-                <X className="size-5" />
+                {actionLoading ? (
+                  <Loader2
+                    size={13}
+                    className="animate-spin"
+                  />
+                ) : null}
+
+                {confirmBusiness.status ===
+                "suspended"
+                  ? "Reactivate"
+                  : "Suspend"}
               </button>
-            </div>
-
-            <div className="space-y-6 p-5 sm:p-7">
-              {selectedBusiness.description ? (
-                <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                  <p className="text-xs font-black uppercase tracking-wide text-slate-400">
-                    Business description
-                  </p>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">
-                    {selectedBusiness.description}
-                  </p>
-                </div>
-              ) : null}
-
-              <div>
-                <h3 className="mb-3 font-black text-slate-900">
-                  Business information
-                </h3>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <DetailItem
-                    icon={Store}
-                    label="Legal name"
-                    value={selectedBusiness.legal_name}
-                  />
-                  <DetailItem
-                    icon={ShieldCheck}
-                    label="Business type"
-                    value={selectedBusiness.type?.name}
-                  />
-                  <DetailItem
-                    icon={Mail}
-                    label="Business email"
-                    value={selectedBusiness.email}
-                  />
-                  <DetailItem
-                    icon={Phone}
-                    label="Business phone"
-                    value={selectedBusiness.phone}
-                  />
-                  <DetailItem
-                    icon={Globe2}
-                    label="Website"
-                    value={selectedBusiness.website}
-                  />
-                  <DetailItem
-                    icon={Globe2}
-                    label="Timezone"
-                    value={selectedBusiness.timezone}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <h3 className="mb-3 font-black text-slate-900">
-                  Owner and subscription
-                </h3>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <DetailItem
-                    icon={UserRound}
-                    label="Owner"
-                    value={selectedBusiness.owner?.name}
-                  />
-                  <DetailItem
-                    icon={Mail}
-                    label="Owner email"
-                    value={selectedBusiness.owner?.email}
-                  />
-                  <DetailItem
-                    icon={CreditCard}
-                    label="Subscription plan"
-                    value={selectedBusiness.subscription?.plan}
-                  />
-                  <DetailItem
-                    icon={CreditCard}
-                    label="Subscription status"
-                    value={selectedBusiness.subscription?.status}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <h3 className="mb-3 font-black text-slate-900">
-                  Publication and dates
-                </h3>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <DetailItem
-                    icon={ShieldCheck}
-                    label="Publication status"
-                    value={selectedBusiness.publication?.status}
-                  />
-                  <DetailItem
-                    icon={Globe2}
-                    label="Publication site ID"
-                    value={selectedBusiness.publication?.site_id}
-                  />
-                  <DetailItem
-                    icon={CalendarDays}
-                    label="Created"
-                    value={formatDate(selectedBusiness.created_at)}
-                  />
-                  <DetailItem
-                    icon={CalendarDays}
-                    label="Published"
-                    value={formatDate(selectedBusiness.published_at)}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={() => setSelectedBusiness(null)}
-                  className="h-11 rounded-xl border border-slate-300 px-5 text-sm font-bold text-slate-700"
-                >
-                  Close
-                </button>
-
-                {selectedBusiness.status === "suspended" ? (
-                  <button
-                    type="button"
-                    disabled={actionLoading === selectedBusiness.public_id}
-                    onClick={() => void reactivateBusiness(selectedBusiness)}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-black text-white disabled:opacity-50"
-                  >
-                    {actionLoading === selectedBusiness.public_id ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <RotateCcw className="size-4" />
-                    )}
-                    Reactivate business
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={actionLoading === selectedBusiness.public_id}
-                    onClick={() => void suspendBusiness(selectedBusiness)}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-black text-white disabled:opacity-50"
-                  >
-                    {actionLoading === selectedBusiness.public_id ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Ban className="size-4" />
-                    )}
-                    Suspend business
-                  </button>
-                )}
-              </div>
             </div>
           </div>
         </div>
       ) : null}
-    </div>
+    </main>
   );
 }

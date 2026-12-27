@@ -47,7 +47,15 @@ export default function ForgotPasswordPage() {
     >
       {success ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-700">
-          {success}
+          <p role="status">{success}</p>
+          <p className="mt-2">Check your spam folder too. If the email hasn’t arrived after a minute, try again.</p>
+          <button
+            type="button"
+            onClick={() => setSuccess("")}
+            className="mt-3 font-semibold underline"
+          >
+            Try again or change email
+          </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">

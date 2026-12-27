@@ -10,6 +10,12 @@ export interface VisibilityGrowthMetrics {
   location_confidence: number | null;
   external_prominence: number | null;
 
+  verified_authority_score?: number | null;
+  verified_authority_citations?: number | null;
+  external_presence_candidates?: number | null;
+  business_website_impressions?: number | null;
+  business_website_clicks?: number | null;
+
   google_impressions: number | null;
   google_clicks: number | null;
 
@@ -22,6 +28,7 @@ export interface VisibilityGrowthMetrics {
   gemini_native_score: number | null;
   gemini_search_score: number | null;
   openai_score: number | null;
+  tavily_score: number | null;
 
   visible_queries: number | null;
   ai_mentioned_queries: number | null;
@@ -34,10 +41,11 @@ export interface VisibilityGrowthMetrics {
 export interface VisibilityProviderPoint {
   status: string | null;
   score: number | null;
-  successful_checks: number;
-  failed_checks: number;
-  mentioned_queries: number;
-  cited_queries: number;
+  requested_queries?: number | null;
+  successful_checks: number | null;
+  failed_checks: number | null;
+  mentioned_queries: number | null;
+  cited_queries: number | null;
   quota_limited: boolean;
 }
 
@@ -53,6 +61,7 @@ export interface VisibilityGrowthCycle {
     gemini_native: VisibilityProviderPoint | null;
     gemini_google_search: VisibilityProviderPoint | null;
     openai_web_search: VisibilityProviderPoint | null;
+    tavily_web_search: VisibilityProviderPoint | null;
   };
 
   warnings: Record<string, string>;
@@ -98,6 +107,9 @@ export interface VisibilityGrowthData {
   trend: VisibilityGrowthTrend;
 
   current: VisibilityGrowthCycle | null;
+  current_recommended_actions?: { title: string; description: string | null; priority: string | null }[] | null;
+
+  baseline?: VisibilityGrowthCycle | null;
 
   latest: VisibilityGrowthCycle | null;
   previous: VisibilityGrowthCycle | null;

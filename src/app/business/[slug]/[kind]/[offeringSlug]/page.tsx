@@ -187,7 +187,7 @@ function structuredData(
             "@type": "ListItem",
             position: 1,
             name: "Vizo Business Directory",
-            item: "https://www.me.asyncafrica.com/business",
+            item: "https://www.vizomap.com/business",
           },
           {
             "@type": "ListItem",

@@ -69,14 +69,14 @@ function StatCard({
   color: string;
 }) {
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className={`grid size-11 place-items-center rounded-xl ${color}`}>
+    <article className="border-r border-[#edf0f5] bg-white px-3.5 py-3">
+      <div className={`grid size-7 place-items-center rounded-md ${color}`}>
         <Icon className="size-5" />
       </div>
 
-      <p className="mt-4 text-sm font-bold text-slate-500">{label}</p>
+      <p className="mt-4 text-[10px] font-medium text-slate-400">{label}</p>
 
-      <p className="mt-1 text-3xl font-black tracking-tight text-slate-950">
+      <p className="mt-1 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
         {number(value)}
       </p>
 
@@ -92,7 +92,7 @@ function DailyChart({ daily }: { daily: AdminAnalyticsDaily[] }) {
 
   return (
     <div>
-      <div className="flex h-64 items-end gap-1 overflow-hidden rounded-2xl bg-slate-50 px-3 pb-3 pt-6 sm:gap-2 sm:px-5">
+      <div className="flex h-[155px] items-end gap-1 overflow-hidden rounded-2xl bg-slate-50 px-3 pb-3 pt-6 sm:gap-2 sm:px-5">
         {daily.map((item) => {
           const percentage =
             item.events === 0 ? 2 : Math.max(5, (item.events / maximum) * 100);
@@ -158,7 +158,13 @@ export default function AdminAnalyticsPage() {
   }, [days]);
 
   useEffect(() => {
-    void loadAnalytics();
+    const initialLoad = window.setTimeout(() => {
+      void loadAnalytics();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadAnalytics]);
 
   const maximumBusinessEvents = useMemo(
@@ -176,11 +182,11 @@ export default function AdminAnalyticsPage() {
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Platform performance
           </p>
 
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+          <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
             Analytics
           </h1>
 
@@ -194,7 +200,7 @@ export default function AdminAnalyticsPage() {
           <select
             value={days}
             onChange={(event) => setDays(Number(event.target.value))}
-            className="h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 outline-none focus:border-blue-500"
+            className="h-11 rounded-xl border border-slate-300 bg-white px-4 text-[12px] font-semibold text-slate-700 outline-none focus:border-blue-500"
           >
             <option value={7}>Last 7 days</option>
             <option value={30}>Last 30 days</option>
@@ -207,7 +213,7 @@ export default function AdminAnalyticsPage() {
             type="button"
             onClick={() => void loadAnalytics()}
             disabled={loading}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-[12px] font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:opacity-50"
           >
             <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -223,18 +229,18 @@ export default function AdminAnalyticsPage() {
       ) : null}
 
       {loading && !analytics ? (
-        <div className="grid min-h-[500px] place-items-center rounded-3xl border border-slate-200 bg-white">
+        <div className="grid min-h-[500px] place-items-center rounded-xl border border-slate-200 bg-white">
           <div className="text-center">
             <Loader2 className="mx-auto size-9 animate-spin text-blue-600" />
 
-            <p className="mt-3 text-sm font-bold text-slate-500">
+            <p className="mt-3 text-[11px] font-medium text-slate-500">
               Loading platform analytics...
             </p>
           </div>
         </div>
       ) : analytics ? (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="mt-5 grid overflow-hidden rounded-xl border border-[#e2e5ed] bg-white grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
             <StatCard
               label="Total events"
               value={analytics.summary.total_events}
@@ -306,14 +312,14 @@ export default function AdminAnalyticsPage() {
             />
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
                   Event activity
                 </p>
 
-                <h2 className="mt-1 text-xl font-black text-slate-950">
+                <h2 className="mt-1 text-xl font-semibold text-slate-950">
                   Platform events over time
                 </h2>
               </div>
@@ -323,19 +329,19 @@ export default function AdminAnalyticsPage() {
               </p>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-4">
               <DailyChart daily={analytics.daily} />
             </div>
           </section>
 
-          <div className="grid items-start gap-6 xl:grid-cols-2">
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+              <div className="border-b border-slate-100 px-4 py-3 sm:px-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
                   Business performance
                 </p>
 
-                <h2 className="mt-1 text-lg font-black text-slate-950">
+                <h2 className="mt-1 text-[14px] font-semibold text-slate-950">
                   Top businesses
                 </h2>
               </div>
@@ -343,7 +349,7 @@ export default function AdminAnalyticsPage() {
               {analytics.top_businesses.length === 0 ? (
                 <div className="p-10 text-center">
                   <Building2 className="mx-auto size-9 text-slate-300" />
-                  <p className="mt-3 text-sm font-bold text-slate-500">
+                  <p className="mt-3 text-[11px] font-medium text-slate-500">
                     No business activity recorded yet.
                   </p>
                 </div>
@@ -351,22 +357,22 @@ export default function AdminAnalyticsPage() {
                 <div className="divide-y divide-slate-100">
                   {analytics.top_businesses.map((business, index) => (
                     <div key={business.public_id} className="p-5 sm:px-6">
-                      <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-black text-blue-600">
+                          <p className="text-[10px] font-semibold text-blue-600">
                             #{index + 1}
                           </p>
 
-                          <p className="mt-1 truncate font-black text-slate-900">
+                          <p className="mt-1 truncate font-semibold text-slate-900">
                             {business.name}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-[10px] text-slate-500">
                             {number(business.unique_sessions)} unique sessions
                           </p>
                         </div>
 
-                        <p className="shrink-0 text-lg font-black text-slate-950">
+                        <p className="shrink-0 text-[14px] font-semibold text-slate-950">
                           {number(business.events)}
                         </p>
                       </div>
@@ -388,13 +394,13 @@ export default function AdminAnalyticsPage() {
               )}
             </section>
 
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
+            <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+              <div className="border-b border-slate-100 px-4 py-3 sm:px-6">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-600">
                   Website reach
                 </p>
 
-                <h2 className="mt-1 text-lg font-black text-slate-950">
+                <h2 className="mt-1 text-[14px] font-semibold text-slate-950">
                   Top pages
                 </h2>
               </div>
@@ -402,7 +408,7 @@ export default function AdminAnalyticsPage() {
               {analytics.top_pages.length === 0 ? (
                 <div className="p-10 text-center">
                   <Globe2 className="mx-auto size-9 text-slate-300" />
-                  <p className="mt-3 text-sm font-bold text-slate-500">
+                  <p className="mt-3 text-[11px] font-medium text-slate-500">
                     No page activity recorded yet.
                   </p>
                 </div>
@@ -414,16 +420,16 @@ export default function AdminAnalyticsPage() {
                       className="flex items-start justify-between gap-4 p-5 sm:px-6"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-black text-slate-900">
+                        <p className="truncate text-[12px] font-semibold text-slate-900">
                           {page.page_host ?? "Unknown website"}
                         </p>
 
-                        <p className="mt-1 truncate text-xs text-slate-500">
+                        <p className="mt-1 truncate text-[10px] text-slate-500">
                           {page.page_url}
                         </p>
                       </div>
 
-                      <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
+                      <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700">
                         {number(page.events)} events
                       </span>
                     </div>
@@ -433,13 +439,13 @@ export default function AdminAnalyticsPage() {
             </section>
           </div>
 
-          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
+          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white ">
+            <div className="border-b border-slate-100 px-4 py-3 sm:px-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-600">
                 Live activity
               </p>
 
-              <h2 className="mt-1 text-lg font-black text-slate-950">
+              <h2 className="mt-1 text-[14px] font-semibold text-slate-950">
                 Recent events
               </h2>
             </div>
@@ -448,7 +454,7 @@ export default function AdminAnalyticsPage() {
               <div className="p-12 text-center">
                 <BarChart3 className="mx-auto size-10 text-slate-300" />
 
-                <p className="mt-3 font-black text-slate-800">
+                <p className="mt-3 font-semibold text-slate-800">
                   No recent events
                 </p>
 
@@ -460,7 +466,7 @@ export default function AdminAnalyticsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-[850px] w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-[10px] uppercase text-slate-500">
                     <tr>
                       <th className="px-6 py-4">Event</th>
                       <th className="px-6 py-4">Business</th>
@@ -477,7 +483,7 @@ export default function AdminAnalyticsPage() {
                         className="transition hover:bg-slate-50"
                       >
                         <td className="px-6 py-4">
-                          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-black capitalize text-blue-700">
+                          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold capitalize text-blue-700">
                             {eventLabel(event.event_type)}
                           </span>
                         </td>
@@ -491,13 +497,13 @@ export default function AdminAnalyticsPage() {
                             {event.page_host ?? "—"}
                           </p>
 
-                          <p className="mt-1 truncate text-xs text-slate-400">
+                          <p className="mt-1 truncate text-[10px] text-slate-400">
                             {event.page_url ?? "—"}
                           </p>
                         </td>
 
                         <td className="max-w-40 px-6 py-4">
-                          <p className="truncate font-mono text-xs text-slate-500">
+                          <p className="truncate font-mono text-[10px] text-slate-500">
                             {event.session_id ?? "—"}
                           </p>
                         </td>

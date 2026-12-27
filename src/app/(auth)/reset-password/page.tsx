@@ -22,14 +22,23 @@ function ResetPasswordForm() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const requestLink = (
+    <Link href="/forgot-password" className="block font-semibold text-[#08758a] underline">
+      Request a new reset link
+    </Link>
+  );
+
+  if (!token || !initialEmail) {
+    return (
+      <AuthCard title="Incomplete reset link" description="Open the full link from your email or request a new one.">
+        {requestLink}
+      </AuthCard>
+    );
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-
-    if (!token) {
-      setError("The password reset token is missing.");
-      return;
-    }
 
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
@@ -67,7 +76,7 @@ function ResetPasswordForm() {
   return (
     <AuthCard
       title="Create a new password"
-      description="Choose a strong password containing letters and numbers."
+      description="Use at least 8 characters, including letters and numbers."
     >
       {success ? (
         <div className="space-y-5">
@@ -86,7 +95,8 @@ function ResetPasswordForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              {error}
+              <p role="alert" className="mb-2">{error}</p>
+              {requestLink}
             </div>
           ) : null}
 

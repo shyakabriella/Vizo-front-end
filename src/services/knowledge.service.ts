@@ -3,6 +3,11 @@ import axios from "axios";
 import { api } from "@/lib/api";
 import type {
   KnowledgeEntry,
+  KnowledgeDraft,
+  KnowledgeDraftInput,
+  KnowledgeFieldInput,
+  KnowledgeResearch,
+  AnswerClassification,
   KnowledgeForm,
   KnowledgeListResponse,
   KnowledgeMessageResponse,
@@ -19,9 +24,10 @@ function nullable(value: string): string | null {
 
 function payload(form: KnowledgeForm) {
   return {
+    ...(form.research_urls?.length ? { metadata: { research_urls: form.research_urls } } : {}),
     type: form.type,
     category: nullable(form.category),
-    title: form.type === "faq" ? null : nullable(form.title),
+    title: nullable(form.title),
     question: form.type === "faq" ? nullable(form.question) : null,
     content: form.content.trim(),
     language: form.language.trim().toLowerCase(),
@@ -160,4 +166,70 @@ export function getKnowledgeError(
   }
 
   return fallback;
+}
+
+export async function generateKnowledgeDraft(
+  businessId: string,
+  input: KnowledgeDraftInput,
+  signal: AbortSignal,
+) {
+  const { data } = await api.post<{
+    success: boolean;
+    data: { draft: KnowledgeDraft; requires_review: true };
+  }>(`/businesses/${businessId}/knowledge/generate`, input, { signal });
+  const result = data.data?.draft;
+  if (!data.success || !data.data?.requires_review || result?.status !== "draft" ||
+      result.type !== input.type || result.language !== input.language ||
+      !result.content || !result.category || !result.title ||
+      (input.type === "faq" && !result.question)) {
+    throw new Error("Could not read the draft. Retry or continue manually.");
+  }
+  return result;
+}
+
+export async function generateKnowledgeField(
+  businessId: string,
+  entryId: string | undefined,
+  input: KnowledgeFieldInput,
+  signal: AbortSignal,
+) {
+  const path = entryId ? `/${encodeURIComponent(entryId)}` : "";
+  const { data } = await api.post<{
+    success: boolean;
+    data: {
+      field: Record<string, string>;
+      research?: KnowledgeResearch;
+      requires_review: boolean;
+      type?: string;
+      category?: string;
+      language?: string;
+    };
+  }>(`/businesses/${businessId}/knowledge${path}/generate-field`, input, { signal, timeout: input.web ? 58000 : 30000 });
+  const result = data.data?.field;
+  const text = result?.[input.mode];
+  if (!data.success || data.data?.requires_review !== true || !result ||
+      Object.keys(result).length !== 1 || typeof text !== "string" ||
+      !text.trim() || text.length > (input.mode === "title" ? 255 : 2000)) {
+    throw new Error("Unable to read this suggestion. Your text is unchanged.");
+  }
+  let classification: AnswerClassification | undefined;
+  if (input.classify) {
+    const { type, category, language } = data.data;
+    if (type !== "faq" || language !== input.language || typeof category !== "string" ||
+        !category.trim() || category.length > 60) {
+      throw new Error("Unable to classify this answer. Your form is unchanged.");
+    }
+    classification = { type, category, language, research: data.data.research };
+  }
+  return { text, classification };
+}
+
+export function missingAnswerInformation(error: unknown): string | undefined {
+  if (!axios.isAxiosError(error) || error.response?.status !== 422) return;
+  const missing = error.response.data?.data?.missing_information?.[0];
+  if (typeof missing === "string" && missing.length <= 200) return missing;
+}
+
+export function researchFromError(error: unknown): KnowledgeResearch | undefined {
+  return axios.isAxiosError(error) ? error.response?.data?.data?.research : undefined;
 }

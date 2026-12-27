@@ -163,7 +163,13 @@ export default function AdminPlansPage() {
   );
 
   useEffect(() => {
-    void loadPlans(1);
+    const initialLoad = window.setTimeout(() => {
+      void loadPlans(1);
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadPlans]);
 
   function openCreateModal() {
@@ -288,79 +294,95 @@ export default function AdminPlansPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl bg-[#10104b] px-5 py-7 text-white shadow-xl sm:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-200">
-              Revenue management
-            </p>
-            <h1 className="mt-2 text-3xl font-black sm:text-4xl">
-              Subscription plans
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">
-              Configure pricing, limits and visibility features for every Vizo
-              subscription level.
-            </p>
-          </div>
+    <div className="mx-auto w-full max-w-[1500px] px-6 py-7 sm:px-8">
+      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
+            Revenue management
+          </p>
+
+          <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
+            Subscription plans
+          </h1>
+
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-slate-500">
+            Configure pricing, limits and visibility features for every Vizo
+            subscription level.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={openCreateModal}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-500 px-4 text-[12px] font-semibold text-white transition hover:bg-indigo-600"
+        >
+          <Plus size={14} />
+          Create plan
+        </button>
+      </section>
+
+
+      {message ? (
+        <div className="mt-5 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
+          <span className="flex items-center gap-2 text-[12px] font-medium text-emerald-700">
+            <CheckCircle2 size={15} />
+            {message}
+          </span>
 
           <button
             type="button"
-            onClick={openCreateModal}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-5 text-sm font-black text-[#10104b]"
+            onClick={() => setMessage("")}
+            className="text-emerald-500 hover:text-emerald-700"
           >
-            <Plus className="size-5" />
-            Create plan
-          </button>
-        </div>
-      </section>
-
-      {message ? (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="size-5" />
-            {message}
-          </span>
-          <button type="button" onClick={() => setMessage("")}>
-            <X className="size-4" />
+            <X size={14} />
           </button>
         </div>
       ) : null}
 
       {error ? (
-        <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800">
-          <span className="flex items-center gap-2">
-            <CircleAlert className="size-5" />
+        <div className="mt-5 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+          <span className="flex items-center gap-2 text-[12px] font-medium text-red-700">
+            <CircleAlert size={15} />
             {error}
           </span>
-          <button type="button" onClick={() => setError("")}>
-            <X className="size-4" />
+
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-red-400 hover:text-red-700"
+          >
+            <X size={14} />
           </button>
         </div>
       ) : null}
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:justify-between">
-          <div className="relative w-full lg:max-w-xl">
-            <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+
+      <section className="mt-6 rounded-xl border border-[#e2e5ed] bg-white p-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full max-w-[620px]">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+
             <input
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Search plan name or slug"
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-4 outline-none focus:border-blue-500"
+              className="h-10 w-full rounded-lg border border-[#dfe3ec] bg-white pl-10 pr-4 text-[12px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
             />
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             {(["all", "active", "inactive"] as const).map((filter) => (
               <button
                 key={filter}
                 type="button"
                 onClick={() => setStatus(filter)}
-                className={`rounded-xl px-4 py-2 text-sm font-bold capitalize ${
+                className={`h-9 rounded-lg px-3 text-[11px] font-semibold capitalize transition ${
                   status === filter
-                    ? "bg-[#10104b] text-white"
-                    : "bg-slate-100 text-slate-600"
+                    ? "bg-indigo-500 text-white"
+                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                 }`}
               >
                 {filter}
@@ -370,28 +392,48 @@ export default function AdminPlansPage() {
         </div>
       </section>
 
+
       {loading ? (
-        <div className="grid min-h-72 place-items-center">
-          <Loader2 className="size-9 animate-spin text-blue-600" />
+        <div className="grid min-h-[260px] place-items-center">
+          <div className="text-center">
+            <Loader2
+              size={23}
+              className="mx-auto animate-spin text-indigo-500"
+            />
+
+            <p className="mt-3 text-[12px] text-slate-500">
+              Loading subscription plans...
+            </p>
+          </div>
         </div>
       ) : plans.length === 0 ? (
-        <div className="rounded-3xl border border-slate-200 bg-white py-20 text-center">
-          <WalletCards className="mx-auto size-12 text-slate-300" />
-          <h2 className="mt-4 text-xl font-black">No plans found</h2>
+        <div className="mt-4 rounded-xl border border-[#e2e5ed] bg-white px-6 py-12 text-center">
+          <WalletCards
+            size={24}
+            className="mx-auto text-slate-300"
+          />
+
+          <h2 className="mt-3 text-[14px] font-semibold text-slate-800">
+            No plans found
+          </h2>
+
+          <p className="mt-1 text-[12px] text-slate-400">
+            No subscription plans match the current filters.
+          </p>
         </div>
       ) : (
-        <section className="grid gap-5 xl:grid-cols-2">
+        <section className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan) => (
             <article
               key={plan.id}
-              className={`relative overflow-hidden rounded-3xl border bg-white p-6 shadow-sm ${
+              className={`relative overflow-hidden rounded-xl border bg-white p-4  ${
                 plan.is_featured
-                  ? "border-blue-300 ring-4 ring-blue-50"
+                  ? "border-indigo-300 bg-indigo-50/20"
                   : "border-slate-200"
               }`}
             >
               {plan.is_featured ? (
-                <span className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-2xl bg-blue-600 px-4 py-2 text-xs font-black text-white">
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-600">
                   <Crown className="size-4" />
                   Featured
                 </span>
@@ -399,14 +441,14 @@ export default function AdminPlansPage() {
 
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-2xl font-black text-slate-950">
+                  <h2 className="text-[18px] font-semibold text-slate-950">
                     {plan.name}
                   </h2>
                   <p className="mt-1 text-sm text-slate-400">{plan.slug}</p>
                 </div>
 
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-black ${
+                  className={`rounded-md px-3 py-1 text-xs font-semibold ${
                     plan.is_active
                       ? "bg-emerald-50 text-emerald-700"
                       : "bg-slate-100 text-slate-600"
@@ -416,25 +458,25 @@ export default function AdminPlansPage() {
                 </span>
               </div>
 
-              <p className="mt-5 min-h-12 text-sm leading-6 text-slate-600">
+              <p className="mt-5 min-h-10 text-sm leading-6 text-slate-600">
                 {plan.description || "No plan description."}
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-slate-50 p-4">
-                  <p className="text-xs font-bold uppercase text-slate-400">
+                <div className="rounded-lg bg-[#f8f9fc] p-4">
+                  <p className="text-[10px] font-medium uppercase text-slate-400">
                     Monthly
                   </p>
-                  <p className="mt-1 text-lg font-black text-slate-900">
+                  <p className="mt-1 text-lg font-semibold text-slate-900">
                     {formatMoney(plan.monthly_price, plan.currency)}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-4">
-                  <p className="text-xs font-bold uppercase text-slate-400">
+                <div className="rounded-lg bg-[#f8f9fc] p-4">
+                  <p className="text-[10px] font-medium uppercase text-slate-400">
                     Yearly
                   </p>
-                  <p className="mt-1 text-lg font-black text-slate-900">
+                  <p className="mt-1 text-lg font-semibold text-slate-900">
                     {formatMoney(plan.yearly_price, plan.currency)}
                   </p>
                 </div>
@@ -444,7 +486,7 @@ export default function AdminPlansPage() {
                 {plan.features.slice(0, 5).map((feature) => (
                   <span
                     key={feature}
-                    className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700"
+                    className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-3 py-1 text-[10px] font-medium text-blue-700"
                   >
                     <Check className="size-3" />
                     {feature.replaceAll("_", " ")}
@@ -452,13 +494,13 @@ export default function AdminPlansPage() {
                 ))}
 
                 {plan.features.length > 5 ? (
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                  <span className="rounded-md bg-slate-100 px-3 py-1 text-[10px] font-medium text-slate-600">
                     +{plan.features.length - 5} more
                   </span>
                 ) : null}
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                 <p className="text-sm font-semibold text-slate-500">
                   {plan.subscriptions_count ?? 0} subscriptions
                 </p>
@@ -501,7 +543,7 @@ export default function AdminPlansPage() {
       )}
 
       {!loading && pagination.total > 0 ? (
-        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4">
           <p className="text-sm font-semibold text-slate-500">
             Page {pagination.current_page} of {pagination.last_page}
           </p>
@@ -533,11 +575,11 @@ export default function AdminPlansPage() {
           <div className="flex min-h-full items-center justify-center">
             <form
               onSubmit={submitForm}
-              className="my-6 w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+              className="my-6 w-full max-w-4xl overflow-hidden rounded-xl bg-white shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
                 <div>
-                  <h2 className="text-xl font-black">
+                  <h2 className="text-[16px] font-semibold">
                     {editing ? "Edit plan" : "Create plan"}
                   </h2>
                   <p className="mt-1 text-sm text-slate-500">
@@ -754,7 +796,7 @@ export default function AdminPlansPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="h-11 rounded-xl border border-slate-300 px-5 text-sm font-bold"
+                  className="h-11 rounded-lg border border-[#dfe3ec] px-5 text-sm font-bold"
                 >
                   Cancel
                 </button>
@@ -762,7 +804,7 @@ export default function AdminPlansPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-black text-white disabled:opacity-50"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-6 text-[12px] font-semibold text-white disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="size-4 animate-spin" /> : null}
                   {editing ? "Save changes" : "Create plan"}
@@ -801,7 +843,7 @@ function FormInput({
         value={value}
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+        className="h-10 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
       />
     </label>
   );

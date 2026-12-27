@@ -101,7 +101,7 @@ function planFeatures(plan: BillingPlan): string[] {
 function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-black ${
+      className={`inline-flex rounded-md px-2 py-1 text-[11px] font-semibold ${
         statusColors[status] ?? "bg-slate-100 text-slate-600"
       }`}
     >
@@ -118,10 +118,10 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+    <div className="border border-dashed border-slate-300 bg-slate-50 px-5 py-6 text-center">
       <ReceiptText className="mx-auto text-slate-400" size={30} />
-      <h3 className="mt-3 font-black text-slate-900">{title}</h3>
-      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">
+      <h3 className="mt-2 text-[14px] font-semibold text-slate-800">{title}</h3>
+      <p className="mx-auto mt-1 max-w-md text-[12px] leading-5 text-slate-500">
         {description}
       </p>
     </div>
@@ -202,7 +202,13 @@ export default function BillingPage() {
   }, [selectedBusinessId]);
 
   useEffect(() => {
-    void loadBilling();
+    const initialLoad = window.setTimeout(() => {
+      void loadBilling();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadBilling]);
 
   const currentPlanId = summary?.subscription?.plan?.id ?? null;
@@ -363,16 +369,16 @@ export default function BillingPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] min-w-0 pb-8">
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-indigo-500">
             Subscription & billing
           </p>
-          <h1 className="mt-2 break-words text-2xl font-black text-slate-950 sm:text-3xl">
+          <h1 className="mt-1.5 break-words text-[30px] font-semibold tracking-[-0.02em] text-slate-900">
             Manage {selectedBusiness.name}&apos;s plan
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 max-w-2xl text-[14px] leading-5 text-slate-500">
             Review your subscription, invoices, outstanding payments and payment
             history.
           </p>
@@ -381,7 +387,7 @@ export default function BillingPage() {
         <button
           type="button"
           onClick={() => void loadBilling()}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[13px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600"
         >
           <RefreshCw size={16} />
           Refresh
@@ -402,57 +408,81 @@ export default function BillingPage() {
         </div>
       ) : null}
 
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="min-w-0 rounded-2xl bg-[#11113f] p-5 text-white shadow-sm">
-          <p className="text-sm font-bold text-blue-100">Current plan</p>
-          <p className="mt-3 break-words text-2xl font-black">
-            {summary?.subscription?.plan?.name ?? "No plan"}
-          </p>
-          <div className="mt-3">
-            {summary?.subscription ? (
-              <StatusBadge status={summary.subscription.status} />
-            ) : null}
+      <section className="mt-5 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.1fr_1fr_1fr_1fr]">
+          <div className="border-b border-[#edf0f5] px-5 py-4 lg:border-b-0">
+            <p className="text-[12px] text-slate-500">
+              Current plan
+            </p>
+
+            <div className="mt-1.5 flex items-center gap-2">
+              <p className="text-[20px] font-semibold text-slate-900">
+                {summary?.subscription?.plan?.name ?? "No plan"}
+              </p>
+
+              {summary?.subscription ? (
+                <StatusBadge
+                  status={summary.subscription.status}
+                />
+              ) : null}
+            </div>
+          </div>
+
+          <div className="border-b border-l border-[#edf0f5] px-5 py-4 lg:border-b-0">
+            <p className="text-[12px] text-slate-500">
+              Outstanding
+            </p>
+
+            <p className="mt-1.5 text-[20px] font-semibold text-slate-900">
+              {money(
+                summary?.totals.outstanding_amount ?? 0,
+                summary?.currency,
+              )}
+            </p>
+
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              {summary?.totals.open_invoices ?? 0} open invoices
+            </p>
+          </div>
+
+          <div className="border-l border-[#edf0f5] px-5 py-4">
+            <p className="text-[12px] text-slate-500">
+              Total paid
+            </p>
+
+            <p className="mt-1.5 text-[20px] font-semibold text-slate-900">
+              {money(
+                summary?.totals.total_paid ?? 0,
+                summary?.currency,
+              )}
+            </p>
+
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              {summary?.totals.successful_payments ?? 0} successful payments
+            </p>
+          </div>
+
+          <div className="border-l border-[#edf0f5] px-5 py-4">
+            <p className="text-[12px] text-slate-500">
+              Billing period
+            </p>
+
+            <p className="mt-1.5 text-[20px] font-semibold capitalize text-slate-900">
+              {summary?.subscription?.billing_cycle ?? "None"}
+            </p>
+
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              Ends {date(summary?.subscription?.current_period_ends_at)}
+            </p>
           </div>
         </div>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-bold text-slate-500">
-            Outstanding balance
-          </p>
-          <p className="mt-3 break-words text-2xl font-black text-slate-950">
-            {money(summary?.totals.outstanding_amount ?? 0, summary?.currency)}
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            {summary?.totals.open_invoices ?? 0} open invoices
-          </p>
-        </div>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-bold text-slate-500">Total paid</p>
-          <p className="mt-3 break-words text-2xl font-black text-slate-950">
-            {money(summary?.totals.total_paid ?? 0, summary?.currency)}
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            {summary?.totals.successful_payments ?? 0} successful payments
-          </p>
-        </div>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-bold text-slate-500">Billing period</p>
-          <p className="mt-3 text-2xl font-black capitalize text-slate-950">
-            {summary?.subscription?.billing_cycle ?? "None"}
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            Ends {date(summary?.subscription?.current_period_ends_at)}
-          </p>
-        </div>
-      </div>
+      </section>
 
       {outstandingInvoice ? (
-        <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex min-w-0 flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="font-black text-amber-900">Payment required</p>
-            <p className="mt-1 break-words text-sm text-amber-700">
+            <p className="text-[13px] font-semibold text-amber-900">Payment required</p>
+            <p className="mt-0.5 break-words text-[12px] text-amber-700">
               Invoice {outstandingInvoice.invoice_number} has an outstanding
               balance of{" "}
               {money(
@@ -466,100 +496,132 @@ export default function BillingPage() {
           <button
             type="button"
             onClick={() => openPayment(outstandingInvoice)}
-            className="h-11 shrink-0 rounded-xl bg-amber-600 px-5 text-sm font-black text-white"
+            className="h-9 shrink-0 rounded-lg bg-amber-600 px-4 text-[12px] font-semibold text-white"
           >
             Pay invoice
           </button>
         </div>
       ) : null}
 
-      <section className="min-w-0">
-        <div className="mb-4">
-          <h2 className="text-xl font-black text-slate-950">Available plans</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Select the plan that matches your visibility needs.
-          </p>
+      <section className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="flex items-center justify-between border-b border-[#edf0f5] px-5 py-3.5">
+          <div>
+            <h2 className="text-[16px] font-semibold text-slate-900">
+              Available plans
+            </h2>
+
+            <p className="mt-0.5 text-[13px] text-slate-500">
+              Compare plans and choose the level that matches your business.
+            </p>
+          </div>
+
+          <span className="text-[12px] text-slate-400">
+            {plans.length} plans
+          </span>
         </div>
 
-        <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {plans.map((plan) => {
-            const isCurrent = plan.id === currentPlanId;
-            const features = planFeatures(plan).slice(0, 5);
+        <div
+          className="grid"
+          style={{
+            gridTemplateColumns:
+              `repeat(${Math.max(plans.length, 1)}, minmax(0, 1fr))`,
+          }}
+        >
+          {plans.map((plan, index) => {
+            const isCurrent =
+              plan.id === currentPlanId;
+
+            const features =
+              planFeatures(plan).slice(0, 5);
 
             return (
-              <article
+              <div
                 key={plan.id}
-                className={`min-w-0 rounded-2xl border bg-white p-5 shadow-sm ${
+                className={`min-w-0 px-5 py-4 ${
+                  index > 0
+                    ? "border-l border-[#edf0f5]"
+                    : ""
+                } ${
                   plan.is_featured
-                    ? "border-blue-400 ring-2 ring-blue-100"
-                    : "border-slate-200"
+                    ? "bg-indigo-50/25"
+                    : ""
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="break-words text-lg font-black text-slate-950">
+                  <div>
+                    <h3 className="text-[16px] font-semibold text-slate-900">
                       {plan.name}
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-500">
+
+                    <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-slate-500">
                       {plan.description}
                     </p>
                   </div>
 
                   {isCurrent ? (
-                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-700">
+                    <span className="shrink-0 text-[11px] font-semibold text-emerald-600">
                       Current
                     </span>
                   ) : null}
                 </div>
 
-                <p className="mt-5 text-2xl font-black text-slate-950">
-                  {money(plan.pricing.monthly, plan.pricing.currency)}
-                  <span className="text-sm font-semibold text-slate-500">
-                    {" "}
+                <p className="mt-4 text-[22px] font-semibold tracking-[-0.02em] text-slate-900">
+                  {money(
+                    plan.pricing.monthly,
+                    plan.pricing.currency,
+                  )}
+
+                  <span className="ml-1 text-[12px] font-normal text-slate-400">
                     / month
                   </span>
                 </p>
 
-                {features.length ? (
-                  <ul className="mt-4 space-y-2">
-                    {features.map((feature) => (
-                      <li
-                        key={feature}
-                        className="flex min-w-0 items-start gap-2 text-sm text-slate-600"
-                      >
-                        <CheckCircle2
-                          className="mt-0.5 shrink-0 text-emerald-600"
-                          size={15}
-                        />
-                        <span className="min-w-0 break-words">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                <div className="mt-4 min-h-[112px] space-y-2">
+                  {features.map((feature) => (
+                    <div
+                      key={feature}
+                      className="flex items-start gap-2"
+                    >
+                      <CheckCircle2
+                        size={14}
+                        className="mt-0.5 shrink-0 text-emerald-500"
+                      />
+
+                      <span className="text-[12px] leading-4 text-slate-600">
+                        {feature}
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
                 <button
                   type="button"
-                  onClick={() => openPlan(plan)}
-                  className={`mt-5 h-11 w-full rounded-xl text-sm font-black ${
+                  onClick={() =>
+                    openPlan(plan)
+                  }
+                  className={`mt-4 h-9 w-full rounded-lg text-[12px] font-semibold transition ${
                     isCurrent
-                      ? "border border-slate-300 text-slate-700"
-                      : "bg-blue-600 text-white"
+                      ? "border border-[#dfe3ec] bg-white text-slate-600 hover:bg-slate-50"
+                      : "bg-indigo-500 text-white hover:bg-indigo-600"
                   }`}
                 >
-                  {isCurrent ? "Change billing cycle" : "Choose plan"}
+                  {isCurrent
+                    ? "Manage plan"
+                    : "Choose plan"}
                 </button>
-              </article>
+              </div>
             );
           })}
         </div>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="mb-4 flex items-center gap-3">
+
+      <section className="mt-4 min-w-0 rounded-xl border border-[#e2e5ed] bg-white p-5">
+        <div className="mb-3 flex items-center gap-3">
           <ReceiptText className="text-blue-600" size={22} />
           <div>
-            <h2 className="font-black text-slate-950">Invoices</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="text-[16px] font-semibold text-slate-900">Invoices</h2>
+            <p className="text-[13px] text-slate-500">
               Your latest subscription invoices.
             </p>
           </div>
@@ -570,23 +632,23 @@ export default function BillingPage() {
             {invoices.map((invoice) => (
               <div
                 key={invoice.public_id}
-                className="flex min-w-0 flex-col gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex min-w-0 flex-col gap-3 border-b border-[#edf0f5] py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="break-all font-black text-slate-900">
+                    <p className="break-all text-[13px] font-semibold text-slate-900">
                       {invoice.invoice_number}
                     </p>
                     <StatusBadge status={invoice.status} />
                   </div>
-                  <p className="mt-1 break-words text-sm text-slate-500">
+                  <p className="mt-0.5 break-words text-[12px] text-slate-500">
                     Issued {date(invoice.issued_at)} · Due{" "}
                     {date(invoice.due_at)}
                   </p>
                 </div>
 
                 <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-                  <p className="font-black text-slate-950">
+                  <p className="text-[16px] font-semibold text-slate-900">
                     {money(invoice.total, invoice.currency)}
                   </p>
 
@@ -594,7 +656,7 @@ export default function BillingPage() {
                     <button
                       type="button"
                       onClick={() => openPayment(invoice)}
-                      className="h-10 rounded-xl bg-blue-600 px-4 text-sm font-black text-white"
+                      className="h-9 rounded-lg bg-indigo-500 px-4 text-[12px] font-semibold text-white"
                     >
                       Pay
                     </button>
@@ -611,12 +673,12 @@ export default function BillingPage() {
         )}
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="mb-4 flex items-center gap-3">
+      <section className="mt-4 min-w-0 rounded-xl border border-[#e2e5ed] bg-white p-5">
+        <div className="mb-3 flex items-center gap-3">
           <CreditCard className="text-blue-600" size={22} />
           <div>
-            <h2 className="font-black text-slate-950">Payment history</h2>
-            <p className="text-sm text-slate-500">
+            <h2 className="text-[16px] font-semibold text-slate-900">Payment history</h2>
+            <p className="text-[13px] text-slate-500">
               Recent billing transactions.
             </p>
           </div>
@@ -631,12 +693,12 @@ export default function BillingPage() {
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="break-all font-black text-slate-900">
+                    <p className="break-all text-[13px] font-semibold text-slate-900">
                       {transaction.reference}
                     </p>
                     <StatusBadge status={transaction.status} />
                   </div>
-                  <p className="mt-1 break-words text-sm text-slate-500">
+                  <p className="mt-0.5 break-words text-[12px] text-slate-500">
                     {statusLabel(transaction.payment_method)} ·{" "}
                     {date(transaction.created_at)}
                   </p>
@@ -761,7 +823,7 @@ export default function BillingPage() {
               {modal === "payment" && selectedInvoice ? (
                 <div className="mt-6 space-y-4">
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-sm text-slate-500">Amount due</p>
+                    <p className="text-[13px] text-slate-500">Amount due</p>
                     <p className="mt-1 text-2xl font-black text-slate-950">
                       {money(
                         selectedInvoice.amount_due,

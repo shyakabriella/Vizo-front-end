@@ -1,4 +1,5 @@
 export interface GoogleSearchConsoleStatus {
+  can_configure?: boolean;
   connected: boolean;
   site_url: string | null;
   permission_level: string | null;

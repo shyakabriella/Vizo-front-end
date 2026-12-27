@@ -5,8 +5,53 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
+
+import { VizoLogo } from "@/components/public/vizo-logo";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getValidationErrors } from "@/lib/api";
+
+const fields = [
+  {
+    name: "name" as const,
+    label: "Full name",
+    type: "text",
+    placeholder: "Your full name",
+    autoComplete: "name",
+    required: true,
+  },
+  {
+    name: "email" as const,
+    label: "Email address",
+    type: "email",
+    placeholder: "you@example.com",
+    autoComplete: "email",
+    required: true,
+  },
+  {
+    name: "phone" as const,
+    label: "Phone number",
+    type: "tel",
+    placeholder: "+250 7XX XXX XXX",
+    autoComplete: "tel",
+    required: false,
+  },
+  {
+    name: "password" as const,
+    label: "Password",
+    type: "password",
+    placeholder: "At least 8 characters",
+    autoComplete: "new-password",
+    required: true,
+  },
+  {
+    name: "password_confirmation" as const,
+    label: "Confirm password",
+    type: "password",
+    placeholder: "Repeat your password",
+    autoComplete: "new-password",
+    required: true,
+  },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -21,6 +66,7 @@ export default function RegisterPage() {
   });
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   function updateField(name: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [name]: value }));
@@ -62,131 +108,157 @@ export default function RegisterPage() {
     }
   }
 
-  const fields = [
-    {
-      name: "name" as const,
-      label: "Full name",
-      type: "text",
-      placeholder: "Your full name",
-      autoComplete: "name",
-      required: true,
-    },
-    {
-      name: "email" as const,
-      label: "Email address",
-      type: "email",
-      placeholder: "you@example.com",
-      autoComplete: "email",
-      required: true,
-    },
-    {
-      name: "phone" as const,
-      label: "Phone number",
-      type: "tel",
-      placeholder: "+250 7XX XXX XXX",
-      autoComplete: "tel",
-      required: false,
-    },
-    {
-      name: "password" as const,
-      label: "Password",
-      type: "password",
-      placeholder: "At least 8 characters",
-      autoComplete: "new-password",
-      required: true,
-    },
-    {
-      name: "password_confirmation" as const,
-      label: "Confirm password",
-      type: "password",
-      placeholder: "Repeat your password",
-      autoComplete: "new-password",
-      required: true,
-    },
-  ];
-
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-10">
-      <div className="mx-auto w-full max-w-xl">
-        <div className="mb-8 text-center">
+    <main className="min-h-screen overflow-x-hidden bg-white lg:grid lg:grid-cols-[1fr_1fr]">
+      {/* left panel */}
+      <section className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#07152b] px-10 py-8 text-white lg:flex xl:px-14">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 size-full object-cover"
+        >
+          <source src="/viz-clean-background.mp4" type="video/mp4" />
+        </video>
+
+        <div className="absolute inset-0 bg-gradient-to-r from-[#061225]/90 via-[#061225]/70 to-[#061225]/40" />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-3">
+            <VizoLogo size={40} className="size-10" />
+            <span className="text-xl font-bold">Vizo</span>
+          </Link>
+
           <Link
             href="/"
-            className="text-3xl font-black tracking-tight text-[#12204a]"
+            className="text-sm text-slate-300 underline-offset-4 hover:text-white hover:underline"
           >
-            vizo<span className="text-blue-600">.</span>
+            Back to home
           </Link>
-          <h1 className="mt-7 text-3xl font-bold text-slate-950">
-            Create your Vizo account
+        </div>
+
+        <div className="fade-up relative z-10 max-w-xl pb-10">
+          <h1 className="text-3xl font-bold leading-tight xl:text-4xl">
+            Start making your business easier to find.
           </h1>
+
+          <p className="mt-4 leading-7 text-slate-300">
+            Create an account to build your business profile, connect your
+            website and see how visible your business is.
+          </p>
+        </div>
+      </section>
+
+      {/* form */}
+      <section className="flex min-h-screen flex-col justify-center px-5 py-8 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[420px]">
+          <Link href="/" className="mb-8 flex items-center gap-3 lg:hidden">
+            <VizoLogo size={36} className="size-9" />
+            <span className="text-lg font-bold text-[#10104b]">Vizo</span>
+          </Link>
+
+          <h2 className="text-3xl font-bold text-[#10104b]">
+            Create your Vizo account
+          </h2>
           <p className="mt-2 text-slate-500">
             Start improving your business visibility.
           </p>
-        </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-        >
-          <div className="space-y-5">
-            {fields.map((field) => (
-              <div key={field.name}>
-                <label
-                  htmlFor={field.name}
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  {field.label}
-                  {!field.required && (
-                    <span className="ml-1 font-normal text-slate-400">
-                      (optional)
-                    </span>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            {fields.map((field) => {
+              const isPassword = field.type === "password";
+              const hasError = Boolean(errors[field.name]?.[0]);
+
+              return (
+                <div key={field.name}>
+                  <label
+                    htmlFor={field.name}
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                  >
+                    {field.label}
+                    {!field.required && (
+                      <span className="ml-1 font-normal text-slate-400">
+                        (optional)
+                      </span>
+                    )}
+                  </label>
+
+                  <div className="relative">
+                    <input
+                      id={field.name}
+                      type={
+                        isPassword && showPassword ? "text" : field.type
+                      }
+                      required={field.required}
+                      autoComplete={field.autoComplete}
+                      value={form[field.name]}
+                      onChange={(event) =>
+                        updateField(field.name, event.target.value)
+                      }
+                      placeholder={field.placeholder}
+                      aria-invalid={hasError}
+                      className={`h-11 w-full rounded-md border bg-white px-3 text-[#10104b] outline-none transition placeholder:text-slate-400 focus:ring-2 ${
+                        isPassword ? "pr-16" : ""
+                      } ${
+                        hasError
+                          ? "border-red-300 focus:border-red-500 focus:ring-red-100"
+                          : "border-slate-300 focus:border-teal-600 focus:ring-teal-100"
+                      }`}
+                    />
+
+                    {isPassword && (
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((current) => !current)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500 hover:text-slate-900"
+                        aria-label={
+                          showPassword ? "Hide passwords" : "Show passwords"
+                        }
+                        aria-pressed={showPassword}
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    )}
+                  </div>
+
+                  {hasError && (
+                    <p className="mt-1.5 text-sm text-red-600">
+                      {errors[field.name][0]}
+                    </p>
                   )}
-                </label>
-                <input
-                  id={field.name}
-                  type={field.type}
-                  required={field.required}
-                  autoComplete={field.autoComplete}
-                  value={form[field.name]}
-                  onChange={(event) =>
-                    updateField(field.name, event.target.value)
-                  }
-                  placeholder={field.placeholder}
-                  className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                />
-                {errors[field.name]?.[0] && (
-                  <p className="mt-2 text-sm text-red-600">
-                    {errors[field.name][0]}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+                </div>
+              );
+            })}
 
-          <p className="mt-5 text-xs leading-5 text-slate-500">
-            Your password must contain at least 8 characters, including letters
-            and numbers.
-          </p>
+            <p className="text-xs leading-5 text-slate-500">
+              Your password must contain at least 8 characters, including
+              letters and numbers.
+            </p>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading && <LoaderCircle size={19} className="animate-spin" />}
-            {loading ? "Creating account..." : "Create account"}
-          </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#10104b] px-6 text-sm font-semibold text-white transition hover:bg-[#1c1c6b] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading && <LoaderCircle className="size-4 animate-spin" />}
+              {loading ? "Creating account..." : "Create account"}
+            </button>
+          </form>
 
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-6 text-center text-sm text-slate-600">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-bold text-blue-600 hover:text-blue-700"
+              className="font-medium text-teal-700 underline underline-offset-4"
             >
               Sign in
             </Link>
           </p>
-        </form>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

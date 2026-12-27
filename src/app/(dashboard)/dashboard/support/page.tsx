@@ -150,7 +150,13 @@ export default function SupportPage() {
   }, [category, priority, search, selectedBusinessId, status]);
 
   useEffect(() => {
-    void loadTickets();
+    const initialLoad = window.setTimeout(() => {
+      void loadTickets();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadTickets]);
 
   function openCreateModal() {
@@ -216,13 +222,13 @@ export default function SupportPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] min-w-0 pb-8">
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-indigo-500">
             Support
           </p>
-          <h1 className="mt-2 break-words text-2xl font-black text-slate-950 sm:text-3xl">
+          <h1 className="mt-1.5 text-[30px] font-semibold tracking-[-0.02em] text-slate-900">
             How can we help {selectedBusiness.name}?
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -234,7 +240,7 @@ export default function SupportPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-500 px-4 text-[13px] font-semibold text-white transition hover:bg-indigo-600"
         >
           <Plus size={17} />
           New ticket
@@ -254,7 +260,7 @@ export default function SupportPage() {
         </div>
       ) : null}
 
-      <div className="grid min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_180px_180px_auto]">
+      <div className="mt-5 grid min-w-0 gap-2 rounded-xl border border-[#e2e5ed] bg-white p-3 lg:grid-cols-[minmax(320px,1fr)_180px_190px_180px_auto]">
         <label className="relative min-w-0">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -264,7 +270,7 @@ export default function SupportPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search subject or reference"
-            className="h-11 w-full min-w-0 rounded-xl border border-slate-300 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
+            className="h-10 w-full min-w-0 rounded-lg border border-slate-300 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
           />
         </label>
 
@@ -273,7 +279,7 @@ export default function SupportPage() {
           onChange={(event) =>
             setStatus(event.target.value as SupportStatus | "")
           }
-          className="h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
+          className="h-10 min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
         >
           <option value="">All statuses</option>
           {statuses.map((item) => (
@@ -288,7 +294,7 @@ export default function SupportPage() {
           onChange={(event) =>
             setCategory(event.target.value as SupportCategory | "")
           }
-          className="h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
+          className="h-10 min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
         >
           <option value="">All categories</option>
           {categories.map((item) => (
@@ -303,7 +309,7 @@ export default function SupportPage() {
           onChange={(event) =>
             setPriority(event.target.value as SupportPriority | "")
           }
-          className="h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
+          className="h-10 min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
         >
           <option value="">All priorities</option>
           {priorities.map((item) => (
@@ -316,7 +322,7 @@ export default function SupportPage() {
         <button
           type="button"
           onClick={() => void loadTickets()}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-black text-slate-700"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-black text-slate-700"
         >
           <RefreshCw size={16} />
           Refresh
@@ -328,17 +334,44 @@ export default function SupportPage() {
           <LoaderCircle className="animate-spin text-blue-600" size={32} />
         </div>
       ) : tickets.length ? (
-        <div className="grid min-w-0 gap-4">
-          {tickets.map((ticket) => (
+        <div className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+          
+          <div className="hidden grid-cols-[minmax(0,1fr)_130px_120px_120px_160px_110px] gap-4 border-b border-[#edf0f5] bg-slate-50/70 px-4 py-2.5 lg:grid">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Ticket
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Category
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Priority
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Status
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Last reply
+            </span>
+
+            <span className="text-right text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Messages
+            </span>
+          </div>
+
+{tickets.map((ticket) => (
             <Link
               key={ticket.public_id}
               href={`/dashboard/support/${ticket.public_id}`}
-              className="group min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-300 hover:shadow-md sm:p-5"
+              className="grid min-w-0 gap-3 border-b border-[#edf0f5] px-4 py-3.5 transition last:border-b-0 hover:bg-slate-50 lg:grid-cols-[minmax(0,1fr)_160px]"
             >
               <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="break-all text-xs font-black uppercase tracking-wide text-blue-600">
+                    <span className="break-all text-[11px] font-semibold tracking-[0.02em] text-indigo-500">
                       {ticket.reference}
                     </span>
                     <span
@@ -397,7 +430,7 @@ export default function SupportPage() {
           <div className="flex min-h-full items-center justify-center">
             <form
               onSubmit={submitTicket}
-              className="my-6 w-full max-w-2xl rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+              className="my-6 w-full max-w-[680px] rounded-xl bg-white p-5 shadow-2xl sm:p-7"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -436,7 +469,7 @@ export default function SupportPage() {
                     value={subject}
                     onChange={(event) => setSubject(event.target.value)}
                     placeholder="Example: Connect script is not loading"
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                    className="mt-2 h-11 w-full rounded-lg border border-[#dfe3ec] px-3 text-sm outline-none focus:border-blue-500"
                   />
                 </label>
 
@@ -449,7 +482,7 @@ export default function SupportPage() {
                     onChange={(event) =>
                       setNewCategory(event.target.value as SupportCategory)
                     }
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
+                    className="mt-2 h-11 w-full rounded-lg border border-[#dfe3ec] bg-white px-3 text-sm outline-none focus:border-blue-500"
                   >
                     {categories.map((item) => (
                       <option key={item.value} value={item.value}>
@@ -468,7 +501,7 @@ export default function SupportPage() {
                     onChange={(event) =>
                       setNewPriority(event.target.value as SupportPriority)
                     }
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
+                    className="mt-2 h-11 w-full rounded-lg border border-[#dfe3ec] bg-white px-3 text-sm outline-none focus:border-blue-500"
                   >
                     {priorities.map((item) => (
                       <option key={item} value={item}>
@@ -490,7 +523,7 @@ export default function SupportPage() {
                     value={ticketMessage}
                     onChange={(event) => setTicketMessage(event.target.value)}
                     placeholder="Describe what happened and what you expected."
-                    className="mt-2 w-full resize-none rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-blue-500"
+                    className="mt-2 w-full resize-none rounded-lg border border-[#dfe3ec] p-3 text-sm outline-none focus:border-blue-500"
                   />
                 </label>
 
@@ -503,7 +536,7 @@ export default function SupportPage() {
                     value={attachments}
                     onChange={(event) => setAttachments(event.target.value)}
                     placeholder="One URL per line, maximum 5"
-                    className="mt-2 w-full resize-none rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-blue-500"
+                    className="mt-2 w-full resize-none rounded-lg border border-[#dfe3ec] p-3 text-sm outline-none focus:border-blue-500"
                   />
                 </label>
               </div>

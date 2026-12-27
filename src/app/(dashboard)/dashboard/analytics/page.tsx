@@ -2,12 +2,10 @@
 
 import {
   Activity,
+  ArrowRight,
   BarChart3,
   CalendarCheck2,
-  Clock3,
   Eye,
-  Lightbulb,
-  FileText,
   Globe2,
   LoaderCircle,
   MapPin,
@@ -15,12 +13,15 @@ import {
   Phone,
   RefreshCw,
   Scissors,
-  Sparkles,
-  TrendingUp,
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import {
@@ -45,117 +46,109 @@ function number(value: number): string {
   return new Intl.NumberFormat("en").format(value);
 }
 
-function formatDate(value?: string | null): string {
+function formatDate(
+  value?: string | null,
+): string {
   if (!value) {
     return "Unknown";
   }
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
+  if (
+    Number.isNaN(
+      date.getTime(),
+    )
+  ) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    "en",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  ).format(date);
 }
 
-function shortDate(value: string): string {
-  const date = new Date(`${value}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-  }).format(date);
-}
-
-function eventLabel(eventType: string): string {
+function eventLabel(
+  eventType: string,
+): string {
   return eventType
     .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .map(
+      (part) =>
+        part.charAt(0).toUpperCase() +
+        part.slice(1),
+    )
     .join(" ");
 }
 
 function metadataTitle(
-  metadata?: Record<string, unknown> | null,
+  metadata?:
+    | Record<string, unknown>
+    | null,
 ): string | null {
-  const value = metadata?.page_title;
+  const value =
+    metadata?.page_title;
 
-  return typeof value === "string" && value.trim() ? value : null;
+  return typeof value ===
+    "string" &&
+    value.trim()
+    ? value
+    : null;
 }
 
 function compactChartData(
   values: BusinessAnalyticsDaily[],
   maximumPoints = 30,
 ): BusinessAnalyticsDaily[] {
-  if (values.length <= maximumPoints) {
+  if (
+    values.length <=
+    maximumPoints
+  ) {
     return values;
   }
 
-  const groupSize = Math.ceil(values.length / maximumPoints);
-  const grouped: BusinessAnalyticsDaily[] = [];
+  const groupSize =
+    Math.ceil(
+      values.length /
+        maximumPoints,
+    );
 
-  for (let index = 0; index < values.length; index += groupSize) {
-    const group = values.slice(index, index + groupSize);
+  const grouped:
+    BusinessAnalyticsDaily[] = [];
+
+  for (
+    let index = 0;
+    index < values.length;
+    index += groupSize
+  ) {
+    const group =
+      values.slice(
+        index,
+        index + groupSize,
+      );
 
     grouped.push({
       date: group[0].date,
-      events: group.reduce((total, item) => total + item.events, 0),
+      events: group.reduce(
+        (total, item) =>
+          total + item.events,
+        0,
+      ),
     });
   }
 
   return grouped;
 }
 
-function StatCard({
-  label,
-  value,
-  description,
-  icon: Icon,
-  color,
-}: {
-  label: string;
-  value: number;
-  description: string;
-  icon: typeof Activity;
-  color: string;
-}) {
-  return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="break-words text-sm font-bold text-slate-500">
-            {label}
-          </p>
-
-          <p className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">
-            {number(value)}
-          </p>
-        </div>
-
-        <div
-          className={`grid size-10 shrink-0 place-items-center rounded-xl ${color}`}
-        >
-          <Icon size={19} />
-        </div>
-      </div>
-
-      <p className="mt-3 text-xs leading-5 text-slate-500">{description}</p>
-    </div>
-  );
-}
-
-function suggestionActionHref(actionKey?: string): string {
+function suggestionActionHref(
+  actionKey?: string,
+): string {
   switch (actionKey) {
     case "promote_services":
-      return "/dashboard/services";
-
     case "review_services":
       return "/dashboard/services";
 
@@ -171,224 +164,257 @@ function suggestionActionHref(actionKey?: string): string {
   }
 }
 
-function SuggestionCard({
+function InsightRow({
   suggestion,
 }: {
-  suggestion: BusinessAnalyticsSuggestion;
+  suggestion:
+    BusinessAnalyticsSuggestion;
 }) {
-  const appearance = {
-    opportunity: {
-      icon: TrendingUp,
-      iconClass: "bg-emerald-50 text-emerald-600",
-      badgeClass: "bg-emerald-50 text-emerald-700",
-      label: "Opportunity",
-    },
-    insight: {
-      icon: Lightbulb,
-      iconClass: "bg-blue-50 text-blue-600",
-      badgeClass: "bg-blue-50 text-blue-700",
-      label: "Insight",
-    },
-    improvement: {
-      icon: Sparkles,
-      iconClass: "bg-amber-50 text-amber-600",
-      badgeClass: "bg-amber-50 text-amber-700",
-      label: "Improve",
-    },
-    warning: {
-      icon: Activity,
-      iconClass: "bg-rose-50 text-rose-600",
-      badgeClass: "bg-rose-50 text-rose-700",
-      label: "Attention",
-    },
-  }[suggestion.type];
-
-  const Icon = appearance.icon;
-
   return (
-    <div className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div
-          className={`grid size-11 shrink-0 place-items-center rounded-2xl ${appearance.iconClass}`}
+    <div className="grid gap-3 px-5 py-4 lg:grid-cols-[230px_minmax(0,1fr)_minmax(0,1fr)_140px] lg:items-start">
+      <div>
+        <h3 className="text-[14px] font-semibold leading-5 text-slate-900">
+          {suggestion.title}
+        </h3>
+
+        <p
+          className={`mt-1 text-[12px] font-medium capitalize ${
+            suggestion.priority ===
+            "high"
+              ? "text-red-600"
+              : suggestion.priority ===
+                  "medium"
+                ? "text-amber-600"
+                : "text-slate-500"
+          }`}
         >
-          <Icon size={21} />
-        </div>
-
-        <div className="flex flex-wrap justify-end gap-2">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-black ${appearance.badgeClass}`}
-          >
-            {appearance.label}
-          </span>
-
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-black ${
-              suggestion.priority === "high"
-                ? "bg-rose-50 text-rose-700"
-                : suggestion.priority === "medium"
-                  ? "bg-amber-50 text-amber-700"
-                  : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {suggestion.priority} priority
-          </span>
-        </div>
-      </div>
-
-      <h3 className="mt-5 text-lg font-black text-slate-950">
-        {suggestion.title}
-      </h3>
-
-      <p className="mt-2 text-sm leading-6 text-slate-600">
-        {suggestion.message}
-      </p>
-
-      <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-        <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
-          Vizo recommends
-        </p>
-
-        <p className="mt-2 text-sm leading-6 text-slate-700">
-          {suggestion.recommendation}
+          {suggestion.priority}{" "}
+          priority
         </p>
       </div>
 
-      {suggestion.action && (
-        <div className="mt-auto pt-5">
+      <div>
+        <p className="text-[12px] font-medium text-slate-400">
+          Observation
+        </p>
+
+        <p className="mt-1 text-[13px] leading-5 text-slate-600">
+          {suggestion.message}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-[12px] font-medium text-slate-400">
+          Recommendation
+        </p>
+
+        <p className="mt-1 text-[13px] leading-5 text-slate-700">
+          {
+            suggestion.recommendation
+          }
+        </p>
+      </div>
+
+      <div className="lg:text-right">
+        {suggestion.action ? (
           <Link
-            href={suggestionActionHref(suggestion.action.key)}
-            className="inline-flex items-center gap-2 text-sm font-black text-blue-600 transition hover:text-blue-700"
+            href={suggestionActionHref(
+              suggestion.action.key,
+            )}
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-indigo-600 transition hover:text-indigo-700"
           >
-            {suggestion.action.label}
-            <span aria-hidden="true">→</span>
+            {
+              suggestion.action
+                .label
+            }
+
+            <ArrowRight size={13} />
           </Link>
-        </div>
-      )}
+        ) : (
+          <span className="text-[12px] text-slate-400">
+            No action
+          </span>
+        )}
+      </div>
     </div>
   );
 }
 
-function RecentEventCard({ event }: { event: BusinessAnalyticsRecentEvent }) {
+function RecentEventRow({
+  event,
+}: {
+  event:
+    BusinessAnalyticsRecentEvent;
+}) {
   const title =
-    metadataTitle(event.metadata) ?? event.page_host ?? "Website event";
+    metadataTitle(
+      event.metadata,
+    ) ??
+    event.page_host ??
+    "Website event";
 
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex min-w-0 items-start gap-3">
-        <div
-          className={`grid size-9 shrink-0 place-items-center rounded-xl ${
-            event.event_type === "page_view"
-              ? "bg-blue-50 text-blue-600"
-              : "bg-violet-50 text-violet-600"
-          }`}
-        >
-          {event.event_type === "page_view" ? (
-            <Eye size={17} />
-          ) : (
-            <Activity size={17} />
+    <div className="grid gap-1 border-b border-[#edf0f5] py-3 last:border-b-0">
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <p className="truncate text-[13px] font-medium text-slate-800">
+          {title}
+        </p>
+
+        <span className="shrink-0 text-[12px] font-medium text-slate-500">
+          {eventLabel(
+            event.event_type,
           )}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="break-words font-black text-slate-900">{title}</p>
-
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black text-slate-600">
-              {eventLabel(event.event_type)}
-            </span>
-          </div>
-
-          {event.page_url && (
-            <p className="mt-2 break-all text-xs leading-5 text-slate-500">
-              {event.page_url}
-            </p>
-          )}
-
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate-400">
-            <span>{formatDate(event.occurred_at)}</span>
-
-            {event.session_id && (
-              <span className="break-all">Session: {event.session_id}</span>
-            )}
-          </div>
-        </div>
+        </span>
       </div>
+
+      {event.page_url ? (
+        <p
+          title={event.page_url}
+          className="truncate text-[12px] text-slate-400"
+        >
+          {event.page_url}
+        </p>
+      ) : null}
+
+      <p className="text-[11px] text-slate-400">
+        {formatDate(
+          event.occurred_at,
+        )}
+      </p>
     </div>
   );
 }
 
 export default function AnalyticsPage() {
-  const { selectedBusiness, isLoading: businessLoading } =
+  const {
+    selectedBusiness,
+    isLoading:
+      businessLoading,
+  } =
     useBusinessWorkspace();
 
-  const [analytics, setAnalytics] = useState<BusinessAnalytics | null>(null);
-  const [days, setDays] = useState(30);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [
+    analytics,
+    setAnalytics,
+  ] =
+    useState<
+      BusinessAnalytics | null
+    >(null);
 
-  const loadAnalytics = useCallback(
-    async (refresh = false) => {
-      if (!selectedBusiness) {
-        setAnalytics(null);
-        setLoading(false);
-        return;
-      }
+  const [days, setDays] =
+    useState(30);
 
-      try {
-        if (refresh) {
-          setRefreshing(true);
-        } else {
-          setLoading(true);
+  const [loading, setLoading] =
+    useState(true);
+
+  const [
+    refreshing,
+    setRefreshing,
+  ] = useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const loadAnalytics =
+    useCallback(
+      async (
+        refresh = false,
+      ) => {
+        if (!selectedBusiness) {
+          setAnalytics(null);
+          setLoading(false);
+          return;
         }
 
-        setError("");
+        try {
+          if (refresh) {
+            setRefreshing(true);
+          } else {
+            setLoading(true);
+          }
 
-        const result = await getBusinessAnalytics(
-          selectedBusiness.public_id,
-          days,
-        );
+          setError("");
 
-        setAnalytics(result);
-      } catch (requestError) {
-        setError(
-          getBusinessAnalyticsError(
-            requestError,
-            "Business analytics could not be loaded.",
-          ),
-        );
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [days, selectedBusiness],
-  );
+          const result =
+            await getBusinessAnalytics(
+              selectedBusiness.public_id,
+              days,
+            );
+
+          setAnalytics(result);
+        } catch (
+          requestError
+        ) {
+          setError(
+            getBusinessAnalyticsError(
+              requestError,
+              "Business analytics could not be loaded.",
+            ),
+          );
+        } finally {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      },
+      [
+        days,
+        selectedBusiness,
+      ],
+    );
 
   useEffect(() => {
-    void loadAnalytics();
+    const initialLoad =
+      window.setTimeout(
+        () => {
+          void loadAnalytics();
+        },
+        0,
+      );
+
+    return () => {
+      window.clearTimeout(
+        initialLoad,
+      );
+    };
   }, [loadAnalytics]);
 
-  const chartData = useMemo(
-    () => compactChartData(analytics?.daily ?? []),
-    [analytics],
-  );
+  const chartData =
+    useMemo(
+      () =>
+        compactChartData(
+          analytics?.daily ??
+            [],
+        ),
+      [analytics],
+    );
 
-  const maximumEvents = useMemo(
-    () => Math.max(1, ...chartData.map((item) => item.events)),
-    [chartData],
-  );
+  const maximumEvents =
+    useMemo(
+      () =>
+        Math.max(
+          1,
+          ...chartData.map(
+            (item) =>
+              item.events,
+          ),
+        ),
+      [chartData],
+    );
 
-  if (businessLoading || loading) {
+  if (
+    businessLoading ||
+    loading
+  ) {
     return (
       <div className="grid min-h-[420px] place-items-center">
         <div className="text-center">
           <LoaderCircle
-            className="mx-auto animate-spin text-blue-600"
-            size={32}
+            className="mx-auto animate-spin text-indigo-500"
+            size={28}
           />
-          <p className="mt-3 text-sm font-semibold text-slate-500">
-            Loading business analytics...
+
+          <p className="mt-3 text-[13px] text-slate-500">
+            Loading analytics...
           </p>
         </div>
       </div>
@@ -397,15 +423,20 @@ export default function AnalyticsPage() {
 
   if (!selectedBusiness) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center sm:p-12">
-        <BarChart3 className="mx-auto text-slate-300" size={44} />
+      <div className="mx-auto max-w-3xl border border-slate-200 bg-white p-8 text-center">
+        <BarChart3
+          className="mx-auto text-slate-300"
+          size={34}
+        />
 
-        <h1 className="mt-4 text-xl font-black text-slate-950">
+        <h1 className="mt-3 text-[18px] font-semibold text-slate-900">
           No business selected
         </h1>
 
-        <p className="mt-2 text-slate-500">
-          Create or select a business before viewing analytics.
+        <p className="mt-1 text-[13px] text-slate-500">
+          Select a business
+          before viewing
+          analytics.
         </p>
       </div>
     );
@@ -413,517 +444,734 @@ export default function AnalyticsPage() {
 
   if (!analytics) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 sm:p-8">
-        <p className="font-black text-red-900">Analytics unavailable</p>
+      <div className="border border-red-200 bg-red-50 p-6">
+        <p className="text-[14px] font-semibold text-red-800">
+          Analytics unavailable
+        </p>
 
-        <p className="mt-2 text-sm leading-6 text-red-700">
-          {error || "Please try again."}
+        <p className="mt-1 text-[13px] text-red-700">
+          {error ||
+            "Please try again."}
         </p>
 
         <button
           type="button"
-          onClick={() => void loadAnalytics()}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-black text-white"
+          onClick={() =>
+            void loadAnalytics()
+          }
+          className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-red-700 px-4 text-[13px] font-semibold text-white"
         >
-          <RefreshCw size={16} />
+          <RefreshCw
+            size={14}
+          />
           Try again
         </button>
       </div>
     );
   }
 
-  const hasEvents = analytics.summary.total_events > 0;
+  const customerActions =
+    analytics.summary
+      .booking_clicks +
+    analytics.summary
+      .whatsapp_clicks +
+    analytics.summary
+      .phone_clicks +
+    analytics.summary
+      .directions_clicks;
 
   return (
-    <div className="w-full min-w-0 max-w-full overflow-x-hidden pb-10">
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+    <div className="mx-auto w-full max-w-[1500px] pb-8">
+      {/* HEADER */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-indigo-500">
             Analytics
           </p>
 
-          <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-            {selectedBusiness.name}
+          <h1 className="mt-1.5 text-[30px] font-semibold tracking-[-0.02em] text-slate-900">
+            {
+              selectedBusiness.name
+            }
           </h1>
 
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">
-            Monitor Website Connect activity, page views and audience sessions.
+          <p className="mt-1.5 text-[14px] text-slate-500">
+            Website activity and
+            customer engagement.
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:flex-row xl:w-auto">
+        <div className="flex items-center gap-2">
           <select
             value={days}
             disabled={refreshing}
-            onChange={(event) => setDays(Number(event.target.value))}
-            className="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 outline-none focus:border-blue-500 sm:w-auto"
+            onChange={(event) =>
+              setDays(
+                Number(
+                  event.target
+                    .value,
+                ),
+              )
+            }
+            className="h-10 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[13px] text-slate-700 outline-none"
           >
-            {periods.map((period) => (
-              <option key={period.value} value={period.value}>
-                {period.label}
-              </option>
-            ))}
+            {periods.map(
+              (period) => (
+                <option
+                  key={
+                    period.value
+                  }
+                  value={
+                    period.value
+                  }
+                >
+                  {
+                    period.label
+                  }
+                </option>
+              ),
+            )}
           </select>
 
           <button
             type="button"
             disabled={refreshing}
-            onClick={() => void loadAnalytics(true)}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:opacity-50 sm:w-auto"
+            onClick={() =>
+              void loadAnalytics(
+                true,
+              )
+            }
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[13px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
           >
-            <RefreshCw className={refreshing ? "animate-spin" : ""} size={17} />
-            {refreshing ? "Refreshing..." : "Refresh"}
+            <RefreshCw
+              className={
+                refreshing
+                  ? "animate-spin"
+                  : ""
+              }
+              size={15}
+            />
+
+            {refreshing
+              ? "Refreshing..."
+              : "Refresh"}
           </button>
         </div>
       </div>
 
-      {error && (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+      {error ? (
+        <div className="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
           {error}
         </div>
-      )}
+      ) : null}
 
-      {!hasEvents && (
-        <section className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:rounded-3xl sm:p-6">
-          <div className="flex items-start gap-3">
-            <Globe2 className="mt-0.5 shrink-0 text-blue-600" size={21} />
+      {/* ONE REPORT WORKSPACE */}
+      <section className="mt-5 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        {/* SUMMARY */}
+        <div className="grid grid-cols-2 border-b border-[#e8ebf1] lg:grid-cols-4">
+          {[
+            {
+              label:
+                "Page views",
+              value:
+                analytics.summary
+                  .page_views,
+            },
+            {
+              label:
+                "Unique sessions",
+              value:
+                analytics.summary
+                  .unique_sessions,
+            },
+            {
+              label:
+                "Service views",
+              value:
+                analytics.summary
+                  .service_views,
+            },
+            {
+              label:
+                "Customer actions",
+              value:
+                customerActions,
+            },
+          ].map(
+            (
+              metric,
+              index,
+            ) => (
+              <div
+                key={
+                  metric.label
+                }
+                className={`px-5 py-4 ${
+                  index > 0
+                    ? "border-l border-[#e8ebf1]"
+                    : ""
+                }`}
+              >
+                <p className="text-[13px] text-slate-500">
+                  {
+                    metric.label
+                  }
+                </p>
 
-            <div>
-              <p className="font-black text-blue-950">No tracking data yet</p>
+                <p className="mt-1 text-[25px] font-semibold tracking-[-0.02em] text-slate-900">
+                  {number(
+                    metric.value,
+                  )}
+                </p>
+              </div>
+            ),
+          )}
+        </div>
 
-              <p className="mt-1 text-sm leading-6 text-blue-800">
-                Install and verify Website Connect, activate the publication,
-                and visit the business website. Analytics will appear when Vizo
-                receives events.
+        {/* ACTIVITY */}
+        <div className="grid border-b border-[#e8ebf1] xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="border-b border-[#e8ebf1] px-5 py-4 xl:border-b-0 xl:border-r">
+            <div className="flex items-end justify-between">
+              <div>
+                <h2 className="text-[16px] font-semibold text-slate-900">
+                  Website activity
+                </h2>
+
+                <p className="mt-1 text-[13px] text-slate-500">
+                  Events recorded
+                  during this period.
+                </p>
+              </div>
+
+              <span className="text-[12px] text-slate-400">
+                {
+                  analytics.period
+                    .days
+                }{" "}
+                days
+              </span>
+            </div>
+
+            <div className="mt-5 flex h-[170px] items-end gap-1.5">
+              {chartData.map(
+                (item) => {
+                  const height =
+                    Math.max(
+                      4,
+                      Math.round(
+                        (item.events /
+                          maximumEvents) *
+                          100,
+                      ),
+                    );
+
+                  return (
+                    <div
+                      key={
+                        item.date
+                      }
+                      title={`${item.date}: ${number(item.events)} events`}
+                      className="flex min-w-0 flex-1 items-end"
+                    >
+                      <div
+                        className="w-full bg-indigo-400"
+                        style={{
+                          height: `${height}%`,
+                        }}
+                      />
+                    </div>
+                  );
+                },
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 border-t border-[#edf0f5] pt-3">
+              <div>
+                <p className="text-[12px] text-slate-400">
+                  Total events
+                </p>
+
+                <p className="mt-0.5 text-[15px] font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .summary
+                      .total_events,
+                  )}
+                </p>
+              </div>
+
+              <div className="text-center">
+                <p className="text-[12px] text-slate-400">
+                  Script loads
+                </p>
+
+                <p className="mt-0.5 text-[15px] font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .summary
+                      .script_loads,
+                  )}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="text-[12px] text-slate-400">
+                  Unique pages
+                </p>
+
+                <p className="mt-0.5 text-[15px] font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .summary
+                      .unique_pages,
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* ACTIONS */}
+          <div>
+            <div className="border-b border-[#edf0f5] px-5 py-4">
+              <h2 className="text-[16px] font-semibold text-slate-900">
+                Customer actions
+              </h2>
+
+              <p className="mt-1 text-[13px] text-slate-500">
+                Higher-intent
+                visitor activity.
               </p>
             </div>
+
+            {[
+              {
+                label:
+                  "Booking clicks",
+                value:
+                  analytics.summary
+                    .booking_clicks,
+                icon:
+                  CalendarCheck2,
+              },
+              {
+                label:
+                  "WhatsApp",
+                value:
+                  analytics.summary
+                    .whatsapp_clicks,
+                icon:
+                  MessageCircle,
+              },
+              {
+                label:
+                  "Phone",
+                value:
+                  analytics.summary
+                    .phone_clicks,
+                icon: Phone,
+              },
+              {
+                label:
+                  "Directions",
+                value:
+                  analytics.summary
+                    .directions_clicks,
+                icon: MapPin,
+              },
+            ].map(
+              (item) => {
+                const Icon =
+                  item.icon;
+
+                return (
+                  <div
+                    key={
+                      item.label
+                    }
+                    className="flex items-center justify-between border-b border-[#edf0f5] px-5 py-3 last:border-b-0"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon
+                        size={15}
+                        className="text-slate-400"
+                      />
+
+                      <span className="text-[13px] text-slate-700">
+                        {
+                          item.label
+                        }
+                      </span>
+                    </div>
+
+                    <span className="text-[16px] font-semibold text-slate-900">
+                      {number(
+                        item.value,
+                      )}
+                    </span>
+                  </div>
+                );
+              },
+            )}
           </div>
-        </section>
-      )}
+        </div>
 
-      <section className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        <StatCard
-          label="Total events"
-          value={analytics.summary.total_events}
-          description="All recorded website interactions."
-          icon={Activity}
-          color="bg-blue-50 text-blue-600"
-        />
+        {/* INSIGHTS */}
+        {analytics.suggestions
+          ?.length > 0 ? (
+          <div className="border-b border-[#e8ebf1]">
+            <div className="flex items-center justify-between border-b border-[#edf0f5] px-5 py-3.5">
+              <div>
+                <h2 className="text-[16px] font-semibold text-slate-900">
+                  Business insights
+                </h2>
 
-        <StatCard
-          label="Script loads"
-          value={analytics.summary.script_loads}
-          description="Times Website Connect loaded."
-          icon={FileText}
-          color="bg-violet-50 text-violet-600"
-        />
-
-        <StatCard
-          label="Page views"
-          value={analytics.summary.page_views}
-          description="Tracked page-view events."
-          icon={Eye}
-          color="bg-cyan-50 text-cyan-600"
-        />
-
-        <StatCard
-          label="Service views"
-          value={analytics.summary.service_views}
-          description="Visits to individual service pages."
-          icon={Scissors}
-          color="bg-fuchsia-50 text-fuchsia-600"
-        />
-
-        <StatCard
-          label="Booking clicks"
-          value={analytics.summary.booking_clicks}
-          description="Visitors who opened the booking journey."
-          icon={CalendarCheck2}
-          color="bg-indigo-50 text-indigo-600"
-        />
-
-        <StatCard
-          label="Phone clicks"
-          value={analytics.summary.phone_clicks}
-          description="Visitors who tapped a telephone link."
-          icon={Phone}
-          color="bg-sky-50 text-sky-600"
-        />
-
-        <StatCard
-          label="WhatsApp clicks"
-          value={analytics.summary.whatsapp_clicks}
-          description="Visitors who started a WhatsApp conversation."
-          icon={MessageCircle}
-          color="bg-green-50 text-green-600"
-        />
-
-        <StatCard
-          label="Direction requests"
-          value={analytics.summary.directions_clicks}
-          description="Visitors who requested directions."
-          icon={MapPin}
-          color="bg-orange-50 text-orange-600"
-        />
-
-        <StatCard
-          label="Unique sessions"
-          value={analytics.summary.unique_sessions}
-          description="Different browsing sessions."
-          icon={Users}
-          color="bg-emerald-50 text-emerald-600"
-        />
-
-        <StatCard
-          label="Unique pages"
-          value={analytics.summary.unique_pages}
-          description="Different URLs receiving events."
-          icon={Globe2}
-          color="bg-amber-50 text-amber-600"
-        />
-
-        <StatCard
-          label="Events today"
-          value={analytics.summary.events_today}
-          description="Events recorded today."
-          icon={Clock3}
-          color="bg-rose-50 text-rose-600"
-        />
-      </section>
-
-      {analytics.suggestions?.length > 0 && (
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm sm:rounded-3xl">
-          <div className="border-b border-white/10 px-5 py-6 sm:px-7">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-blue-500 text-white shadow-lg shadow-blue-950/20">
-                  <Sparkles size={23} />
-                </div>
-
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-300">
-                    Vizo Business Advisor
-                  </p>
-
-                  <h2 className="mt-2 text-xl font-black text-white sm:text-2xl">
-                    Opportunities and actions for your business
-                  </h2>
-
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-                    Vizo analyzes your website activity and highlights practical
-                    actions that may help improve customer engagement and
-                    visibility.
-                  </p>
-                </div>
+                <p className="mt-1 text-[13px] text-slate-500">
+                  Observations and
+                  recommended actions
+                  from your current
+                  activity.
+                </p>
               </div>
 
-              <div className="w-fit rounded-full bg-white/10 px-4 py-2 text-xs font-black text-white">
-                {analytics.suggestions.length} suggestion
-                {analytics.suggestions.length === 1 ? "" : "s"}
-              </div>
+              <span className="text-[12px] text-slate-400">
+                {
+                  analytics
+                    .suggestions
+                    .length
+                }{" "}
+                insights
+              </span>
+            </div>
+
+            <div className="divide-y divide-[#edf0f5]">
+              {analytics.suggestions.map(
+                (suggestion) => (
+                  <InsightRow
+                    key={
+                      suggestion.key
+                    }
+                    suggestion={
+                      suggestion
+                    }
+                  />
+                ),
+              )}
             </div>
           </div>
+        ) : null}
 
-          <div className="grid gap-4 bg-slate-50 p-4 sm:p-6 lg:grid-cols-2">
-            {analytics.suggestions.map((suggestion) => (
-              <SuggestionCard key={suggestion.key} suggestion={suggestion} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-2">
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:rounded-3xl sm:p-6">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
-              Attribution
-            </p>
-
-            <h2 className="mt-2 text-xl font-black text-slate-950">
+        {/* ATTRIBUTION */}
+        <div className="grid border-b border-[#e8ebf1] xl:grid-cols-2">
+          {/* TRAFFIC */}
+          <div className="border-b border-[#e8ebf1] px-5 py-4 xl:border-b-0 xl:border-r">
+            <h2 className="text-[16px] font-semibold text-slate-900">
               Traffic sources
             </h2>
 
-            <p className="mt-1 text-sm leading-6 text-slate-500">
-              See where your website visitors are coming from.
+            <p className="mt-1 text-[13px] text-slate-500">
+              Where website sessions
+              are coming from.
             </p>
-          </div>
 
-          {analytics.traffic_sources?.length ? (
-            <div className="mt-6 space-y-5">
-              {analytics.traffic_sources.map((source) => (
-                <div key={source.source}>
-                  <div className="mb-2 flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-black text-slate-900">
-                        {source.label}
-                      </p>
-
-                      <p className="mt-0.5 text-xs font-semibold text-slate-400">
-                        {source.percentage}% of sessions
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-lg font-black text-slate-950">
-                        {number(source.sessions)}
-                      </p>
-
-                      <p className="text-xs text-slate-400">sessions</p>
-                    </div>
-                  </div>
-
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-4 divide-y divide-[#edf0f5]">
+              {analytics
+                .traffic_sources
+                ?.length ? (
+                analytics.traffic_sources.map(
+                  (source) => (
                     <div
-                      className={`h-full rounded-full ${
-                        source.source.startsWith("vizo_")
-                          ? "bg-blue-600"
-                          : "bg-slate-400"
-                      }`}
-                      style={{
-                        width: `${Math.max(source.percentage, 2)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-2xl bg-slate-50 p-6 text-center">
-              <Globe2 className="mx-auto text-slate-300" size={32} />
+                      key={
+                        source.source
+                      }
+                      className="grid grid-cols-[minmax(0,1fr)_90px_80px] items-center gap-3 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-medium text-slate-800">
+                          {
+                            source.label
+                          }
+                        </p>
 
-              <p className="mt-3 text-sm font-bold text-slate-500">
-                No attribution data yet.
-              </p>
-            </div>
-          )}
-        </section>
+                        <div className="mt-2 h-1.5 overflow-hidden bg-slate-100">
+                          <div
+                            className="h-full bg-slate-400"
+                            style={{
+                              width: `${Math.max(source.percentage, 2)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
 
-        <section className="min-w-0 overflow-hidden rounded-2xl bg-slate-950 p-5 text-white shadow-sm sm:rounded-3xl sm:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-300">
-                Vizo impact
-              </p>
+                      <span className="text-right text-[13px] text-slate-500">
+                        {
+                          source.percentage
+                        }
+                        %
+                      </span>
 
-              <h2 className="mt-2 text-xl font-black">Vizo generated</h2>
-
-              <p className="mt-1 max-w-lg text-sm leading-6 text-slate-300">
-                Activity from sessions that Vizo can directly attribute to Vizo
-                Discovery, Vizo Advertising or Vizo referrals.
-              </p>
-            </div>
-
-            <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-blue-500">
-              <Sparkles size={21} />
-            </div>
-          </div>
-
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white/10 p-4">
-              <p className="text-xs font-bold text-slate-300">Sessions</p>
-
-              <p className="mt-2 text-2xl font-black">
-                {number(analytics.vizo_generated?.sessions ?? 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-white/10 p-4">
-              <p className="text-xs font-bold text-slate-300">Page views</p>
-
-              <p className="mt-2 text-2xl font-black">
-                {number(analytics.vizo_generated?.page_views ?? 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-white/10 p-4">
-              <p className="text-xs font-bold text-slate-300">Service views</p>
-
-              <p className="mt-2 text-2xl font-black">
-                {number(analytics.vizo_generated?.service_views ?? 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-blue-500 p-4">
-              <p className="text-xs font-bold text-blue-100">
-                Customer actions
-              </p>
-
-              <p className="mt-2 text-2xl font-black text-white">
-                {number(analytics.vizo_generated?.customer_actions ?? 0)}
-              </p>
+                      <span className="text-right text-[14px] font-semibold text-slate-900">
+                        {number(
+                          source.sessions,
+                        )}
+                      </span>
+                    </div>
+                  ),
+                )
+              ) : (
+                <p className="py-6 text-[13px] text-slate-400">
+                  No attribution
+                  data yet.
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="mt-5 grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-300">Booking clicks</span>
-
-              <span className="font-black">
-                {number(analytics.vizo_generated?.booking_clicks ?? 0)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-300">WhatsApp clicks</span>
-
-              <span className="font-black">
-                {number(analytics.vizo_generated?.whatsapp_clicks ?? 0)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-300">Phone clicks</span>
-
-              <span className="font-black">
-                {number(analytics.vizo_generated?.phone_clicks ?? 0)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-300">Directions</span>
-
-              <span className="font-black">
-                {number(analytics.vizo_generated?.directions_clicks ?? 0)}
-              </span>
-            </div>
-          </div>
-
-          {(analytics.vizo_generated?.sessions ?? 0) === 0 && (
-            <p className="mt-5 rounded-2xl bg-white/10 p-4 text-sm leading-6 text-slate-300">
-              Vizo attribution has started collecting data. New visits from Vizo
-              Discovery and Vizo campaigns will appear here.
-            </p>
-          )}
-        </section>
-      </div>
-
-      <section className="mt-6 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-lg font-black text-slate-950">
-              Activity trend
+          {/* VIZO ATTRIBUTION */}
+          <div className="px-5 py-4">
+            <h2 className="text-[16px] font-semibold text-slate-900">
+              Vizo contribution
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
-              {analytics.period.from} to {analytics.period.to}
+            <p className="mt-1 text-[13px] text-slate-500">
+              Activity directly
+              attributed to Vizo
+              discovery, advertising
+              or referrals.
             </p>
-          </div>
 
-          <p className="text-sm font-bold text-slate-500">
-            {analytics.period.days}-day period
-          </p>
+            <dl className="mt-4 grid grid-cols-2 border border-[#edf0f5]">
+              {[
+                [
+                  "Sessions",
+                  analytics
+                    .vizo_generated
+                    ?.sessions ?? 0,
+                ],
+                [
+                  "Page views",
+                  analytics
+                    .vizo_generated
+                    ?.page_views ?? 0,
+                ],
+                [
+                  "Service views",
+                  analytics
+                    .vizo_generated
+                    ?.service_views ??
+                    0,
+                ],
+                [
+                  "Customer actions",
+                  analytics
+                    .vizo_generated
+                    ?.customer_actions ??
+                    0,
+                ],
+              ].map(
+                (
+                  [label, value],
+                  index,
+                ) => (
+                  <div
+                    key={
+                      String(label)
+                    }
+                    className={`px-4 py-3 ${
+                      index % 2 === 1
+                        ? "border-l border-[#edf0f5]"
+                        : ""
+                    } ${
+                      index > 1
+                        ? "border-t border-[#edf0f5]"
+                        : ""
+                    }`}
+                  >
+                    <dt className="text-[12px] text-slate-400">
+                      {label}
+                    </dt>
+
+                    <dd className="mt-1 text-[18px] font-semibold text-slate-900">
+                      {number(
+                        Number(
+                          value,
+                        ),
+                      )}
+                    </dd>
+                  </div>
+                ),
+              )}
+            </dl>
+
+            <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-[12px]">
+              <div className="flex justify-between">
+                <span className="text-slate-500">
+                  Booking
+                </span>
+                <strong className="font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .vizo_generated
+                      ?.booking_clicks ??
+                      0,
+                  )}
+                </strong>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-slate-500">
+                  WhatsApp
+                </span>
+                <strong className="font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .vizo_generated
+                      ?.whatsapp_clicks ??
+                      0,
+                  )}
+                </strong>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-slate-500">
+                  Phone
+                </span>
+                <strong className="font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .vizo_generated
+                      ?.phone_clicks ??
+                      0,
+                  )}
+                </strong>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-slate-500">
+                  Directions
+                </span>
+                <strong className="font-semibold text-slate-800">
+                  {number(
+                    analytics
+                      .vizo_generated
+                      ?.directions_clicks ??
+                      0,
+                  )}
+                </strong>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-6 min-w-0">
-          <div className="flex h-64 min-w-0 items-end gap-1 rounded-2xl bg-slate-50 px-3 pb-3 pt-6 sm:gap-2 sm:px-5">
-            {chartData.map((item) => {
-              const height =
-                item.events === 0
-                  ? 3
-                  : Math.max(8, (item.events / maximumEvents) * 100);
+        {/* PAGES + EVENTS */}
+        <div className="grid xl:grid-cols-2">
+          {/* TOP PAGES */}
+          <div className="border-b border-[#e8ebf1] px-5 py-4 xl:border-b-0 xl:border-r">
+            <div className="flex items-end justify-between">
+              <div>
+                <h2 className="text-[16px] font-semibold text-slate-900">
+                  Top pages
+                </h2>
 
-              return (
-                <div
-                  key={item.date}
-                  className="group relative flex h-full min-w-0 flex-1 items-end"
-                  title={`${shortDate(item.date)}: ${item.events} events`}
-                >
-                  <div
-                    className="w-full rounded-t-md bg-blue-500 transition hover:bg-blue-600"
-                    style={{ height: `${height}%` }}
-                  />
+                <p className="mt-1 text-[13px] text-slate-500">
+                  Pages receiving
+                  the most events.
+                </p>
+              </div>
 
-                  <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs font-bold text-white shadow-lg group-hover:block">
-                    {shortDate(item.date)}: {item.events}
-                  </div>
-                </div>
-              );
-            })}
+              <span className="text-[12px] text-slate-400">
+                Top 6
+              </span>
+            </div>
+
+            <div className="mt-3">
+              {analytics.top_pages
+                .slice(0, 6)
+                .map(
+                  (
+                    page,
+                    index,
+                  ) => (
+                    <div
+                      key={
+                        page.page_url
+                      }
+                      className="grid grid-cols-[30px_minmax(0,1fr)_70px] items-center gap-3 border-b border-[#edf0f5] py-3 last:border-b-0"
+                    >
+                      <span className="text-[12px] text-slate-400">
+                        {index + 1}
+                      </span>
+
+                      <div className="min-w-0">
+                        <p
+                          title={
+                            page.page_url
+                          }
+                          className="truncate text-[13px] font-medium text-slate-800"
+                        >
+                          {
+                            page.page_url
+                          }
+                        </p>
+
+                        {page.page_host ? (
+                          <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                            {
+                              page.page_host
+                            }
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <span className="text-right text-[14px] font-semibold text-slate-900">
+                        {number(
+                          page.events,
+                        )}
+                      </span>
+                    </div>
+                  ),
+                )}
+            </div>
           </div>
 
-          <div className="mt-3 flex justify-between text-xs font-semibold text-slate-400">
-            <span>{chartData[0] ? shortDate(chartData[0].date) : ""}</span>
+          {/* RECENT EVENTS */}
+          <div className="px-5 py-4">
+            <div className="flex items-end justify-between">
+              <div>
+                <h2 className="text-[16px] font-semibold text-slate-900">
+                  Recent activity
+                </h2>
 
-            <span>
-              {chartData.at(-1) ? shortDate(chartData.at(-1)!.date) : ""}
-            </span>
+                <p className="mt-1 text-[13px] text-slate-500">
+                  Latest events
+                  received through
+                  Website Connect.
+                </p>
+              </div>
+
+              <span className="text-[12px] text-slate-400">
+                Latest 6
+              </span>
+            </div>
+
+            <div className="mt-3">
+              {analytics
+                .recent_events
+                .slice(0, 6)
+                .map(
+                  (
+                    event,
+                    index,
+                  ) => (
+                    <RecentEventRow
+                      key={`${event.event_type}-${event.occurred_at}-${index}`}
+                      event={event}
+                    />
+                  ),
+                )}
+            </div>
           </div>
         </div>
       </section>
-
-      <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-          <h2 className="text-lg font-black text-slate-950">Top pages</h2>
-
-          <p className="mt-1 text-sm leading-6 text-slate-500">
-            Website pages receiving the most events.
-          </p>
-
-          {analytics.top_pages.length === 0 ? (
-            <div className="mt-5 rounded-2xl bg-slate-50 p-6 text-center">
-              <Globe2 className="mx-auto text-slate-300" size={32} />
-              <p className="mt-3 text-sm font-bold text-slate-500">
-                No page activity recorded.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-5 space-y-3">
-              {analytics.top_pages.map((page, index) => (
-                <div
-                  key={`${page.page_url}-${index}`}
-                  className="flex min-w-0 items-start gap-3 rounded-2xl border border-slate-200 p-4"
-                >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-sm font-black text-blue-700">
-                    {index + 1}
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="break-all text-sm font-black text-slate-900">
-                      {page.page_url}
-                    </p>
-
-                    {page.page_host && (
-                      <p className="mt-1 break-all text-xs text-slate-500">
-                        {page.page_host}
-                      </p>
-                    )}
-                  </div>
-
-                  <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-700">
-                    {number(page.events)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:rounded-3xl sm:p-6">
-          <h2 className="text-lg font-black text-slate-950">Recent events</h2>
-
-          <p className="mt-1 text-sm leading-6 text-slate-500">
-            Latest activity received through Website Connect.
-          </p>
-
-          {analytics.recent_events.length === 0 ? (
-            <div className="mt-5 rounded-2xl bg-white p-6 text-center">
-              <Activity className="mx-auto text-slate-300" size={32} />
-              <p className="mt-3 text-sm font-bold text-slate-500">
-                No recent events found.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-5 grid min-w-0 gap-3">
-              {analytics.recent_events.map((event, index) => (
-                <RecentEventCard
-                  key={`${event.occurred_at}-${event.session_id}-${index}`}
-                  event={event}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
     </div>
   );
 }

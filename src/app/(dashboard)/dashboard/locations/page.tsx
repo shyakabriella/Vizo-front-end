@@ -7,7 +7,6 @@ import {
   LoaderCircle,
   MapPin,
   MapPinned,
-  MoreVertical,
   Pencil,
   Plus,
   RefreshCw,
@@ -85,7 +84,13 @@ export default function LocationsPage() {
   }, [selectedBusiness]);
 
   useEffect(() => {
-    void loadLocations();
+    const initialLoad = window.setTimeout(() => {
+      void loadLocations();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadLocations]);
 
   function openCreate() {
@@ -209,18 +214,18 @@ export default function LocationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-[1500px]">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Business locations
           </p>
 
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+          <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.02em] text-slate-900">
             Locations for {selectedBusiness.name}
           </h1>
 
-          <p className="mt-2 max-w-2xl leading-7 text-slate-500">
+          <p className="mt-1.5 max-w-3xl text-[13px] leading-5 text-slate-500">
             Manage branches, addresses, map coordinates and location contact
             information.
           </p>
@@ -229,7 +234,7 @@ export default function LocationsPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white transition hover:bg-blue-700"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-500 px-4 text-[12px] font-semibold text-white transition hover:bg-indigo-600"
         >
           <Plus size={18} />
           Add location
@@ -237,68 +242,79 @@ export default function LocationsPage() {
       </div>
 
       {message ? (
-        <div className="mt-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-700">
+        <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12px] font-medium text-emerald-700">
           <CheckCircle2 size={18} />
           {message}
         </div>
       ) : null}
 
       {error ? (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] font-medium text-red-700">
           {error}
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-semibold text-slate-500">
-            Total locations
-          </p>
-          <p className="mt-2 text-3xl font-black text-slate-950">
-            {locations.length}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-semibold text-slate-500">
-            Active locations
-          </p>
-          <p className="mt-2 text-3xl font-black text-emerald-600">
-            {locations.filter((location) => location.is_active).length}
+      <section className="mt-6 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="border-b border-[#edf0f5] px-5 py-3.5">
+          <h2 className="text-[13px] font-semibold text-slate-800">
+            Location summary
+          </h2>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            Current branch and delivery coverage.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-semibold text-slate-500">
-            Delivery locations
-          </p>
-          <p className="mt-2 text-3xl font-black text-blue-600">
-            {locations.filter((location) => location.offers_delivery).length}
-          </p>
+        <div className="grid sm:grid-cols-3">
+          <div className="px-5 py-4">
+            <p className="text-[11px] text-slate-400">
+              Total locations
+            </p>
+            <p className="mt-1 text-[24px] font-semibold text-slate-900">
+              {locations.length}
+            </p>
+          </div>
+
+          <div className="border-t border-[#edf0f5] px-5 py-4 sm:border-l sm:border-t-0">
+            <p className="text-[11px] text-slate-400">
+              Active locations
+            </p>
+            <p className="mt-1 text-[24px] font-semibold text-emerald-500">
+              {locations.filter((location) => location.is_active).length}
+            </p>
+          </div>
+
+          <div className="border-t border-[#edf0f5] px-5 py-4 sm:border-l sm:border-t-0">
+            <p className="text-[11px] text-slate-400">
+              Delivery locations
+            </p>
+            <p className="mt-1 text-[24px] font-semibold text-indigo-500">
+              {locations.filter((location) => location.offers_delivery).length}
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
       {loading ? (
-        <div className="mt-8 grid min-h-64 place-items-center rounded-3xl border border-slate-200 bg-white">
+        <div className="mt-5 grid min-h-52 place-items-center rounded-xl border border-[#e2e5ed] bg-white">
           <div className="text-center text-slate-500">
             <LoaderCircle
-              className="mx-auto animate-spin text-blue-600"
+              className="mx-auto animate-spin text-indigo-500"
               size={30}
             />
             <p className="mt-3 text-sm">Loading locations...</p>
           </div>
         </div>
       ) : locations.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <div className="mx-auto grid size-10 place-items-center rounded-lg bg-indigo-50 text-indigo-500">
             <MapPinned size={25} />
           </div>
 
-          <h2 className="mt-5 text-xl font-black text-slate-950">
+          <h2 className="mt-4 text-[16px] font-semibold text-slate-900">
             No locations added
           </h2>
 
-          <p className="mx-auto mt-2 max-w-lg leading-7 text-slate-500">
+          <p className="mx-auto mt-1.5 max-w-lg text-[13px] leading-5 text-slate-500">
             Add the main location where customers can find{" "}
             {selectedBusiness.name}.
           </p>
@@ -306,43 +322,43 @@ export default function LocationsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white"
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-[12px] font-semibold text-white"
           >
             <Plus size={17} />
             Add first location
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <div className="mt-5 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
           {locations.map((location) => {
             const address = formatAddress(location);
 
             return (
               <article
                 key={location.public_id}
-                className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="border-b border-[#edf0f5] p-5 last:border-b-0"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 gap-4">
-                    <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600">
-                      <MapPin size={22} />
+                  <div className="flex min-w-0 gap-3">
+                    <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-500">
+                      <MapPin size={16} />
                     </div>
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-black text-slate-950">
+                        <h2 className="text-[14px] font-semibold text-slate-900">
                           {location.name}
                         </h2>
 
                         {location.is_main ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-black text-blue-700">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">
                             <Star size={12} fill="currentColor" />
                             Main
                           </span>
                         ) : null}
 
                         <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-black ${
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                             location.is_active
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-slate-100 text-slate-600"
@@ -352,41 +368,40 @@ export default function LocationsPage() {
                         </span>
                       </div>
 
-                      <p className="mt-2 text-sm leading-6 text-slate-500">
+                      <p className="mt-1.5 text-[12px] leading-5 text-slate-500">
                         {address || "Address not added"}
                       </p>
                     </div>
                   </div>
 
-                  <MoreVertical className="shrink-0 text-slate-300" size={20} />
                 </div>
 
-                <div className="mt-5 grid gap-3 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                <div className="mt-4 grid gap-x-8 gap-y-3 border-t border-[#edf0f5] pt-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                       Phone
                     </p>
-                    <p className="mt-1 font-semibold text-slate-700">
+                    <p className="mt-1 text-[12px] font-medium text-slate-700">
                       {location.phone ?? "Not added"}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                       Delivery
                     </p>
-                    <p className="mt-1 flex items-center gap-2 font-semibold text-slate-700">
+                    <p className="mt-1 flex items-center gap-2 text-[12px] font-medium text-slate-700">
                       <Truck size={15} />
                       {location.offers_delivery ? "Available" : "Not available"}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#edf0f5] pt-4">
                   <button
                     type="button"
                     onClick={() => openEdit(location)}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-600"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[11px] font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-500"
                   >
                     <Pencil size={15} />
                     Edit
@@ -397,7 +412,7 @@ export default function LocationsPage() {
                       href={location.google_maps_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-600"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[11px] font-semibold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-500"
                     >
                       <ExternalLink size={15} />
                       Open map
@@ -408,7 +423,7 @@ export default function LocationsPage() {
                     type="button"
                     disabled={deletingId === location.public_id}
                     onClick={() => void removeLocation(location)}
-                    className="ml-auto inline-flex h-10 items-center gap-2 rounded-xl border border-red-100 px-4 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                    className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-100 px-3 text-[11px] font-semibold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
                   >
                     {deletingId === location.public_id ? (
                       <LoaderCircle className="animate-spin" size={15} />

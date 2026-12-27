@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Discover businesses, services and local providers published on Vizo.",
   alternates: {
-    canonical: "https://www.me.asyncafrica.com/business",
+    canonical: "https://www.vizomap.com/business",
   },
   robots: {
     index: true,

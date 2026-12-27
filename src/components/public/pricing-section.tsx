@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  Check,
-  Code2,
-  MapPin,
-  Megaphone,
-  Share2,
-  Store,
-} from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -73,24 +65,22 @@ const additionalServices = [
   {
     title: "Website development",
     description: "Business websites and landing pages",
-    icon: Code2,
   },
   {
     title: "Google presence",
     description: "Business Profile and Maps management",
-    icon: MapPin,
   },
   {
     title: "Digital advertising",
     description: "Google, Facebook and Instagram ad campaigns",
-    icon: Megaphone,
   },
   {
     title: "Social media",
     description: "Content planning and profile management",
-    icon: Share2,
   },
 ];
+
+const yearlyDiscount = 0.2;
 
 export function PricingSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -99,10 +89,7 @@ export function PricingSection() {
 
   useEffect(() => {
     const section = sectionRef.current;
-
-    if (!section) {
-      return;
-    }
+    if (!section) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -115,40 +102,32 @@ export function PricingSection() {
     );
 
     observer.observe(section);
-
     return () => observer.disconnect();
   }, []);
 
   function priceFor(monthlyPrice: number) {
-    if (monthlyPrice === 0) {
-      return "$0";
-    }
-
-    if (yearly) {
-      return `$${Math.round(monthlyPrice * 0.8)}`;
-    }
-
-    return `$${monthlyPrice}`;
+    const price = yearly ? monthlyPrice * (1 - yearlyDiscount) : monthlyPrice;
+    return `$${Math.round(price)}`;
   }
 
   return (
     <section
       ref={sectionRef}
       id="pricing"
-      className="overflow-hidden bg-white px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10 lg:px-12 lg:pb-24 lg:pt-12"
+      className="overflow-hidden bg-white px-5 py-16 sm:px-8 lg:px-12 lg:py-24"
     >
       <div className="mx-auto max-w-[1300px]">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div
-            className={`max-w-3xl transition-all duration-700 ${
+            className={`max-w-3xl transition duration-700 ${
               visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
             }`}
           >
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-teal-700">
+            <p className="text-sm font-semibold text-teal-700">
               Simple pricing
             </p>
 
-            <h2 className="mt-3 text-3xl font-black leading-tight tracking-[-0.04em] text-slate-950 sm:text-4xl lg:text-5xl">
+            <h2 className="mt-2 text-balance text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">
               Choose the visibility support your business needs.
             </h2>
 
@@ -159,14 +138,14 @@ export function PricingSection() {
           </div>
 
           <div
-            className={`inline-flex w-fit shrink-0 rounded-full bg-slate-100 p-1 transition-all delay-150 duration-700 ${
-              visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
+            className={`inline-flex w-fit shrink-0 rounded-md bg-slate-100 p-1 transition delay-150 duration-700 ${
+              visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
           >
             <button
               type="button"
               onClick={() => setYearly(false)}
-              className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${
+              className={`rounded px-4 py-2 text-sm font-medium transition ${
                 !yearly ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
               }`}
             >
@@ -176,23 +155,23 @@ export function PricingSection() {
             <button
               type="button"
               onClick={() => setYearly(true)}
-              className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${
+              className={`rounded px-4 py-2 text-sm font-medium transition ${
                 yearly ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
               }`}
             >
-              Yearly · Save 20%
+              Yearly, save 20%
             </button>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {plans.map((plan, index) => (
             <article
               key={plan.name}
-              className={`relative flex flex-col rounded-3xl border p-5 transition-all duration-700 sm:p-6 ${
+              className={`flex flex-col rounded-xl border p-6 transition duration-700 ${
                 plan.featured
-                  ? "border-teal-400 bg-[#07152b] text-white shadow-xl"
-                  : "border-slate-200 bg-white text-slate-950 shadow-sm"
+                  ? "border-[#07152b] bg-[#07152b] text-white"
+                  : "border-slate-200 bg-white text-slate-950"
               } ${
                 visible
                   ? "translate-y-0 opacity-100"
@@ -202,74 +181,54 @@ export function PricingSection() {
                 transitionDelay: visible ? `${200 + index * 100}ms` : "0ms",
               }}
             >
-              {plan.featured ? (
-                <span className="absolute right-5 top-5 rounded-full bg-teal-400 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-slate-950">
-                  Recommended
-                </span>
-              ) : null}
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-xl font-semibold">{plan.name}</h3>
 
-              <span
-                className={`grid size-10 place-items-center rounded-xl ${
-                  plan.featured
-                    ? "bg-teal-400 text-slate-950"
-                    : "bg-slate-100 text-slate-950"
-                }`}
-              >
-                <Store className="size-5" />
-              </span>
-
-              <div className="mt-4 flex items-end justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-black">{plan.name}</h3>
-
-                  <p
-                    className={`mt-1 text-sm leading-6 ${
-                      plan.featured ? "text-slate-300" : "text-slate-600"
-                    }`}
-                  >
-                    {plan.description}
-                  </p>
-                </div>
+                {plan.featured && (
+                  <span className="rounded bg-teal-400 px-2 py-1 text-xs font-semibold text-slate-950">
+                    Recommended
+                  </span>
+                )}
               </div>
 
-              <div className="mt-5 flex items-end gap-2">
-                <span className="text-4xl font-black tracking-[-0.05em]">
+              <p
+                className={`mt-2 text-sm leading-6 lg:min-h-12 ${
+                  plan.featured ? "text-slate-300" : "text-slate-600"
+                }`}
+              >
+                {plan.description}
+              </p>
+
+              <p className="mt-5">
+                <span className="text-4xl font-bold">
                   {priceFor(plan.monthlyPrice)}
                 </span>
-
                 <span
-                  className={`mb-1 text-xs ${
+                  className={`ml-2 text-sm ${
                     plan.featured ? "text-slate-400" : "text-slate-500"
                   }`}
                 >
-                  per month
+                  per month{yearly ? ", billed yearly" : ""}
                 </span>
-              </div>
+              </p>
 
-              <div
-                className={`my-5 h-px ${
-                  plan.featured ? "bg-white/15" : "bg-slate-200"
+              <ul
+                className={`mt-5 flex-1 space-y-2 border-t pt-5 ${
+                  plan.featured ? "border-white/15" : "border-slate-200"
                 }`}
-              />
-
-              <ul className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              >
                 {plan.features.map((feature) => (
                   <li
                     key={feature}
-                    className={`flex items-start gap-2 text-xs leading-5 ${
+                    className={`flex items-start gap-2 text-sm ${
                       plan.featured ? "text-slate-200" : "text-slate-700"
                     }`}
                   >
-                    <span
-                      className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full ${
-                        plan.featured
-                          ? "bg-teal-400 text-slate-950"
-                          : "bg-teal-100 text-teal-800"
+                    <Check
+                      className={`mt-0.5 size-4 shrink-0 ${
+                        plan.featured ? "text-teal-300" : "text-teal-700"
                       }`}
-                    >
-                      <Check className="size-2.5" strokeWidth={3} />
-                    </span>
-
+                    />
                     {feature}
                   </li>
                 ))}
@@ -277,61 +236,49 @@ export function PricingSection() {
 
               <Link
                 href={plan.href}
-                className={`group mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-black transition ${
+                className={`mt-6 inline-flex h-11 items-center justify-center rounded-md text-sm font-semibold transition ${
                   plan.featured
                     ? "bg-teal-400 text-slate-950 hover:bg-teal-300"
                     : "bg-slate-950 text-white hover:bg-teal-500 hover:text-slate-950"
                 }`}
               >
                 {plan.button}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </article>
           ))}
         </div>
 
         <div
-          className={`mt-6 rounded-3xl bg-slate-100 p-5 transition-all delay-500 duration-700 sm:p-6 ${
+          className={`mt-10 border-t border-slate-200 pt-8 transition delay-500 duration-700 ${
             visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {additionalServices.map((service) => {
-              const Icon = service.icon;
+          <p className="text-sm font-semibold text-slate-950">
+            Add-on services
+          </p>
 
-              return (
-                <div key={service.title} className="flex gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-teal-700 shadow-sm">
-                    <Icon className="size-5" />
-                  </span>
-
-                  <div>
-                    <p className="text-sm font-black text-slate-950">
-                      {service.title}
-                    </p>
-
-                    <p className="mt-1 text-xs leading-5 text-slate-600">
-                      {service.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {additionalServices.map((service) => (
+              <div key={service.title}>
+                <p className="text-sm font-medium text-slate-950">
+                  {service.title}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {service.description}
+                </p>
+              </div>
+            ))}
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">
-              Custom services are quoted based on your business requirements.
-            </p>
-
+          <p className="mt-6 text-sm text-slate-600">
+            Custom services are quoted based on your business requirements.{" "}
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 text-sm font-black text-teal-800"
+              className="font-medium text-teal-800 underline underline-offset-4"
             >
               Request custom pricing
-              <ArrowRight className="size-4" />
             </Link>
-          </div>
+          </p>
         </div>
       </div>
     </section>

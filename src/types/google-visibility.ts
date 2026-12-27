@@ -40,7 +40,27 @@ export interface GoogleVisibilityOfferings {
   pages: GoogleVisibilityOfferingPage[];
 }
 
+
+export interface HostedGoogleVisibilityPage
+  extends GoogleVisibilitySnapshot {
+  name: string | null;
+  page_url: string;
+}
+
+export interface HostedGoogleVisibilityData {
+  eligible: boolean;
+  available: boolean;
+  source: "vizo_hosted";
+  hostname: string | null;
+  page_url: string | null;
+  latest: GoogleVisibilitySnapshot | null;
+  change: GoogleVisibilityChange;
+  history: GoogleVisibilitySnapshot[];
+  pages: HostedGoogleVisibilityPage[];
+}
+
 export interface GoogleVisibilityData {
+  hosted?: HostedGoogleVisibilityData;
   available: boolean;
   page_url: string | null;
   site_url: string | null;

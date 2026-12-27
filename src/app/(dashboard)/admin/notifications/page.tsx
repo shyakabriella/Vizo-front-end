@@ -81,7 +81,13 @@ export default function AdminNotificationsPage() {
   }, [page, status]);
 
   useEffect(() => {
-    void loadNotifications();
+    const initialLoad = window.setTimeout(() => {
+      void loadNotifications();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadNotifications]);
 
   async function markRead(notification: VizoNotification) {
@@ -165,7 +171,7 @@ export default function AdminNotificationsPage() {
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Account activity
           </p>
 
@@ -173,7 +179,7 @@ export default function AdminNotificationsPage() {
             Notifications
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-1.5 text-[13px] leading-5 text-slate-500">
             You currently have {unreadCount} unread notification
             {unreadCount === 1 ? "" : "s"}.
           </p>
@@ -185,7 +191,7 @@ export default function AdminNotificationsPage() {
               type="button"
               disabled={markingAll}
               onClick={() => void markAllRead()}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-[12px] font-semibold text-white disabled:opacity-50"
             >
               {markingAll ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -200,7 +206,7 @@ export default function AdminNotificationsPage() {
             type="button"
             onClick={() => void loadNotifications()}
             disabled={loading}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-[12px] font-semibold text-slate-700 disabled:opacity-50"
           >
             <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -214,8 +220,8 @@ export default function AdminNotificationsPage() {
         </div>
       ) : null}
 
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex gap-2 overflow-x-auto border-b border-slate-200 p-4 sm:p-5">
+      <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="flex gap-2 overflow-x-auto border-b border-[#edf0f5] p-4 sm:p-5">
           {(
             [
               ["all", "All"],
@@ -230,9 +236,9 @@ export default function AdminNotificationsPage() {
                 setStatus(value);
                 setPage(1);
               }}
-              className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${
+              className={`rounded-xl px-4 py-2.5 text-[12px] font-semibold transition ${
                 status === value
-                  ? "bg-[#10104b] text-white"
+                  ? "bg-indigo-500 text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -248,7 +254,7 @@ export default function AdminNotificationsPage() {
         ) : notifications.length === 0 ? (
           <div className="grid min-h-96 place-items-center p-8 text-center">
             <div>
-              <Bell className="mx-auto size-12 text-slate-300" />
+              <Bell className="mx-auto size-9 text-slate-300" />
 
               <h2 className="mt-4 text-xl font-black text-slate-900">
                 No notifications found
@@ -260,16 +266,16 @@ export default function AdminNotificationsPage() {
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#edf0f5]">
             {notifications.map((notification) => (
               <article
                 key={notification.id}
-                className={`relative flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:p-6 ${
-                  notification.is_read ? "bg-white" : "bg-blue-50/50"
+                className={`relative flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-start sm:p-6 ${
+                  notification.is_read ? "bg-white" : "bg-indigo-50/40/50"
                 }`}
               >
                 <div
-                  className={`grid size-11 shrink-0 place-items-center rounded-2xl ${
+                  className={`grid size-9 shrink-0 place-items-center rounded-2xl ${
                     notification.is_read
                       ? "bg-slate-100 text-slate-500"
                       : "bg-blue-600 text-white"
@@ -302,7 +308,7 @@ export default function AdminNotificationsPage() {
                   <Link
                     href={notificationHref(notification)}
                     onClick={() => void markRead(notification)}
-                    className="mt-3 inline-flex text-sm font-black text-blue-600 hover:text-blue-800"
+                    className="mt-3 inline-flex text-[12px] font-semibold text-blue-600 hover:text-blue-800"
                   >
                     View related information
                   </Link>
@@ -341,12 +347,12 @@ export default function AdminNotificationsPage() {
         )}
 
         {pagination.last_page > 1 ? (
-          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-4">
+          <div className="flex items-center justify-between border-t border-[#edf0f5] px-4 py-3">
             <button
               type="button"
               disabled={pagination.current_page <= 1}
               onClick={() => setPage((current) => current - 1)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-black text-slate-700 disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-4 text-[12px] font-semibold text-slate-700 disabled:opacity-40"
             >
               <ChevronLeft className="size-4" />
               Previous
@@ -360,7 +366,7 @@ export default function AdminNotificationsPage() {
               type="button"
               disabled={pagination.current_page >= pagination.last_page}
               onClick={() => setPage((current) => current + 1)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-black text-slate-700 disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-4 text-[12px] font-semibold text-slate-700 disabled:opacity-40"
             >
               Next
               <ChevronRight className="size-4" />

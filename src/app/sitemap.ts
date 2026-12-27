@@ -6,7 +6,7 @@ import {
   getPublicBusinesses,
 } from "@/lib/public-directory";
 
-const PUBLIC_URL = "https://www.me.asyncafrica.com";
+const PUBLIC_URL = "https://www.vizomap.com";
 
 export const revalidate = 60;
 

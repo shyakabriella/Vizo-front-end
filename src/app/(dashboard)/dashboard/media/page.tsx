@@ -118,18 +118,18 @@ function EditMediaModal({
   }
 
   return (
-    <div className="fixed inset-0 z-[120] overflow-y-auto bg-slate-950/65 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[120] overflow-y-auto bg-slate-950/45 p-4 backdrop-blur-[2px]">
       <div className="flex min-h-full items-center justify-center">
         <form
           onSubmit={submit}
-          className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+          className="w-full max-w-[760px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/15"
         >
-          <header className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+          <header className="flex items-center justify-between border-b border-[#edf0f5] px-5 py-3.5">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-blue-600">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-indigo-500">
                 Media information
               </p>
-              <h2 className="mt-1 text-xl font-black text-slate-950">
+              <h2 className="mt-1 text-[18px] font-semibold text-slate-900">
                 Edit {media.name}
               </h2>
             </div>
@@ -137,19 +137,19 @@ function EditMediaModal({
             <button
               type="button"
               onClick={onClose}
-              className="grid size-10 place-items-center rounded-xl bg-slate-100"
+              className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100"
             >
-              <X size={18} />
+              <X size={14} />
             </button>
           </header>
 
-          <div className="space-y-5 p-6">
-            <div className="h-52 overflow-hidden rounded-2xl bg-slate-100">
+          <div className="grid gap-4 p-4 sm:grid-cols-[250px_1fr]">
+            <div className="aspect-[4/3] overflow-hidden rounded-xl bg-slate-100 sm:row-span-4">
               <FilePreview media={media} />
             </div>
 
             <label className="block">
-              <span className="text-sm font-bold">Media name</span>
+              <span className="text-[11px] font-semibold text-slate-600">Media name</span>
               <input
                 required
                 value={form.name}
@@ -159,7 +159,7 @@ function EditMediaModal({
                     name: event.target.value,
                   }))
                 }
-                className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="mt-1.5 h-9 w-full rounded-lg border border-[#dfe3ec] px-3 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
               />
             </label>
 
@@ -176,7 +176,7 @@ function EditMediaModal({
                       alt_text: event.target.value,
                     }))
                   }
-                  className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-4"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-[#dfe3ec] px-3 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
                 />
               </label>
             ) : null}
@@ -194,11 +194,11 @@ function EditMediaModal({
                     caption: event.target.value,
                   }))
                 }
-                className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"
+                className="mt-1.5 min-h-[82px] w-full resize-none rounded-lg border border-[#dfe3ec] px-3 py-2 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
               />
             </label>
 
-            <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4">
+            <label className="flex items-center justify-between gap-3 rounded-lg border border-[#e5e8ef] px-3 py-2.5 sm:col-start-2">
               <input
                 type="checkbox"
                 checked={form.is_active}
@@ -211,19 +211,19 @@ function EditMediaModal({
                 className="size-4 accent-blue-600"
               />
               <span>
-                <span className="block text-sm font-black">Active media</span>
-                <span className="text-xs text-slate-500">
+                <span className="block text-[11px] font-semibold text-slate-700">Active media</span>
+                <span className="text-[9px] text-slate-400">
                   Allow this file to be used in published business content.
                 </span>
               </span>
             </label>
           </div>
 
-          <footer className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 p-4">
+          <footer className="flex justify-end gap-2 border-t border-[#edf0f5] bg-slate-50/60 px-5 py-3">
             <button
               type="button"
               onClick={onClose}
-              className="h-11 rounded-xl border border-slate-300 px-5 text-sm font-black"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-[11px] font-semibold text-slate-600"
             >
               Cancel
             </button>
@@ -231,7 +231,7 @@ function EditMediaModal({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-black text-white disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-500 px-4 text-[11px] font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-50"
             >
               {saving ? (
                 <LoaderCircle className="animate-spin" size={17} />
@@ -421,28 +421,28 @@ export default function MediaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-[1500px] space-y-4">
       <div>
-        <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
           Media management
         </p>
-        <h1 className="mt-2 text-3xl font-black text-slate-950">
+        <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.02em] text-slate-900">
           {selectedBusiness.name} media library
         </h1>
-        <p className="mt-2 max-w-3xl text-slate-600">
+        <p className="mt-1.5 max-w-3xl text-[13px] leading-5 text-slate-500">
           Upload business images, videos, menus and documents for your profile,
           website and visibility content.
         </p>
       </div>
 
       {message ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12px] font-medium text-emerald-700">
           {message}
         </div>
       ) : null}
 
       {error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-bold text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] font-medium text-red-600">
           {error}
         </div>
       ) : null}
@@ -455,30 +455,30 @@ export default function MediaPage() {
         onDragOver={(event) => event.preventDefault()}
         onDragLeave={() => setDragging(false)}
         onDrop={dropFiles}
-        className={`rounded-3xl border-2 border-dashed p-8 text-center transition ${
-          dragging ? "border-blue-500 bg-blue-50" : "border-slate-300 bg-white"
+        className={`rounded-xl border border-dashed px-4 py-3.5 text-center transition ${
+          dragging ? "border-indigo-400 bg-indigo-50" : "border-slate-300 bg-white"
         }`}
       >
         {uploading ? (
           <LoaderCircle
-            className="mx-auto animate-spin text-blue-600"
-            size={38}
+            className="mx-auto animate-spin text-indigo-500"
+            size={20}
           />
         ) : (
-          <Upload className="mx-auto text-blue-600" size={38} />
+          <Upload className="mx-auto text-indigo-500" size={20} />
         )}
 
-        <h2 className="mt-4 text-xl font-black text-slate-950">
+        <h2 className="mt-2 text-[13px] font-semibold text-slate-800">
           {uploading ? "Uploading your files..." : "Upload business media"}
         </h2>
 
-        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
+        <p className="mx-auto mt-1 max-w-xl text-[10px] leading-4 text-slate-400">
           Drag files here or choose them from your device. Images, videos and
           PDF documents are supported.
         </p>
 
         <label
-          className={`mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-black text-white ${
+          className={`mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 text-[10px] font-semibold text-white transition hover:bg-indigo-600 ${
             uploading ? "pointer-events-none opacity-60" : "cursor-pointer"
           }`}
         >
@@ -495,25 +495,25 @@ export default function MediaPage() {
         </label>
       </div>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-5">
-        <div className="grid gap-4 lg:grid-cols-[1fr_auto_auto]">
+      <section className="rounded-xl border border-[#e2e5ed] bg-white p-3">
+        <div className="grid gap-2 lg:grid-cols-[1fr_170px_160px]">
           <label className="relative">
             <Search
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               size={18}
             />
             <input
               value={search}
               placeholder="Search media..."
               onChange={(event) => setSearch(event.target.value)}
-              className="h-11 w-full rounded-xl border border-slate-200 pl-11 pr-4"
+              className="h-9 w-full rounded-lg border border-[#dfe3ec] bg-white pl-9 pr-3 text-[11px] text-slate-700 outline-none placeholder:text-slate-300 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
             />
           </label>
 
           <select
             value={type}
             onChange={(event) => setType(event.target.value as MediaFilterType)}
-            className="h-11 rounded-xl border border-slate-200 px-4"
+            className="h-9 rounded-lg border border-[#dfe3ec] bg-white px-3 text-[11px] text-slate-600 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
           >
             <option value="all">All file types</option>
             <option value="image">Images</option>
@@ -538,106 +538,165 @@ export default function MediaPage() {
       </section>
 
       {loading ? (
-        <div className="grid min-h-72 place-items-center rounded-3xl border border-slate-200 bg-white">
+        <div className="grid min-h-44 place-items-center rounded-xl border border-[#e2e5ed] bg-white">
           <LoaderCircle className="animate-spin text-blue-600" size={34} />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center">
-          <ImageIcon className="mx-auto text-slate-300" size={52} />
-          <h2 className="mt-4 text-xl font-black text-slate-950">
+        <div className="rounded-xl border border-[#e2e5ed] bg-white py-10 text-center">
+          <ImageIcon className="mx-auto text-slate-300" size={28} />
+          <h2 className="mt-3 text-[14px] font-semibold text-slate-800">
             No media found
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-400">
             Upload your first business image, video or document.
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((media) => (
             <article
               key={media.public_id}
-              className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+              className="group relative aspect-[16/9] min-w-0 overflow-hidden rounded-xl border border-[#e2e5ed] bg-slate-900"
             >
-              <div className="relative h-56 overflow-hidden bg-slate-100">
-                <FilePreview media={media} />
+              {/* MEDIA */}
+              {media.type === "image" ? (
+                <>
+                  {/* background fill */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={media.url}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 size-full scale-110 object-cover opacity-65 blur-lg"
+                  />
 
-                <span
-                  className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-black ${
-                    media.is_active
-                      ? "bg-emerald-500 text-white"
-                      : "bg-slate-700 text-white"
-                  }`}
-                >
-                  {media.is_active ? "Active" : "Inactive"}
-                </span>
-              </div>
+                  {/* full original image */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={media.url}
+                    alt={media.alt_text || media.name}
+                    className="absolute inset-0 size-full object-contain"
+                  />
+                </>
+              ) : media.type === "video" ? (
+                <video
+                  src={media.url}
+                  preload="metadata"
+                  muted
+                  className="absolute inset-0 size-full bg-slate-950 object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-red-50 to-slate-200 text-red-500">
+                  <div className="text-center">
+                    <FileText
+                      className="mx-auto"
+                      size={30}
+                    />
 
-              <div className="p-5">
-                <div className="flex items-start gap-3">
-                  <span className="mt-1 text-blue-600">
-                    {media.type === "image" ? (
-                      <ImageIcon size={19} />
-                    ) : media.type === "video" ? (
-                      <FileVideo size={19} />
-                    ) : (
-                      <FileText size={19} />
-                    )}
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-black text-slate-950">
-                      {media.name}
-                    </h2>
-                    <p className="mt-1 truncate text-xs text-slate-500">
-                      {media.original_name}
+                    <p className="mt-2 text-[10px] font-semibold uppercase">
+                      {media.extension || "Document"}
                     </p>
                   </div>
                 </div>
+              )}
 
-                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-500">
-                  <span className="rounded-full bg-slate-100 px-3 py-1">
+              {/* GRADIENT FOR TEXT */}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/20 to-transparent" />
+
+              {/* STATUS */}
+              <span
+                className={`absolute left-2 top-2 rounded-md px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.05em] shadow-sm backdrop-blur ${
+                  media.is_active
+                    ? "bg-emerald-50/95 text-emerald-600"
+                    : "bg-slate-100/95 text-slate-600"
+                }`}
+              >
+                {media.is_active
+                  ? "Active"
+                  : "Inactive"}
+              </span>
+
+              {/* ACTIONS */}
+              <div className="absolute right-2 top-2 flex items-center gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                <a
+                  href={media.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Open file"
+                  aria-label={`Open ${media.name}`}
+                  className="grid size-8 place-items-center rounded-lg bg-white/90 text-slate-700 shadow-sm backdrop-blur transition hover:bg-white hover:text-indigo-600"
+                >
+                  <ExternalLink size={13} />
+                </a>
+
+                <button
+                  type="button"
+                  title="Edit media"
+                  aria-label={`Edit ${media.name}`}
+                  onClick={() =>
+                    setEditing(media)
+                  }
+                  className="grid size-8 place-items-center rounded-lg bg-white/90 text-slate-700 shadow-sm backdrop-blur transition hover:bg-white hover:text-indigo-600"
+                >
+                  <Pencil size={13} />
+                </button>
+
+                <button
+                  type="button"
+                  title="Delete media"
+                  aria-label={`Delete ${media.name}`}
+                  onClick={() =>
+                    void removeMedia(media)
+                  }
+                  className="grid size-8 place-items-center rounded-lg bg-white/90 text-red-500 shadow-sm backdrop-blur transition hover:bg-red-50"
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+
+              {/* INFORMATION OVER IMAGE */}
+              <div className="absolute inset-x-0 bottom-0 p-3">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="shrink-0 text-white/75">
+                    {media.type === "image" ? (
+                      <ImageIcon size={12} />
+                    ) : media.type === "video" ? (
+                      <FileVideo size={12} />
+                    ) : (
+                      <FileText size={12} />
+                    )}
+                  </span>
+
+                  <h2
+                    title={media.name}
+                    className="min-w-0 flex-1 truncate text-[12px] font-semibold text-white"
+                  >
+                    {media.name}
+                  </h2>
+                </div>
+
+                <p
+                  title={media.original_name}
+                  className="mt-0.5 truncate text-[8px] text-white/55"
+                >
+                  {media.original_name}
+                </p>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[8px] font-medium text-white/80 backdrop-blur">
                     {formatBytes(media.size)}
                   </span>
 
-                  {media.width && media.height ? (
-                    <span className="rounded-full bg-slate-100 px-3 py-1">
+                  {media.width &&
+                  media.height ? (
+                    <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[8px] font-medium text-white/80 backdrop-blur">
                       {media.width} × {media.height}
                     </span>
                   ) : null}
 
-                  <span className="rounded-full bg-slate-100 px-3 py-1">
+                  <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[8px] font-medium text-white/80 backdrop-blur">
                     {formatDate(media.created_at)}
                   </span>
-                </div>
-
-                <div className="mt-5 flex gap-2">
-                  <a
-                    href={media.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-700"
-                    title="Open file"
-                  >
-                    <ExternalLink size={17} />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => setEditing(media)}
-                    className="grid size-10 place-items-center rounded-xl bg-blue-50 text-blue-700"
-                    title="Edit media"
-                  >
-                    <Pencil size={17} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void removeMedia(media)}
-                    className="grid size-10 place-items-center rounded-xl bg-red-50 text-red-600"
-                    title="Delete media"
-                  >
-                    <Trash2 size={17} />
-                  </button>
                 </div>
               </div>
             </article>

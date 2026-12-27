@@ -1,18 +1,30 @@
 "use client";
 
-import { Building2, ChevronDown, LoaderCircle, Plus } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  LoaderCircle,
+  Plus,
+} from "lucide-react";
 import Link from "next/link";
 
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 
 export function BusinessSelector() {
-  const { businesses, selectedBusinessId, isLoading, selectBusiness } =
-    useBusinessWorkspace();
+  const {
+    businesses,
+    selectedBusinessId,
+    isLoading,
+    selectBusiness,
+  } = useBusinessWorkspace();
 
   if (isLoading) {
     return (
-      <div className="flex h-11 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-500">
-        <LoaderCircle className="animate-spin text-blue-600" size={17} />
+      <div className="flex h-11 w-full max-w-[560px] items-center gap-3 rounded-lg bg-[#f7f8fc] px-4 text-sm text-slate-400">
+        <LoaderCircle
+          className="animate-spin text-indigo-500"
+          size={16}
+        />
         Loading businesses
       </div>
     );
@@ -22,37 +34,49 @@ export function BusinessSelector() {
     return (
       <Link
         href="/dashboard/businesses/create"
-        className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
+        className="inline-flex h-11 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-600"
       >
-        <Plus size={17} />
+        <Plus size={16} />
         Create business
       </Link>
     );
   }
 
   return (
-    <div className="relative">
+    <div className="relative w-full max-w-[560px]">
       <Building2
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-blue-600"
-        size={18}
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+        size={16}
       />
 
       <select
         aria-label="Select business"
         value={selectedBusinessId ?? ""}
-        onChange={(event) => selectBusiness(event.target.value)}
-        className="h-11 min-w-52 appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-10 text-sm font-bold text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:min-w-64"
+        onChange={(event) => {
+          if (document.querySelector("[data-unsaved=true]") && !window.confirm("Switch businesses without saving website changes?")) return;
+          const publicId = event.target.value;
+          const url = new URL(window.location.href);
+          if (url.pathname === "/dashboard/visibility-audit" && url.searchParams.has("business")) {
+            url.searchParams.set("business", publicId);
+            window.history.replaceState(null, "", url);
+          }
+          selectBusiness(publicId);
+        }}
+        className="h-11 w-full appearance-none rounded-lg border border-transparent bg-[#f7f8fc] py-2 pl-11 pr-10 text-[13px] font-medium text-slate-700 outline-none transition focus:border-indigo-200 focus:bg-white focus:ring-2 focus:ring-indigo-50"
       >
         {businesses.map((business) => (
-          <option key={business.public_id} value={business.public_id}>
+          <option
+            key={business.public_id}
+            value={business.public_id}
+          >
             {business.name}
           </option>
         ))}
       </select>
 
       <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-        size={17}
+        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+        size={15}
       />
     </div>
   );

@@ -69,6 +69,7 @@ export interface AiVisibilityData {
     gemini_native: AiVisibilityProviderSummary;
     gemini_google_search: AiVisibilityProviderSummary;
     openai_web_search: AiVisibilityProviderSummary;
+    tavily_web_search: AiVisibilityProviderSummary;
   };
 
   recent_runs: AiVisibilityRun[];

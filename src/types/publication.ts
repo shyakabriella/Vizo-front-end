@@ -41,6 +41,14 @@ export interface BusinessPublication {
   metadata: Record<string, unknown> | null;
 
   urls: PublicationUrls;
+  hosting?: {
+    installation_method: "automatic" | "manual";
+    connected_website: string | null;
+    tracking_status: string;
+    connection_health: string;
+    last_activity_at: string | null;
+    analytics_available: boolean;
+  };
 }
 
 export interface UpdatePublicationPayload {

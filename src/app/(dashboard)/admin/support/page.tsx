@@ -77,7 +77,7 @@ function priorityClass(priority: SupportTicketPriority) {
 function TicketStatus({ status }: { status: SupportTicketStatus }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-black capitalize ring-1 ring-inset ${statusClass(
+      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ring-1 ring-inset ${statusClass(
         status,
       )}`}
     >
@@ -145,7 +145,13 @@ export default function AdminSupportPage() {
   }, [category, page, priority, search, selectedTicket, status]);
 
   useEffect(() => {
-    void loadTickets();
+    const initialLoad = window.setTimeout(() => {
+      void loadTickets();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadTickets]);
 
   async function openTicket(ticket: AdminSupportTicket) {
@@ -236,14 +242,14 @@ export default function AdminSupportPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] px-6 py-6 sm:px-8">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
             Customer care
           </p>
 
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+          <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
             Support tickets
           </h1>
 
@@ -256,7 +262,7 @@ export default function AdminSupportPage() {
         <button
           type="button"
           onClick={() => void loadTickets()}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
         >
           <RefreshCw className="size-4" />
           Refresh
@@ -264,19 +270,19 @@ export default function AdminSupportPage() {
       </header>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
           <AlertCircle className="mt-0.5 size-5 shrink-0" />
           {error}
         </div>
       ) : null}
 
       {message ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
           {message}
         </div>
       ) : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
         <div className="grid gap-3 border-b border-slate-200 p-4 lg:grid-cols-[1fr_auto_auto_auto] lg:p-5">
           <form onSubmit={submitSearch} className="flex min-w-0 gap-2">
             <div className="relative min-w-0 flex-1">
@@ -286,13 +292,13 @@ export default function AdminSupportPage() {
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Search reference, subject or business..."
-                className="h-11 w-full rounded-xl border border-slate-300 pl-10 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="h-10 w-full rounded-lg border border-[#dfe3ec] bg-white pl-10 pr-4 text-[12px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
               />
             </div>
 
             <button
               type="submit"
-              className="h-11 rounded-xl bg-[#10104b] px-5 text-sm font-black text-white"
+              className="h-10 rounded-lg bg-[#10104b] px-5 text-sm font-semibold text-white"
             >
               Search
             </button>
@@ -304,7 +310,7 @@ export default function AdminSupportPage() {
               setStatus(event.target.value as SupportTicketStatus | "");
               setPage(1);
             }}
-            className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
           >
             <option value="">All statuses</option>
             <option value="open">Open</option>
@@ -320,7 +326,7 @@ export default function AdminSupportPage() {
               setPriority(event.target.value as SupportTicketPriority | "");
               setPage(1);
             }}
-            className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
           >
             <option value="">All priorities</option>
             <option value="urgent">Urgent</option>
@@ -335,7 +341,7 @@ export default function AdminSupportPage() {
               setCategory(event.target.value as SupportTicketCategory | "");
               setPage(1);
             }}
-            className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
+            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none"
           >
             <option value="">All categories</option>
             <option value="general">General</option>
@@ -357,7 +363,7 @@ export default function AdminSupportPage() {
               <div className="grid min-h-72 place-items-center p-8 text-center">
                 <div>
                   <Ticket className="mx-auto size-10 text-slate-300" />
-                  <p className="mt-3 font-black text-slate-800">
+                  <p className="mt-3 font-semibold text-slate-800">
                     No tickets found
                   </p>
                   <p className="mt-1 text-sm text-slate-500">
@@ -380,17 +386,17 @@ export default function AdminSupportPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-black uppercase tracking-wide text-blue-600">
+                        <p className="truncate text-xs font-semibold uppercase tracking-wide text-blue-600">
                           {ticket.reference}
                         </p>
 
-                        <p className="mt-1 line-clamp-2 font-black text-slate-900">
+                        <p className="mt-1 line-clamp-2 font-semibold text-slate-900">
                           {ticket.subject}
                         </p>
                       </div>
 
                       <span
-                        className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-black uppercase ${priorityClass(
+                        className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold uppercase ${priorityClass(
                           ticket.priority,
                         )}`}
                       >
@@ -452,7 +458,7 @@ export default function AdminSupportPage() {
                 <div className="max-w-sm">
                   <MessageSquare className="mx-auto size-12 text-slate-300" />
 
-                  <h2 className="mt-4 text-xl font-black text-slate-900">
+                  <h2 className="mt-4 text-xl font-semibold text-slate-900">
                     Select a support ticket
                   </h2>
 
@@ -471,19 +477,19 @@ export default function AdminSupportPage() {
                         <TicketStatus status={selectedTicket.status} />
 
                         <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-black capitalize ${priorityClass(
+                          className={`rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ${priorityClass(
                             selectedTicket.priority,
                           )}`}
                         >
                           {selectedTicket.priority}
                         </span>
 
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold capitalize text-slate-600">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold capitalize text-slate-600">
                           {formatLabel(selectedTicket.category)}
                         </span>
                       </div>
 
-                      <h2 className="mt-4 text-2xl font-black text-slate-950">
+                      <h2 className="mt-4 text-[20px] font-semibold text-slate-950">
                         {selectedTicket.subject}
                       </h2>
 
@@ -502,7 +508,7 @@ export default function AdminSupportPage() {
                               .value as SupportTicketPriority,
                           })
                         }
-                        className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold"
+                        className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold"
                       >
                         <option value="low">Low priority</option>
                         <option value="normal">Normal priority</option>
@@ -518,7 +524,7 @@ export default function AdminSupportPage() {
                             status: event.target.value as SupportTicketStatus,
                           })
                         }
-                        className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold"
+                        className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold"
                       >
                         <option value="open">Open</option>
                         <option value="in_progress">In progress</option>
@@ -532,12 +538,12 @@ export default function AdminSupportPage() {
                   </div>
 
                   <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-xl bg-slate-50 p-4">
-                      <p className="flex items-center gap-2 text-xs font-black uppercase text-slate-400">
+                    <div className="rounded-lg bg-slate-50 p-4">
+                      <p className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-400">
                         <UserRound className="size-4" />
                         Business
                       </p>
-                      <p className="mt-2 font-black text-slate-800">
+                      <p className="mt-2 font-semibold text-slate-800">
                         {selectedTicket.business?.name ?? "Unknown"}
                       </p>
                       <p className="mt-1 truncate text-xs text-slate-500">
@@ -545,12 +551,12 @@ export default function AdminSupportPage() {
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 p-4">
-                      <p className="flex items-center gap-2 text-xs font-black uppercase text-slate-400">
+                    <div className="rounded-lg bg-slate-50 p-4">
+                      <p className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-400">
                         <UserRound className="size-4" />
                         Created by
                       </p>
-                      <p className="mt-2 font-black text-slate-800">
+                      <p className="mt-2 font-semibold text-slate-800">
                         {selectedTicket.creator?.name ?? "Unknown"}
                       </p>
                       <p className="mt-1 truncate text-xs text-slate-500">
@@ -558,12 +564,12 @@ export default function AdminSupportPage() {
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 p-4">
-                      <p className="flex items-center gap-2 text-xs font-black uppercase text-slate-400">
+                    <div className="rounded-lg bg-slate-50 p-4">
+                      <p className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-400">
                         <Clock3 className="size-4" />
                         Created
                       </p>
-                      <p className="mt-2 text-sm font-black text-slate-800">
+                      <p className="mt-2 text-sm font-semibold text-slate-800">
                         {formatDate(selectedTicket.created_at)}
                       </p>
                     </div>
@@ -574,7 +580,7 @@ export default function AdminSupportPage() {
                   {(selectedTicket.messages ?? []).map((ticketMessage) => (
                     <div
                       key={ticketMessage.id}
-                      className={`rounded-2xl border p-4 ${
+                      className={`rounded-lg border p-4 ${
                         ticketMessage.is_internal
                           ? "border-amber-200 bg-amber-50"
                           : "border-slate-200 bg-white"
@@ -588,12 +594,12 @@ export default function AdminSupportPage() {
                             <MessageSquare className="size-4 text-blue-600" />
                           )}
 
-                          <p className="text-sm font-black text-slate-800">
+                          <p className="text-sm font-semibold text-slate-800">
                             {ticketMessage.user?.name ?? "Unknown user"}
                           </p>
 
                           {ticketMessage.is_internal ? (
-                            <span className="rounded-full bg-amber-200/70 px-2 py-0.5 text-[10px] font-black uppercase text-amber-800">
+                            <span className="rounded-full bg-amber-200/70 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800">
                               Internal note
                             </span>
                           ) : null}
@@ -622,7 +628,7 @@ export default function AdminSupportPage() {
                   className="border-t border-slate-200 p-5 lg:p-7"
                 >
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="font-black text-slate-900">Add response</p>
+                    <p className="font-semibold text-slate-900">Add response</p>
 
                     <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-slate-600">
                       <input
@@ -647,7 +653,7 @@ export default function AdminSupportPage() {
                         ? "Write a private note for administrators..."
                         : "Write a reply to the customer..."
                     }
-                    className="w-full resize-none rounded-2xl border border-slate-300 p-4 text-sm leading-6 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    className="w-full resize-none rounded-lg border border-slate-300 p-4 text-sm leading-6 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                   />
 
                   <div className="mt-3 flex items-center justify-between gap-4">
@@ -662,7 +668,7 @@ export default function AdminSupportPage() {
                         reply.trim().length < 2 ||
                         (selectedTicket.status === "closed" && !internalNote)
                       }
-                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {sending ? (
                         <Loader2 className="size-4 animate-spin" />

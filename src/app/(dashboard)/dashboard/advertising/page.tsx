@@ -3,23 +3,18 @@
 import {
   AlertCircle,
   ArrowRight,
-  BarChart3,
-  CalendarDays,
-  CheckCircle2,
-  CircleDollarSign,
-  Eye,
   LoaderCircle,
   Megaphone,
-  MessageCircle,
-  MousePointerClick,
-  Phone,
   Plus,
   RefreshCw,
-  Target,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import {
@@ -32,54 +27,101 @@ import type {
   AdvertisingMetric,
 } from "@/types/advertising";
 
-const statusColors: Record<string, string> = {
-  draft: "bg-slate-100 text-slate-700",
-  submitted: "bg-blue-50 text-blue-700",
-  payment_pending: "bg-amber-50 text-amber-700",
-  under_review: "bg-violet-50 text-violet-700",
-  approved: "bg-emerald-50 text-emerald-700",
-  rejected: "bg-rose-50 text-rose-700",
-  scheduled: "bg-indigo-50 text-indigo-700",
-  active: "bg-emerald-50 text-emerald-700",
-  paused: "bg-orange-50 text-orange-700",
-  completed: "bg-blue-50 text-blue-700",
-  cancelled: "bg-slate-100 text-slate-600",
+const statusText: Record<string, string> = {
+  draft: "text-slate-600",
+  submitted: "text-blue-700",
+  payment_pending: "text-amber-700",
+  under_review: "text-violet-700",
+  approved: "text-emerald-700",
+  rejected: "text-rose-700",
+  scheduled: "text-indigo-700",
+  active: "text-emerald-700",
+  paused: "text-orange-700",
+  completed: "text-blue-700",
+  cancelled: "text-slate-500",
+};
+
+const statusDot: Record<string, string> = {
+  draft: "bg-slate-400",
+  submitted: "bg-blue-500",
+  payment_pending: "bg-amber-500",
+  under_review: "bg-violet-500",
+  approved: "bg-emerald-500",
+  rejected: "bg-rose-500",
+  scheduled: "bg-indigo-500",
+  active: "bg-emerald-500",
+  paused: "bg-orange-500",
+  completed: "bg-blue-500",
+  cancelled: "bg-slate-400",
 };
 
 function label(value: string): string {
   return value
     .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .map(
+      (part) =>
+        part.charAt(0).toUpperCase() +
+        part.slice(1),
+    )
     .join(" ");
 }
 
-function money(value: string | number, currency = "RWF"): string {
+function money(
+  value: string | number,
+  currency = "RWF",
+): string {
   return new Intl.NumberFormat("en", {
     style: "currency",
     currency,
-    maximumFractionDigits: currency === "RWF" ? 0 : 2,
+    maximumFractionDigits:
+      currency === "RWF" ? 0 : 2,
   }).format(Number(value || 0));
 }
 
-function date(value?: string | null): string {
-  if (!value) return "—";
+function date(
+  value?: string | null,
+): string {
+  if (!value) {
+    return "—";
+  }
 
   const parsed = new Date(value);
 
-  if (Number.isNaN(parsed.getTime())) return value;
+  if (
+    Number.isNaN(
+      parsed.getTime(),
+    )
+  ) {
+    return value;
+  }
 
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-  }).format(parsed);
+  return new Intl.DateTimeFormat(
+    "en",
+    {
+      dateStyle: "medium",
+    },
+  ).format(parsed);
 }
 
-function StatusBadge({ status }: { status: string }) {
+function Status({
+  status,
+}: {
+  status: string;
+}) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-black ${
-        statusColors[status] ?? "bg-slate-100 text-slate-700"
+      className={`inline-flex items-center gap-1.5 text-[12px] font-semibold ${
+        statusText[status] ??
+        "text-slate-600"
       }`}
     >
+      <span
+        className={`size-2 rounded-full ${
+          statusDot[status] ??
+          "bg-slate-400"
+        }`}
+      />
+
       {label(status)}
     </span>
   );
@@ -97,161 +139,301 @@ function total(
     | "whatsapp_messages"
     | "amount_spent",
 ): number {
-  return metrics.reduce((sum, metric) => sum + Number(metric[field] || 0), 0);
+  return metrics.reduce(
+    (sum, metric) =>
+      sum +
+      Number(
+        metric[field] || 0,
+      ),
+    0,
+  );
 }
 
 export default function AdvertisingPage() {
   const {
     selectedBusiness,
     selectedBusinessId,
-    isLoading: businessLoading,
-  } = useBusinessWorkspace();
+    isLoading:
+      businessLoading,
+  } =
+    useBusinessWorkspace();
 
-  const [campaigns, setCampaigns] = useState<AdvertisingCampaign[]>([]);
-  const [selectedCampaign, setSelectedCampaign] =
-    useState<AdvertisingCampaign | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadingDetails, setLoadingDetails] = useState(false);
-  const [error, setError] = useState("");
+  const [
+    campaigns,
+    setCampaigns,
+  ] =
+    useState<
+      AdvertisingCampaign[]
+    >([]);
 
-  const loadCampaigns = useCallback(async () => {
-    if (!selectedBusinessId) {
-      setCampaigns([]);
-      setSelectedCampaign(null);
-      setLoading(false);
-      return;
-    }
+  const [
+    selectedCampaign,
+    setSelectedCampaign,
+  ] =
+    useState<
+      AdvertisingCampaign | null
+    >(null);
 
-    try {
-      setLoading(true);
-      setError("");
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
 
-      const result = await getAdvertisingCampaigns(selectedBusinessId, {
-        per_page: 50,
-      });
+  const [
+    loadingDetails,
+    setLoadingDetails,
+  ] = useState(false);
 
-      setCampaigns(result.campaigns);
+  const [
+    refreshing,
+    setRefreshing,
+  ] = useState(false);
 
-      if (result.campaigns.length) {
-        const campaign = await getAdvertisingCampaign(
-          selectedBusinessId,
-          result.campaigns[0].public_id,
-        );
+  const [error, setError] =
+    useState("");
 
-        setSelectedCampaign(campaign);
-      } else {
-        setSelectedCampaign(null);
-      }
-    } catch (requestError) {
-      setError(
-        getAdvertisingError(
-          requestError,
-          "Unable to load advertising campaigns.",
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedBusinessId]);
+  const loadCampaigns =
+    useCallback(
+      async (
+        refresh = false,
+      ) => {
+        if (
+          !selectedBusinessId
+        ) {
+          setCampaigns([]);
+          setSelectedCampaign(
+            null,
+          );
+          setLoading(false);
+          return;
+        }
+
+        try {
+          if (refresh) {
+            setRefreshing(true);
+          } else {
+            setLoading(true);
+          }
+
+          setError("");
+
+          const result =
+            await getAdvertisingCampaigns(
+              selectedBusinessId,
+              {
+                per_page: 50,
+              },
+            );
+
+          setCampaigns(
+            result.campaigns,
+          );
+
+          if (
+            result.campaigns
+              .length
+          ) {
+            const first =
+              result.campaigns[0];
+
+            const campaign =
+              await getAdvertisingCampaign(
+                selectedBusinessId,
+                first.public_id,
+              );
+
+            setSelectedCampaign(
+              campaign,
+            );
+          } else {
+            setSelectedCampaign(
+              null,
+            );
+          }
+        } catch (
+          requestError
+        ) {
+          setError(
+            getAdvertisingError(
+              requestError,
+              "Unable to load advertising campaigns.",
+            ),
+          );
+        } finally {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      },
+      [selectedBusinessId],
+    );
 
   useEffect(() => {
-    void loadCampaigns();
+    const initialLoad =
+      window.setTimeout(
+        () => {
+          void loadCampaigns();
+        },
+        0,
+      );
+
+    return () => {
+      window.clearTimeout(
+        initialLoad,
+      );
+    };
   }, [loadCampaigns]);
 
-  async function selectCampaign(campaignId: string) {
-    if (!selectedBusinessId) return;
+  async function selectCampaign(
+    campaignId: string,
+  ) {
+    if (
+      !selectedBusinessId
+    ) {
+      return;
+    }
 
     try {
       setLoadingDetails(true);
       setError("");
 
+      const campaign =
+        await getAdvertisingCampaign(
+          selectedBusinessId,
+          campaignId,
+        );
+
       setSelectedCampaign(
-        await getAdvertisingCampaign(selectedBusinessId, campaignId),
+        campaign,
       );
-    } catch (requestError) {
+    } catch (
+      requestError
+    ) {
       setError(
-        getAdvertisingError(requestError, "Unable to load campaign details."),
+        getAdvertisingError(
+          requestError,
+          "Unable to load campaign details.",
+        ),
       );
     } finally {
-      setLoadingDetails(false);
+      setLoadingDetails(
+        false,
+      );
     }
   }
 
-  const summary = useMemo(() => {
-    const active = campaigns.filter(
-      (campaign) => campaign.status === "active",
-    ).length;
+  const summary =
+    useMemo(() => {
+      const active =
+        campaigns.filter(
+          (campaign) =>
+            campaign.status ===
+            "active",
+        ).length;
 
-    const pending = campaigns.filter((campaign) =>
-      ["payment_pending", "under_review", "approved", "scheduled"].includes(
-        campaign.status,
-      ),
-    ).length;
+      const pending =
+        campaigns.filter(
+          (campaign) =>
+            [
+              "payment_pending",
+              "under_review",
+              "approved",
+              "scheduled",
+            ].includes(
+              campaign.status,
+            ),
+        ).length;
 
-    const totalBudget = campaigns.reduce(
-      (sum, campaign) => sum + Number(campaign.advertising_budget || 0),
-      0,
-    );
+      const totalBudget =
+        campaigns.reduce(
+          (sum, campaign) =>
+            sum +
+            Number(
+              campaign.advertising_budget ||
+                0,
+            ),
+          0,
+        );
 
-    return {
-      total: campaigns.length,
-      active,
-      pending,
-      totalBudget,
-    };
-  }, [campaigns]);
+      return {
+        total:
+          campaigns.length,
+        active,
+        pending,
+        totalBudget,
+      };
+    }, [campaigns]);
 
-  const metrics = selectedCampaign?.metrics ?? [];
+  const metrics =
+    selectedCampaign
+      ?.metrics ?? [];
 
-  const performanceCards = [
+  const performance = [
     {
       label: "Impressions",
-      value: total(metrics, "impressions").toLocaleString(),
-      icon: Eye,
-      color: "bg-blue-50 text-blue-700",
+      value: total(
+        metrics,
+        "impressions",
+      ),
     },
     {
       label: "Reach",
-      value: total(metrics, "reach").toLocaleString(),
-      icon: Users,
-      color: "bg-violet-50 text-violet-700",
+      value: total(
+        metrics,
+        "reach",
+      ),
     },
     {
       label: "Clicks",
-      value: total(metrics, "clicks").toLocaleString(),
-      icon: MousePointerClick,
-      color: "bg-cyan-50 text-cyan-700",
+      value: total(
+        metrics,
+        "clicks",
+      ),
+    },
+    {
+      label: "Leads",
+      value: total(
+        metrics,
+        "leads",
+      ),
     },
     {
       label: "Bookings",
-      value: total(metrics, "bookings").toLocaleString(),
-      icon: CalendarDays,
-      color: "bg-emerald-50 text-emerald-700",
+      value: total(
+        metrics,
+        "bookings",
+      ),
     },
     {
       label: "WhatsApp",
-      value: total(metrics, "whatsapp_messages").toLocaleString(),
-      icon: MessageCircle,
-      color: "bg-green-50 text-green-700",
+      value: total(
+        metrics,
+        "whatsapp_messages",
+      ),
     },
     {
       label: "Calls",
-      value: total(metrics, "phone_calls").toLocaleString(),
-      icon: Phone,
-      color: "bg-amber-50 text-amber-700",
+      value: total(
+        metrics,
+        "phone_calls",
+      ),
     },
   ];
 
-  if (businessLoading || loading) {
+  if (
+    businessLoading ||
+    loading
+  ) {
     return (
-      <div className="grid min-h-[60vh] place-items-center">
-        <div className="text-center text-slate-500">
+      <div className="grid min-h-[420px] place-items-center">
+        <div className="text-center">
           <LoaderCircle
-            className="mx-auto animate-spin text-blue-600"
-            size={34}
+            className="mx-auto animate-spin text-indigo-500"
+            size={28}
           />
-          <p className="mt-3 text-sm font-semibold">
-            Loading advertising campaigns...
+
+          <p className="mt-3 text-[13px] text-slate-500">
+            Loading advertising
+            campaigns...
           </p>
         </div>
       </div>
@@ -260,341 +442,618 @@ export default function AdvertisingPage() {
 
   if (!selectedBusiness) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-        <Megaphone className="mx-auto text-slate-400" size={34} />
-        <h1 className="mt-4 text-xl font-black text-slate-950">
+      <div className="mx-auto max-w-2xl border border-slate-200 bg-white px-6 py-10 text-center">
+        <Megaphone
+          className="mx-auto text-slate-300"
+          size={32}
+        />
+
+        <h1 className="mt-3 text-[18px] font-semibold text-slate-900">
           Select a business
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Select or create a business before managing advertising campaigns.
+
+        <p className="mt-1 text-[13px] text-slate-500">
+          Select or create a
+          business before managing
+          advertising campaigns.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] pb-8">
+      {/* PAGE HEADER */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-indigo-500">
             Managed advertising
           </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+
+          <h1 className="mt-1.5 text-[30px] font-semibold tracking-[-0.02em] text-slate-900">
             Advertising campaigns
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Request professionally managed campaigns and monitor your reach,
-            engagement, leads and bookings.
+
+          <p className="mt-1.5 text-[14px] text-slate-500">
+            Create, monitor and
+            manage paid campaigns
+            for{" "}
+            {selectedBusiness.name}.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => void loadCampaigns()}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 hover:border-blue-300 hover:text-blue-700"
+            disabled={refreshing}
+            onClick={() =>
+              void loadCampaigns(
+                true,
+              )
+            }
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[13px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
           >
-            <RefreshCw className="size-4" />
-            Refresh
+            <RefreshCw
+              size={15}
+              className={
+                refreshing
+                  ? "animate-spin"
+                  : ""
+              }
+            />
+
+            {refreshing
+              ? "Refreshing..."
+              : "Refresh"}
           </button>
 
           <Link
             href="/dashboard/advertising/create"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white hover:bg-blue-700"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-[13px] font-semibold text-white transition hover:bg-indigo-600"
           >
-            <Plus className="size-4" />
+            <Plus size={15} />
             New campaign
           </Link>
         </div>
       </div>
 
       {error ? (
-        <div className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          <AlertCircle className="size-5 shrink-0" />
+        <div className="mt-4 flex items-start gap-2 border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+          <AlertCircle
+            className="mt-0.5 shrink-0"
+            size={16}
+          />
+
           <p>{error}</p>
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          {
-            label: "All campaigns",
-            value: summary.total,
-            detail: "Campaign requests",
-            icon: Megaphone,
-            color: "bg-blue-50 text-blue-700",
-          },
-          {
-            label: "Active campaigns",
-            value: summary.active,
-            detail: "Currently running",
-            icon: CheckCircle2,
-            color: "bg-emerald-50 text-emerald-700",
-          },
-          {
-            label: "In preparation",
-            value: summary.pending,
-            detail: "Payment, review or scheduling",
-            icon: Target,
-            color: "bg-violet-50 text-violet-700",
-          },
-          {
-            label: "Advertising budget",
-            value: money(summary.totalBudget, selectedBusiness.currency),
-            detail: "Across all campaigns",
-            icon: CircleDollarSign,
-            color: "bg-amber-50 text-amber-700",
-          },
-        ].map((card) => {
-          const Icon = card.icon;
+      {/* SUMMARY BAND */}
+      <section className="mt-5 grid grid-cols-2 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white lg:grid-cols-4">
+        <div className="px-5 py-4">
+          <p className="text-[12px] text-slate-500">
+            Campaigns
+          </p>
 
-          return (
-            <div
-              key={card.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div
-                className={`grid size-11 place-items-center rounded-xl ${card.color}`}
-              >
-                <Icon className="size-5" />
-              </div>
-              <p className="mt-4 text-sm font-bold text-slate-500">
-                {card.label}
-              </p>
-              <p className="mt-1 text-2xl font-black text-slate-950">
-                {card.value}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">{card.detail}</p>
-            </div>
-          );
-        })}
-      </div>
+          <p className="mt-1 text-[23px] font-semibold text-slate-900">
+            {summary.total}
+          </p>
+        </div>
+
+        <div className="border-l border-[#edf0f5] px-5 py-4">
+          <p className="text-[12px] text-slate-500">
+            Active
+          </p>
+
+          <p className="mt-1 text-[23px] font-semibold text-slate-900">
+            {summary.active}
+          </p>
+        </div>
+
+        <div className="border-l border-[#edf0f5] px-5 py-4">
+          <p className="text-[12px] text-slate-500">
+            In preparation
+          </p>
+
+          <p className="mt-1 text-[23px] font-semibold text-slate-900">
+            {summary.pending}
+          </p>
+        </div>
+
+        <div className="border-l border-[#edf0f5] px-5 py-4">
+          <p className="text-[12px] text-slate-500">
+            Advertising budget
+          </p>
+
+          <p className="mt-1 text-[23px] font-semibold text-slate-900">
+            {money(
+              summary.totalBudget,
+              selectedBusiness.currency,
+            )}
+          </p>
+        </div>
+      </section>
 
       {!campaigns.length ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <Megaphone className="mx-auto text-blue-600" size={42} />
-          <h2 className="mt-4 text-xl font-black text-slate-950">
-            Start your first campaign
+        <section className="mt-4 border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <Megaphone
+            className="mx-auto text-indigo-500"
+            size={30}
+          />
+
+          <h2 className="mt-3 text-[17px] font-semibold text-slate-900">
+            Start your first
+            campaign
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
-            Tell Vizo what you want to promote, choose your audience and budget,
-            and submit the campaign for review.
+
+          <p className="mx-auto mt-1 max-w-lg text-[13px] leading-5 text-slate-500">
+            Choose what you want
+            to promote, your
+            audience and your
+            advertising budget.
           </p>
+
           <Link
             href="/dashboard/advertising/create"
-            className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white"
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-[13px] font-semibold text-white"
           >
-            <Plus className="size-4" />
+            <Plus size={15} />
             Create campaign
           </Link>
-        </div>
+        </section>
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-3">
-            {campaigns.map((campaign) => (
-              <button
-                key={campaign.public_id}
-                type="button"
-                onClick={() => void selectCampaign(campaign.public_id)}
-                className={`w-full rounded-2xl border bg-white p-5 text-left transition ${
-                  selectedCampaign?.public_id === campaign.public_id
-                    ? "border-blue-500 ring-2 ring-blue-100"
-                    : "border-slate-200 hover:border-blue-300"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="font-black text-slate-950">
-                      {campaign.name}
-                    </h2>
-                    <p className="mt-1 text-xs font-semibold text-slate-500">
-                      {label(campaign.objective)}
-                    </p>
-                  </div>
-                  <StatusBadge status={campaign.status} />
-                </div>
-
-                <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="text-slate-500">
-                    {campaign.platforms.map(label).join(", ")}
-                  </span>
-                  <span className="font-black text-slate-900">
-                    {money(campaign.advertising_budget, campaign.currency)}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          <div className="relative rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            {loadingDetails ? (
-              <div className="absolute inset-0 z-10 grid place-items-center rounded-3xl bg-white/80">
-                <LoaderCircle className="animate-spin text-blue-600" />
-              </div>
-            ) : null}
-
-            {selectedCampaign ? (
-              <div className="space-y-7">
-                <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <StatusBadge status={selectedCampaign.status} />
-                    <h2 className="mt-3 text-2xl font-black text-slate-950">
-                      {selectedCampaign.name}
-                    </h2>
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {selectedCampaign.short_description}
-                    </p>
-                  </div>
-
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs font-bold uppercase text-slate-400">
-                      Total
-                    </p>
-                    <p className="mt-1 text-xl font-black text-slate-950">
-                      {money(
-                        selectedCampaign.total_amount,
-                        selectedCampaign.currency,
-                      )}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Includes{" "}
-                      {money(
-                        selectedCampaign.management_fee,
-                        selectedCampaign.currency,
-                      )}{" "}
-                      management fee
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-bold uppercase text-slate-400">
-                      Platforms
-                    </p>
-                    <p className="mt-2 font-black text-slate-900">
-                      {selectedCampaign.platforms.map(label).join(", ")}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-bold uppercase text-slate-400">
-                      Campaign dates
-                    </p>
-                    <p className="mt-2 font-black text-slate-900">
-                      {date(selectedCampaign.requested_start_date)}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      to {date(selectedCampaign.requested_end_date)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-bold uppercase text-slate-400">
-                      Invoice
-                    </p>
-                    <p className="mt-2 font-black text-slate-900">
-                      {selectedCampaign.invoice
-                        ? label(selectedCampaign.invoice.status)
-                        : "Not created"}
-                    </p>
-                    {selectedCampaign.status === "payment_pending" ? (
-                      <Link
-                        href="/dashboard/billing"
-                        className="mt-1 inline-flex items-center gap-1 text-xs font-black text-blue-600"
-                      >
-                        Continue payment
-                        <ArrowRight className="size-3" />
-                      </Link>
-                    ) : null}
-                  </div>
-                </div>
-
+        <section className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+          <div className="grid min-h-[545px] xl:grid-cols-[330px_minmax(0,1fr)]">
+            {/* CAMPAIGN LIST */}
+            <aside className="border-b border-[#e8ebf1] xl:border-b-0 xl:border-r">
+              <div className="flex items-center justify-between border-b border-[#edf0f5] px-4 py-3.5">
                 <div>
-                  <div className="mb-4 flex items-center gap-2">
-                    <BarChart3 className="size-5 text-blue-600" />
-                    <h3 className="font-black text-slate-950">
-                      Campaign performance
-                    </h3>
-                  </div>
+                  <h2 className="text-[15px] font-semibold text-slate-900">
+                    Campaigns
+                  </h2>
 
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {performanceCards.map((card) => {
-                      const Icon = card.icon;
+                  <p className="mt-0.5 text-[12px] text-slate-400">
+                    Select a campaign
+                    to review
+                  </p>
+                </div>
 
-                      return (
-                        <div
-                          key={card.label}
-                          className="rounded-2xl border border-slate-200 p-4"
-                        >
-                          <div
-                            className={`grid size-9 place-items-center rounded-lg ${card.color}`}
-                          >
-                            <Icon className="size-4" />
+                <span className="text-[12px] text-slate-400">
+                  {campaigns.length}
+                </span>
+              </div>
+
+              <div className="divide-y divide-[#edf0f5]">
+                {campaigns.map(
+                  (campaign) => {
+                    const selected =
+                      selectedCampaign?.public_id ===
+                      campaign.public_id;
+
+                    return (
+                      <button
+                        key={
+                          campaign.public_id
+                        }
+                        type="button"
+                        onClick={() =>
+                          void selectCampaign(
+                            campaign.public_id,
+                          )
+                        }
+                        className={`w-full border-l-2 px-4 py-4 text-left transition ${
+                          selected
+                            ? "border-indigo-500 bg-indigo-50/50"
+                            : "border-transparent hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-[13px] font-semibold text-slate-900">
+                              {
+                                campaign.name
+                              }
+                            </p>
+
+                            <p className="mt-1 text-[12px] text-slate-500">
+                              {label(
+                                campaign.objective,
+                              )}
+                            </p>
                           </div>
-                          <p className="mt-3 text-xs font-bold uppercase text-slate-400">
-                            {card.label}
-                          </p>
-                          <p className="mt-1 text-xl font-black text-slate-950">
-                            {card.value}
-                          </p>
+
+                          <Status
+                            status={
+                              campaign.status
+                            }
+                          />
                         </div>
-                      );
-                    })}
-                  </div>
 
-                  <div className="mt-3 rounded-2xl bg-slate-950 p-5 text-white">
-                    <p className="text-xs font-bold uppercase text-white/50">
-                      Amount spent
-                    </p>
-                    <p className="mt-1 text-2xl font-black">
-                      {money(
-                        total(metrics, "amount_spent"),
-                        selectedCampaign.currency,
-                      )}
-                    </p>
-                  </div>
-                </div>
+                        <div className="mt-3 flex items-center justify-between gap-3">
+                          <span className="truncate text-[11px] text-slate-400">
+                            {campaign.platforms
+                              .map(label)
+                              .join(", ")}
+                          </span>
 
-                <div>
-                  <h3 className="font-black text-slate-950">
-                    Campaign progress
-                  </h3>
-
-                  <div className="mt-4 space-y-4">
-                    {(selectedCampaign.histories ?? []).map((history) => (
-                      <div
-                        key={history.id}
-                        className="flex gap-3 border-l-2 border-blue-200 pl-4"
-                      >
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900">
-                            {label(history.to_status)}
-                          </p>
-                          <p className="mt-1 text-sm text-slate-500">
-                            {history.note || "Campaign status updated."}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-400">
-                            {date(history.created_at)}
-                          </p>
+                          <span className="shrink-0 text-[12px] font-semibold text-slate-700">
+                            {money(
+                              campaign.advertising_budget,
+                              campaign.currency,
+                            )}
+                          </span>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {selectedCampaign.review_note ? (
-                  <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5">
-                    <p className="text-xs font-black uppercase text-blue-700">
-                      Vizo review note
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-blue-900">
-                      {selectedCampaign.review_note}
-                    </p>
-                  </div>
-                ) : null}
+                      </button>
+                    );
+                  },
+                )}
               </div>
-            ) : null}
+            </aside>
+
+            {/* CAMPAIGN DETAILS */}
+            <div className="relative min-w-0">
+              {loadingDetails ? (
+                <div className="absolute inset-0 z-20 grid place-items-center bg-white/80">
+                  <LoaderCircle
+                    className="animate-spin text-indigo-500"
+                    size={24}
+                  />
+                </div>
+              ) : null}
+
+              {selectedCampaign ? (
+                <>
+                  {/* TITLE */}
+                  <div className="flex flex-col gap-4 border-b border-[#e8ebf1] px-5 py-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="min-w-0">
+                      <Status
+                        status={
+                          selectedCampaign.status
+                        }
+                      />
+
+                      <h2 className="mt-2 text-[20px] font-semibold text-slate-900">
+                        {
+                          selectedCampaign.name
+                        }
+                      </h2>
+
+                      <p className="mt-1 max-w-3xl text-[13px] leading-5 text-slate-500">
+                        {
+                          selectedCampaign.short_description
+                        }
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 lg:text-right">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-slate-400">
+                        Campaign total
+                      </p>
+
+                      <p className="mt-1 text-[20px] font-semibold text-slate-900">
+                        {money(
+                          selectedCampaign.total_amount,
+                          selectedCampaign.currency,
+                        )}
+                      </p>
+
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        Includes management
+                        fee
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* BASIC INFORMATION */}
+                  <div className="grid grid-cols-2 border-b border-[#e8ebf1] lg:grid-cols-4">
+                    <div className="px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Objective
+                      </p>
+
+                      <p className="mt-1 text-[13px] font-medium text-slate-800">
+                        {label(
+                          selectedCampaign.objective,
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="border-l border-[#edf0f5] px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Platforms
+                      </p>
+
+                      <p className="mt-1 text-[13px] font-medium text-slate-800">
+                        {selectedCampaign.platforms
+                          .map(label)
+                          .join(", ")}
+                      </p>
+                    </div>
+
+                    <div className="border-l border-[#edf0f5] px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Campaign dates
+                      </p>
+
+                      <p className="mt-1 text-[13px] font-medium text-slate-800">
+                        {date(
+                          selectedCampaign.requested_start_date,
+                        )}{" "}
+                        –{" "}
+                        {date(
+                          selectedCampaign.requested_end_date,
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="border-l border-[#edf0f5] px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Invoice
+                      </p>
+
+                      <p className="mt-1 text-[13px] font-medium text-slate-800">
+                        {selectedCampaign.invoice
+                          ? label(
+                              selectedCampaign.invoice
+                                .status,
+                            )
+                          : "Not created"}
+                      </p>
+
+                      {selectedCampaign.status ===
+                      "payment_pending" ? (
+                        <Link
+                          href="/dashboard/billing"
+                          className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600"
+                        >
+                          Continue payment
+                          <ArrowRight
+                            size={11}
+                          />
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* BUDGET */}
+                  <div className="grid grid-cols-3 border-b border-[#e8ebf1] bg-slate-50/50">
+                    <div className="px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Advertising budget
+                      </p>
+
+                      <p className="mt-1 text-[15px] font-semibold text-slate-900">
+                        {money(
+                          selectedCampaign.advertising_budget,
+                          selectedCampaign.currency,
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="border-l border-[#edf0f5] px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Management fee
+                      </p>
+
+                      <p className="mt-1 text-[15px] font-semibold text-slate-900">
+                        {money(
+                          selectedCampaign.management_fee,
+                          selectedCampaign.currency,
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="border-l border-[#edf0f5] px-5 py-3.5">
+                      <p className="text-[11px] text-slate-400">
+                        Amount spent
+                      </p>
+
+                      <p className="mt-1 text-[15px] font-semibold text-slate-900">
+                        {money(
+                          total(
+                            metrics,
+                            "amount_spent",
+                          ),
+                          selectedCampaign.currency,
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* PERFORMANCE */}
+                  <div className="border-b border-[#e8ebf1] px-5 py-4">
+                    <div className="flex items-end justify-between gap-4">
+                      <div>
+                        <h3 className="text-[15px] font-semibold text-slate-900">
+                          Campaign performance
+                        </h3>
+
+                        <p className="mt-0.5 text-[12px] text-slate-400">
+                          Recorded delivery and
+                          engagement metrics
+                        </p>
+                      </div>
+
+                      <span className="text-[11px] text-slate-400">
+                        {
+                          metrics.length
+                        }{" "}
+                        metric records
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-3 border border-[#edf0f5] lg:grid-cols-7">
+                      {performance.map(
+                        (
+                          item,
+                          index,
+                        ) => (
+                          <div
+                            key={
+                              item.label
+                            }
+                            className={`px-3 py-3 ${
+                              index > 0
+                                ? "border-l border-[#edf0f5]"
+                                : ""
+                            }`}
+                          >
+                            <p className="text-[11px] text-slate-400">
+                              {
+                                item.label
+                              }
+                            </p>
+
+                            <p className="mt-1 text-[16px] font-semibold text-slate-900">
+                              {item.value.toLocaleString()}
+                            </p>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  </div>
+
+                  {/* LOWER DETAIL AREA */}
+                  <div className="grid lg:grid-cols-[minmax(0,1fr)_330px]">
+                    {/* PROGRESS */}
+                    <div className="border-b border-[#e8ebf1] px-5 py-4 lg:border-b-0 lg:border-r">
+                      <h3 className="text-[15px] font-semibold text-slate-900">
+                        Campaign progress
+                      </h3>
+
+                      <div className="mt-3">
+                        {(
+                          selectedCampaign.histories ??
+                          []
+                        ).length ? (
+                          (
+                            selectedCampaign.histories ??
+                            []
+                          ).map(
+                            (
+                              history,
+                            ) => (
+                              <div
+                                key={
+                                  history.id
+                                }
+                                className="grid grid-cols-[14px_minmax(0,1fr)_90px] gap-3 border-b border-[#edf0f5] py-3 last:border-b-0"
+                              >
+                                <div className="pt-1.5">
+                                  <span className="block size-2 rounded-full bg-indigo-400" />
+                                </div>
+
+                                <div className="min-w-0">
+                                  <p className="text-[13px] font-medium text-slate-800">
+                                    {label(
+                                      history.to_status,
+                                    )}
+                                  </p>
+
+                                  <p className="mt-0.5 text-[12px] leading-5 text-slate-500">
+                                    {history.note ||
+                                      "Campaign status updated."}
+                                  </p>
+                                </div>
+
+                                <p className="text-right text-[11px] text-slate-400">
+                                  {date(
+                                    history.created_at,
+                                  )}
+                                </p>
+                              </div>
+                            ),
+                          )
+                        ) : (
+                          <p className="py-5 text-[13px] text-slate-400">
+                            No campaign history
+                            recorded yet.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* CAMPAIGN INFO */}
+                    <aside className="px-5 py-4">
+                      <h3 className="text-[15px] font-semibold text-slate-900">
+                        Campaign information
+                      </h3>
+
+                      <dl className="mt-3 divide-y divide-[#edf0f5]">
+                        <div className="py-2.5">
+                          <dt className="text-[11px] text-slate-400">
+                            Campaign ID
+                          </dt>
+
+                          <dd className="mt-0.5 break-all text-[12px] font-medium text-slate-700">
+                            {
+                              selectedCampaign.public_id
+                            }
+                          </dd>
+                        </div>
+
+                        <div className="py-2.5">
+                          <dt className="text-[11px] text-slate-400">
+                            External campaign
+                          </dt>
+
+                          <dd className="mt-0.5 break-all text-[12px] font-medium text-slate-700">
+                            {selectedCampaign.external_campaign_id ||
+                              "Not assigned"}
+                          </dd>
+                        </div>
+
+                        <div className="py-2.5">
+                          <dt className="text-[11px] text-slate-400">
+                            Media
+                          </dt>
+
+                          <dd className="mt-0.5 text-[12px] font-medium text-slate-700">
+                            {
+                              selectedCampaign.media
+                                .length
+                            }{" "}
+                            selected
+                          </dd>
+                        </div>
+
+                        <div className="py-2.5">
+                          <dt className="text-[11px] text-slate-400">
+                            Submitted
+                          </dt>
+
+                          <dd className="mt-0.5 text-[12px] font-medium text-slate-700">
+                            {date(
+                              selectedCampaign.submitted_at,
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {selectedCampaign.review_note ? (
+                        <div className="mt-4 border-l-2 border-indigo-300 pl-3">
+                          <p className="text-[11px] font-medium text-slate-400">
+                            Vizo review note
+                          </p>
+
+                          <p className="mt-1 text-[12px] leading-5 text-slate-600">
+                            {
+                              selectedCampaign.review_note
+                            }
+                          </p>
+                        </div>
+                      ) : null}
+                    </aside>
+                  </div>
+                </>
+              ) : (
+                <div className="grid min-h-[500px] place-items-center text-[13px] text-slate-400">
+                  Select a campaign
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

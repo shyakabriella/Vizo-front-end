@@ -183,7 +183,7 @@ export function AiVisibilityCard({ businessId }: AiVisibilityCardProps) {
         </div>
       ) : (
         <div className="p-5 sm:p-7">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <ProviderCard
               title="Gemini Native"
               description="Does Gemini already know your business from its existing model knowledge?"
@@ -203,6 +203,13 @@ export function AiVisibilityCard({ businessId }: AiVisibilityCardProps) {
               description="Does OpenAI find and cite your business using live web search?"
               icon="web"
               provider={data.providers.openai_web_search}
+            />
+
+            <ProviderCard
+              title="Tavily Web Search"
+              description="Does an independent live web search find your business and official website?"
+              icon="web"
+              provider={data.providers.tavily_web_search}
             />
           </div>
 

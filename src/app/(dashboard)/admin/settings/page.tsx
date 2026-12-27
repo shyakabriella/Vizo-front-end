@@ -165,7 +165,7 @@ function SettingInput({
   onChange: (value: SystemSettingValue) => void;
 }) {
   const inputClass =
-    "h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100";
+    "h-10 w-full rounded-lg border border-[#dfe3ec] bg-white px-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100";
 
   if (name === "default_language") {
     return (
@@ -231,7 +231,7 @@ function SettingInput({
         aria-pressed={Boolean(value)}
       >
         <span
-          className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition ${
+          className={`absolute top-1 size-5 rounded-full bg-white transition ${
             Boolean(value) ? "left-6" : "left-1"
           }`}
         />
@@ -255,7 +255,7 @@ function SettingInput({
         />
 
         {limits?.suffix ? (
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">
             {limits.suffix}
           </span>
         ) : null}
@@ -277,7 +277,7 @@ function SettingInput({
               .filter(Boolean),
           )
         }
-        className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
+        className="w-full resize-none rounded-lg border border-[#dfe3ec] bg-white p-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 disabled:bg-slate-100"
       />
     );
   }
@@ -323,7 +323,13 @@ export default function AdminSettingsPage() {
   }, []);
 
   useEffect(() => {
-    void loadSettings();
+    const initialLoad = window.setTimeout(() => {
+      void loadSettings();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadSettings]);
 
   function updateValue(
@@ -374,18 +380,18 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] px-6 py-7 sm:px-8">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Platform configuration
           </p>
 
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+          <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
             System settings
           </h1>
 
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-slate-500">
             Configure platform defaults for businesses, billing, support, media,
             analytics and publication.
           </p>
@@ -395,7 +401,7 @@ export default function AdminSettingsPage() {
           type="button"
           onClick={() => void loadSettings()}
           disabled={loading || savingGroup !== null}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[12px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
           Reload settings
@@ -403,14 +409,14 @@ export default function AdminSettingsPage() {
       </header>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
           <AlertCircle className="mt-0.5 size-5 shrink-0" />
           <p>{error}</p>
         </div>
       ) : null}
 
       {message ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
           {message}
         </div>
       ) : null}
@@ -438,38 +444,38 @@ export default function AdminSettingsPage() {
               <form
                 key={group}
                 onSubmit={(event) => void saveGroup(event, group)}
-                className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+                className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white"
               >
                 <div className="flex items-start gap-4 border-b border-slate-100 p-5 sm:p-6">
                   <div
-                    className={`grid size-12 shrink-0 place-items-center rounded-2xl ${information.color}`}
+                    className={`grid size-8 shrink-0 place-items-center rounded-lg ${information.color}`}
                   >
                     <Icon className="size-6" />
                   </div>
 
                   <div>
-                    <h2 className="text-lg font-black text-slate-950">
+                    <h2 className="text-[14px] font-semibold text-slate-950">
                       {information.title}
                     </h2>
 
-                    <p className="mt-1 text-sm leading-6 text-slate-500">
+                    <p className="mt-1 text-[11px] leading-4 text-slate-500">
                       {information.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-5 p-5 sm:p-6">
+                <div className="space-y-3.5 p-4 sm:p-6">
                   {Object.entries(groupSettings).map(([name, setting]) => (
                     <div key={setting.key}>
                       <label
                         htmlFor={setting.key}
-                        className="text-sm font-black text-slate-800"
+                        className="text-sm font-semibold text-slate-800"
                       >
                         {setting.label}
                       </label>
 
                       {setting.description ? (
-                        <p className="mb-2 mt-1 text-xs leading-5 text-slate-500">
+                        <p className="mb-2 mt-0.5 text-[10px] leading-4 text-slate-400">
                           {setting.description}
                         </p>
                       ) : (
@@ -489,7 +495,7 @@ export default function AdminSettingsPage() {
                   ))}
 
                   {Object.keys(groupSettings).length === 0 ? (
-                    <div className="rounded-2xl bg-slate-50 p-5 text-center">
+                    <div className="rounded-lg bg-slate-50 p-5 text-center">
                       <Settings2 className="mx-auto size-7 text-slate-300" />
 
                       <p className="mt-2 text-sm font-semibold text-slate-500">
@@ -507,7 +513,7 @@ export default function AdminSettingsPage() {
                         saving ||
                         (savingGroup !== null && savingGroup !== group)
                       }
-                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#10104b] px-5 text-sm font-black text-white transition hover:bg-[#211e67] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-500 px-3.5 text-[11px] font-semibold text-white transition hover:bg-[#211e67] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {saving ? (
                         <Loader2 className="size-4 animate-spin" />

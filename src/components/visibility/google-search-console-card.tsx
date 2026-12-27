@@ -1,439 +1,557 @@
 "use client";
 
 import {
-  AlertTriangle,
-  CheckCircle2,
-  ExternalLink,
-  LoaderCircle,
-  RefreshCw,
   Search,
+  RefreshCw,
+  CheckCircle2,
+  LoaderCircle,
+  ExternalLink,
+  ShieldCheck,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
-  getGoogleSearchConsoleError,
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  getGoogleVisibility,
+} from "@/services/google-visibility.service";
+
+import {
+  getGoogleSearchConsoleStatus,
   getGoogleSearchConsolePerformance,
   getGoogleSearchConsoleProperties,
-  getGoogleSearchConsoleStatus,
   selectGoogleSearchConsoleProperty,
   startGoogleSearchConsoleConnection,
+  getGoogleSearchConsoleError,
 } from "@/services/google-search-console.service";
+
 import type {
+  GoogleSearchConsoleStatus,
   GoogleSearchConsolePerformanceResult,
   GoogleSearchConsoleProperty,
-  GoogleSearchConsoleStatus,
 } from "@/types/google-search-console";
 
-interface GoogleSearchConsoleCardProps {
+import type {
+  HostedGoogleVisibilityData,
+} from "@/types/google-visibility";
+
+import {
+  HostedGoogleVisibilityPanel,
+} from "./hosted-google-visibility-panel";
+
+import { api } from "@/lib/api";
+
+interface Props {
   businessId: string;
 }
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat("en").format(Math.round(value));
+interface SitemapStatus {
+  eligible: boolean;
+  submitted: boolean;
+  http_status: number | null;
+  url: string | null;
+  last_submitted_at: string | null;
 }
 
-function formatPercent(value: number): string {
-  return `${(value * 100).toFixed(1)}%`;
+const buttonClass =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50";
+
+function Metric({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <p className="text-xs font-medium text-slate-500">
+        {label}
+      </p>
+      <p className="mt-2 text-2xl font-semibold text-slate-950">
+        {value}
+      </p>
+    </div>
+  );
 }
 
 export function GoogleSearchConsoleCard({
   businessId,
-}: GoogleSearchConsoleCardProps) {
-  const [status, setStatus] = useState<GoogleSearchConsoleStatus | null>(null);
-
-  const [properties, setProperties] = useState<GoogleSearchConsoleProperty[]>(
-    [],
+}: Props) {
+  return (
+    <GoogleSearchContent
+      key={businessId}
+      businessId={businessId}
+    />
   );
+}
+
+function GoogleSearchContent({
+  businessId,
+}: Props) {
+  const [hosted, setHosted] =
+    useState<HostedGoogleVisibilityData | null>(null);
+
+  const [status, setStatus] =
+    useState<GoogleSearchConsoleStatus | null>(null);
 
   const [performance, setPerformance] =
     useState<GoogleSearchConsolePerformanceResult | null>(null);
 
+  const [properties, setProperties] =
+    useState<GoogleSearchConsoleProperty[]>([]);
+
+  const [sitemap, setSitemap] =
+    useState<SitemapStatus | null>(null);
+
   const [loading, setLoading] = useState(true);
-  const [connecting, setConnecting] = useState(false);
-  const [savingProperty, setSavingProperty] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
+  const [showExternal, setShowExternal] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+  function refresh() {
+    setLoading(true);
+    setError("");
+    setVersion((value) => value + 1);
+  }
 
-      const currentStatus = await getGoogleSearchConsoleStatus(businessId);
+  useEffect(() => {
+    let active = true;
 
-      setStatus(currentStatus);
+    async function load() {
+      try {
+        // Resolve hosted monitoring before individual OAuth.
+        const visibility =
+          await getGoogleVisibility(businessId);
 
-      if (!currentStatus.connected) {
+        if (!active) return;
+
+        if (!visibility.hosted) {
+          throw new Error(
+            "Hosted monitoring status is unavailable."
+          );
+        }
+
+        setHosted(visibility.hosted);
+
+        if (visibility.hosted.eligible) {
+          try {
+            const response = await api.get<{
+              data: {
+                summary: {
+                  hosted_sitemap?: SitemapStatus;
+                };
+              };
+            }>(
+              `/businesses/${businessId}/visibility-activity`
+            );
+
+            if (active) {
+              setSitemap(
+                response.data.data.summary.hosted_sitemap ?? null
+              );
+            }
+          } catch {
+            if (active) setSitemap(null);
+          }
+        }
+
+        const connection =
+          await getGoogleSearchConsoleStatus(businessId);
+
+        if (!active) return;
+
+        setStatus(connection);
+        setPerformance(null);
         setProperties([]);
-        setPerformance(null);
-        return;
+
+        // Reading an authorized property does not require
+        // administrator-only property discovery.
+        if (
+          connection.connected
+          && connection.site_url
+          && (!visibility.hosted.eligible || showExternal)
+        ) {
+          const result =
+            await getGoogleSearchConsolePerformance(
+              businessId,
+              28
+            );
+
+          if (active) {
+            if (result.site_url !== connection.site_url) {
+              throw new Error(
+                "Google returned an unexpected property."
+              );
+            }
+
+            setPerformance(result);
+          }
+        } else if (
+          !visibility.hosted.eligible
+          && connection.connected
+          && connection.can_configure
+          && !connection.site_url
+        ) {
+          const result =
+            await getGoogleSearchConsoleProperties(
+              businessId
+            );
+
+          if (active) setProperties(result);
+        }
+      } catch (failure) {
+        if (active) {
+          setError(
+            getGoogleSearchConsoleError(
+              failure,
+              "Google information is temporarily unavailable."
+            )
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-
-      const availableProperties =
-        await getGoogleSearchConsoleProperties(businessId);
-
-      setProperties(availableProperties);
-
-      if (currentStatus.site_url) {
-        const result = await getGoogleSearchConsolePerformance(businessId, 28);
-
-        setPerformance(result);
-      } else {
-        setPerformance(null);
-      }
-    } catch (requestError) {
-      setError(
-        getGoogleSearchConsoleError(
-          requestError,
-          "Unable to load Google Search Console.",
-        ),
-      );
-    } finally {
-      setLoading(false);
     }
-  }, [businessId]);
 
-  useEffect(() => {
     void load();
-  }, [load]);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    return () => {
+      active = false;
+    };
+  }, [businessId, version, showExternal]);
 
-    const result = params.get("google_search_console");
+  async function connect() {
+    if (!status?.can_configure || hosted?.eligible) return;
 
-    if (result === "connected" || result === "error") {
-      const cleanUrl = window.location.pathname;
-
-      window.history.replaceState({}, "", cleanUrl);
-
-      void load();
-    }
-  }, [load]);
-
-  const summary = useMemo(() => {
-    const rows = performance?.performance.rows ?? [];
-
-    return rows.reduce<{
-      clicks: number;
-      impressions: number;
-    }>(
-      (totals, row) => ({
-        clicks: totals.clicks + (row.clicks ?? 0),
-
-        impressions: totals.impressions + (row.impressions ?? 0),
-      }),
-      {
-        clicks: 0,
-        impressions: 0,
-      },
-    );
-  }, [performance]);
-
-  async function connectGoogle() {
     try {
-      setConnecting(true);
+      setBusy(true);
       setError("");
 
-      const authorizationUrl =
-        await startGoogleSearchConsoleConnection(businessId);
+      const result =
+        await startGoogleSearchConsoleConnection(
+          businessId
+        );
 
-      window.location.assign(authorizationUrl);
-    } catch (requestError) {
-      setConnecting(false);
+      const destination = new URL(result);
 
+      if (
+        destination.origin !== "https://accounts.google.com"
+        || destination.username
+        || destination.password
+      ) {
+        throw new Error(
+          "Unexpected Google authorization destination."
+        );
+      }
+
+      window.location.assign(destination.href);
+    } catch (failure) {
       setError(
         getGoogleSearchConsoleError(
-          requestError,
-          "Unable to start Google connection.",
-        ),
+          failure,
+          "Unable to configure Google."
+        )
       );
+
+      setBusy(false);
     }
   }
 
   async function selectProperty(siteUrl: string) {
-    if (!siteUrl) {
-      return;
-    }
+    if (
+      !siteUrl
+      || !status?.can_configure
+      || hosted?.eligible
+    ) return;
 
     try {
-      setSavingProperty(true);
-      setError("");
+      setBusy(true);
 
-      await selectGoogleSearchConsoleProperty(businessId, siteUrl);
+      await selectGoogleSearchConsoleProperty(
+        businessId,
+        siteUrl
+      );
 
-      await load();
-    } catch (requestError) {
+      refresh();
+    } catch (failure) {
       setError(
         getGoogleSearchConsoleError(
-          requestError,
-          "Unable to select Search Console property.",
-        ),
+          failure,
+          "Unable to select Google property."
+        )
       );
     } finally {
-      setSavingProperty(false);
+      setBusy(false);
     }
   }
 
   if (loading) {
     return (
-      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
-        <div className="flex items-center gap-3 text-sm font-bold text-slate-500">
-          <LoaderCircle className="animate-spin" size={20} />
+      <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center gap-3 text-sm text-slate-500">
+          <LoaderCircle size={18} className="animate-spin" />
           Loading Google Search Console...
         </div>
       </section>
     );
   }
 
+  const rows = performance?.performance.rows ?? [];
+
+  const totals = rows.reduce<{
+    clicks: number;
+    impressions: number;
+  }>(
+    (result, row) => ({
+      clicks: result.clicks + (row.clicks ?? 0),
+      impressions:
+        result.impressions + (row.impressions ?? 0),
+    }),
+    { clicks: 0, impressions: 0 }
+  );
+
+  const measured = performance !== null;
+
   return (
-    <section className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-100 p-5 sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 gap-4">
-            <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600">
-              <Search size={22} />
+    <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="border-b border-slate-100 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
+              <Search size={21} />
             </div>
 
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-black text-slate-950">
-                  Google Search Console
-                </h2>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-950">
+                Google Search Console
+              </h2>
 
-                {status?.connected && !error && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-700">
-                    <CheckCircle2 size={13} />
-                    Connected
-                  </span>
-                )}
-
-                {status?.connected && error && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700">
-                    <AlertTriangle size={13} />
-                    Reconnect required
-                  </span>
-                )}
-              </div>
-
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-                Connect verified Google Search Console data to measure real
-                clicks, impressions, search queries and ranking position.
+              <p className="mt-1 text-sm text-slate-500">
+                Genuine Google search performance for your business.
               </p>
             </div>
           </div>
 
-          {!status?.connected ? (
-            <button
-              type="button"
-              disabled={connecting}
-              onClick={() => void connectGoogle()}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white transition hover:bg-blue-700 disabled:opacity-50"
-            >
-              {connecting ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
-                <ExternalLink size={17} />
-              )}
-
-              {connecting ? "Connecting..." : "Connect Google"}
-            </button>
-          ) : error ? (
-            <button
-              type="button"
-              disabled={connecting}
-              onClick={() => void connectGoogle()}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 text-sm font-black text-white transition hover:bg-amber-700 disabled:opacity-50"
-            >
-              {connecting ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
-                <ExternalLink size={17} />
-              )}
-
-              {connecting ? "Reconnecting..." : "Reconnect Google"}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
-            >
-              <RefreshCw size={16} />
-              Refresh
-            </button>
-          )}
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={refresh}
+            disabled={busy}
+          >
+            <RefreshCw size={15} />
+            Refresh report
+          </button>
         </div>
 
         {error && (
           <div
-            className={`mt-5 rounded-xl border px-4 py-3 text-sm font-semibold ${
-              status?.connected
-                ? "border-amber-200 bg-amber-50 text-amber-800"
-                : "border-red-200 bg-red-50 text-red-700"
-            }`}
+            role="alert"
+            className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
           >
-            {status?.connected ? (
-              <>
-                <p className="font-black">
-                  Google Search Console needs to be reconnected.
-                </p>
-
-                <p className="mt-1 font-semibold">
-                  The current Google authorization can no longer load Search
-                  Console data. Reconnect Google to resume visibility tracking.
-                </p>
-              </>
-            ) : (
-              error
-            )}
+            {error}
           </div>
         )}
       </div>
 
-      {status?.connected && (
-        <div className="p-5 sm:p-7">
-          {!status.site_url ? (
-            <div>
-              <p className="font-black text-slate-950">
-                Choose your Search Console property
-              </p>
+      {hosted?.eligible && (
+        <>
+          <HostedGoogleVisibilityPanel data={hosted} />
 
-              <p className="mt-1 text-sm leading-6 text-slate-500">
-                Select the verified website that belongs to this Vizo business.
-              </p>
-
-              <select
-                defaultValue=""
-                disabled={savingProperty}
-                onChange={(event) => void selectProperty(event.target.value)}
-                className="mt-4 h-12 w-full max-w-xl rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 outline-none focus:border-blue-500"
-              >
-                <option value="">Select a website</option>
-
-                {properties.map((property) => (
-                  <option key={property.site_url} value={property.site_url}>
-                    {property.site_url}
-                  </option>
-                ))}
-              </select>
-
-              {properties.length === 0 && (
-                <p className="mt-4 text-sm font-semibold text-amber-700">
-                  This Google account does not currently expose any Search
-                  Console properties.
-                </p>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
-                  Connected property
-                </p>
-
-                <p className="mt-2 break-all font-black text-slate-900">
-                  {status.site_url}
-                </p>
-
-                {status.permission_level && (
-                  <p className="mt-1 text-sm font-semibold text-slate-500">
-                    Permission: {status.permission_level}
-                  </p>
+          <div className="px-5 pb-5 sm:px-7">
+            <div className="rounded-xl border border-slate-200 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                {sitemap?.submitted ? (
+                  <CheckCircle2
+                    size={18}
+                    className="text-emerald-600"
+                  />
+                ) : (
+                  <ShieldCheck
+                    size={18}
+                    className="text-slate-500"
+                  />
                 )}
+
+                {sitemap?.submitted
+                  ? "Google sitemap submitted"
+                  : "Automatic sitemap monitoring"}
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Metric
-                  label="Google clicks"
-                  value={formatNumber(summary.clicks)}
-                />
-
-                <Metric
-                  label="Impressions"
-                  value={formatNumber(summary.impressions)}
-                />
-
-                <Metric
-                  label="Queries"
-                  value={formatNumber(
-                    performance?.performance.rows?.length ?? 0,
-                  )}
-                />
-
-                <Metric
-                  label="Period"
-                  value={`${performance?.days ?? 28} days`}
-                />
-              </div>
-
-              {!!performance?.performance.rows?.length && (
-                <div className="mt-6">
-                  <h3 className="font-black text-slate-950">
-                    Top Google searches
-                  </h3>
-
-                  <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
-                    <table className="w-full min-w-[650px] text-left text-sm">
-                      <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                        <tr>
-                          <th className="px-4 py-3">Query</th>
-                          <th className="px-4 py-3">Clicks</th>
-                          <th className="px-4 py-3">Impressions</th>
-                          <th className="px-4 py-3">CTR</th>
-                          <th className="px-4 py-3">Position</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {performance.performance.rows
-                          .slice(0, 10)
-                          .map((row, index) => (
-                            <tr
-                              key={`${row.keys?.[0] ?? "query"}-${index}`}
-                              className="border-t border-slate-100"
-                            >
-                              <td className="px-4 py-3 font-bold text-slate-800">
-                                {row.keys?.[0] ?? "Unknown"}
-                              </td>
-
-                              <td className="px-4 py-3">
-                                {formatNumber(row.clicks ?? 0)}
-                              </td>
-
-                              <td className="px-4 py-3">
-                                {formatNumber(row.impressions ?? 0)}
-                              </td>
-
-                              <td className="px-4 py-3">
-                                {formatPercent(row.ctr ?? 0)}
-                              </td>
-
-                              <td className="px-4 py-3">
-                                {(row.position ?? 0).toFixed(1)}
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+              {sitemap?.url && (
+                <a
+                  href={sitemap.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 block break-all text-sm text-blue-600"
+                >
+                  {sitemap.url}
+                </a>
               )}
-            </>
-          )}
-        </div>
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Vizo checks new and changed sitemaps daily.
+                Sitemap acceptance does not confirm page indexing.
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Google performance synchronization is scheduled
+                daily at 07:30 Rwanda time.
+              </p>
+            </div>
+          </div>
+        </>
+      )}
+
+      {hosted?.eligible &&
+        status?.connected &&
+        status.site_url && (
+          <div className="border-t border-slate-100 px-5 py-4 sm:px-7">
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={() => {
+                setLoading(true);
+                setShowExternal((value) => !value);
+              }}
+            >
+              {showExternal
+                ? "Hide external website report"
+                : "View external website report"}
+            </button>
+          </div>
+      )}
+
+      {(!hosted?.eligible || showExternal) &&
+        status?.connected &&
+        status.site_url && (
+          <div className="space-y-5 border-t border-slate-100 p-5 sm:p-7">
+            <div className="rounded-xl bg-slate-50 p-4">
+              <p className="text-xs text-slate-500">
+                Authorized external Google property
+              </p>
+              <p className="mt-2 break-all text-sm font-semibold">
+                {status.site_url}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <Metric
+                label="Reported query clicks"
+                value={measured ? totals.clicks.toLocaleString() : "—"}
+              />
+              <Metric
+                label="Reported query impressions"
+                value={measured ? totals.impressions.toLocaleString() : "—"}
+              />
+              <Metric
+                label="Reported queries"
+                value={measured ? rows.length.toLocaleString() : "—"}
+              />
+              <Metric
+                label="Reporting period"
+                value={measured ? `${performance.days} days` : "—"}
+              />
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Query totals may exclude searches that Google does not disclose.
+            </p>
+
+            {rows.length > 0 && (
+              <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full min-w-[550px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs text-slate-500">
+                    <tr>
+                      <th className="p-3">Search query</th>
+                      <th className="p-3">Clicks</th>
+                      <th className="p-3">Impressions</th>
+                      <th className="p-3">CTR</th>
+                      <th className="p-3">Position</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {rows.slice(0, 20).map((row, index) => (
+                      <tr
+                        key={`${row.keys?.[0] ?? "query"}-${index}`}
+                        className="border-t border-slate-100"
+                      >
+                        <td className="p-3 font-medium">
+                          {row.keys?.[0] ?? "Unknown"}
+                        </td>
+                        <td className="p-3">{row.clicks ?? "—"}</td>
+                        <td className="p-3">{row.impressions ?? "—"}</td>
+                        <td className="p-3">
+                          {typeof row.ctr === "number"
+                            ? `${(row.ctr * 100).toFixed(1)}%`
+                            : "—"}
+                        </td>
+                        <td className="p-3">
+                          {row.position
+                            ? row.position.toFixed(1)
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+      )}
+
+      {hosted && !hosted.eligible &&
+        !status?.site_url && (
+          <div className="space-y-4 p-5 sm:p-7">
+            <HostedGoogleVisibilityPanel data={hosted} />
+
+            {status?.can_configure ? (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={buttonClass}
+                  onClick={() => void connect()}
+                >
+                  <ExternalLink size={15} />
+                  Configure external Google connection
+                </button>
+
+                {status.connected && properties.length > 0 && (
+                  <select
+                    className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+                    defaultValue=""
+                    disabled={busy}
+                    onChange={(event) =>
+                      void selectProperty(event.target.value)
+                    }
+                  >
+                    <option value="">Select authorized property</option>
+
+                    {properties.map((property) => (
+                      <option
+                        key={property.site_url}
+                        value={property.site_url}
+                      >
+                        {property.site_url}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </>
+            ) : (
+              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                Published Vizo-hosted websites are monitored
+                automatically. External Google connections
+                require administrator approval.
+              </p>
+            )}
+          </div>
       )}
     </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 p-4">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-        {label}
-      </p>
-
-      <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
-    </div>
   );
 }

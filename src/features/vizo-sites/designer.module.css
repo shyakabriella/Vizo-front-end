@@ -1,0 +1,25 @@
+.swatch {
+  display: grid;
+  gap: 3px;
+  height: 2rem;
+  padding: .3rem;
+  border: 1px solid #cbd5e1;
+  border-radius: .25rem;
+  background: #f1f5f9;
+}
+.swatch i { height: 4px; background: #64748b; border-radius: 2px; }
+.swatch i:first-child { background: #334155; width: 65%; }
+.swatch[data-value=centered] i { margin-inline: auto; width: 50%; }
+.swatch[data-value=overlay], .swatch[data-value=image] { background: #a7bccb; }
+.swatch[data-value=action] i:last-child { background: #4338ca; width: 38%; margin-left: auto; }
+.swatch[data-value=split], .swatch[data-value=editorial], .swatch[data-value=alternating],
+.swatch[data-value=grid], .swatch[data-value=columns] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; }
+.swatch[data-value=editorial] i:first-child, .swatch[data-value=featured] i:first-child { grid-column: 1 / -1; width: 90%; }
+.swatch[data-field=button] { place-items: center; }
+.swatch[data-field=button] i:first-child { height: 13px; width: 75%; background: #334155; border-radius: 0; }
+.swatch[data-field=button][data-value=rounded] i:first-child { border-radius: 4px; }
+.swatch[data-field=button][data-value=pill] i:first-child { border-radius: 12px; }
+.swatch[data-field=button][data-value=outline] i:first-child { background: transparent; border: 1px solid #334155; }
+.swatch[data-field=card][data-value=soft] { border-radius: .6rem; }
+.swatch[data-field=card][data-value=bordered] { border-color: #475569; }
+.swatch[data-field=card][data-value=minimal] { border-color: transparent; border-bottom-color: #cbd5e1; }

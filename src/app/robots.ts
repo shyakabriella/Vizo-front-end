@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const PUBLIC_URL = "https://www.me.asyncafrica.com";
+const PUBLIC_URL = "https://www.vizomap.com";
 
 const privatePaths = [
   "/admin/",

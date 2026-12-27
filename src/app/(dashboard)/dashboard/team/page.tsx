@@ -8,12 +8,16 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
-  UserCheck,
   UserPlus,
   Users,
   X,
 } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import {
@@ -40,64 +44,91 @@ const assignableRoles: Array<{
   {
     value: "manager",
     label: "Manager",
-    description: "Can manage most business information and team operations.",
+    description:
+      "Can manage most business information and team operations.",
   },
   {
     value: "editor",
     label: "Editor",
-    description: "Can manage business content, services and media.",
+    description:
+      "Can manage business content, services and media.",
   },
   {
     value: "analyst",
     label: "Analyst",
-    description: "Can view dashboards, audits and analytics.",
+    description:
+      "Can view dashboards, audits and analytics.",
   },
 ];
 
-function formatDate(value?: string | null): string {
+function formatDate(
+  value?: string | null,
+): string {
   if (!value) {
-    return "Not available";
+    return "—";
   }
 
-  const date = new Date(value);
+  const parsed = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
+  if (
+    Number.isNaN(
+      parsed.getTime(),
+    )
+  ) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    "en",
+    {
+      dateStyle: "medium",
+    },
+  ).format(parsed);
 }
 
-function initials(name: string): string {
+function initials(
+  name: string,
+): string {
   return name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((part) =>
+      part
+        .charAt(0)
+        .toUpperCase(),
+    )
     .join("");
 }
 
-function roleLabel(role: BusinessTeamRole): string {
-  return role.charAt(0).toUpperCase() + role.slice(1);
+function roleLabel(
+  role: BusinessTeamRole,
+): string {
+  return (
+    role.charAt(0).toUpperCase() +
+    role.slice(1)
+  );
 }
 
-function roleClasses(role: BusinessTeamRole): string {
+function roleColor(
+  role: BusinessTeamRole,
+): string {
   switch (role) {
     case "owner":
-      return "bg-violet-50 text-violet-700";
+      return "text-violet-700";
+
     case "manager":
-      return "bg-blue-50 text-blue-700";
+      return "text-indigo-600";
+
     case "editor":
-      return "bg-emerald-50 text-emerald-700";
+      return "text-emerald-600";
+
     default:
-      return "bg-amber-50 text-amber-700";
+      return "text-amber-600";
   }
 }
 
-function MemberCard({
+function MemberRow({
   member,
   action,
   onRoleChange,
@@ -109,14 +140,19 @@ function MemberCard({
     member: BusinessTeamMember,
     role: InviteBusinessMemberPayload["role"],
   ) => Promise<void>;
-  onRemove: (member: BusinessTeamMember) => Promise<void>;
+  onRemove: (
+    member: BusinessTeamMember,
+  ) => Promise<void>;
 }) {
-  const memberAction = action === `member-${member.id}`;
+  const memberAction =
+    action ===
+    `member-${member.id}`;
 
   return (
-    <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex min-w-0 items-start gap-3">
-        <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-slate-950 text-sm font-black text-white">
+    <div className="grid gap-3 border-b border-[#edf0f5] px-4 py-3.5 last:border-b-0 md:grid-cols-[minmax(230px,1.3fr)_minmax(220px,1fr)_150px_120px_160px] md:items-center">
+      {/* MEMBER */}
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-900 text-[11px] font-semibold text-white">
           {member.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -129,204 +165,339 @@ function MemberCard({
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="break-words font-black text-slate-950">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-[13px] font-semibold text-slate-900">
               {member.name}
-            </h3>
+            </p>
 
-            {member.is_owner && (
-              <Crown className="shrink-0 text-violet-600" size={17} />
-            )}
+            {member.is_owner ? (
+              <Crown
+                size={14}
+                className="shrink-0 text-violet-500"
+              />
+            ) : null}
+          </div>
 
+          <div className="mt-1 flex items-center gap-1.5">
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-black ${roleClasses(
-                member.role,
-              )}`}
-            >
-              {roleLabel(member.role)}
+              className={`size-1.5 rounded-full ${
+                member.is_active
+                  ? "bg-emerald-500"
+                  : "bg-slate-300"
+              }`}
+            />
+
+            <span className="text-[11px] text-slate-400">
+              {member.is_active
+                ? "Active"
+                : "Inactive"}
             </span>
           </div>
-
-          <p className="mt-1 break-all text-sm text-slate-500">
-            {member.email}
-          </p>
-
-          {member.phone && (
-            <p className="mt-1 text-sm text-slate-500">{member.phone}</p>
-          )}
         </div>
-
-        <span
-          className={`size-2.5 shrink-0 rounded-full ${
-            member.is_active ? "bg-emerald-500" : "bg-slate-300"
-          }`}
-          title={member.is_active ? "Active" : "Inactive"}
-        />
       </div>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        <p className="text-xs font-semibold text-slate-400">
-          Joined {formatDate(member.joined_at)}
+      {/* CONTACT */}
+      <div className="min-w-0">
+        <p
+          title={member.email}
+          className="truncate text-[13px] text-slate-600"
+        >
+          {member.email}
         </p>
 
-        {member.is_owner ? (
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-violet-50 px-3 py-2.5 text-sm font-bold text-violet-700">
-            <ShieldCheck size={17} />
-            The owner cannot be changed or removed.
-          </div>
+        {member.phone ? (
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {member.phone}
+          </p>
         ) : (
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <select
-              value={member.role}
-              disabled={memberAction}
-              onChange={(event) =>
-                void onRoleChange(
-                  member,
-                  event.target.value as InviteBusinessMemberPayload["role"],
-                )
-              }
-              className="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 outline-none focus:border-blue-500 disabled:bg-slate-100"
-            >
-              {assignableRoles.map((role) => (
-                <option key={role.value} value={role.value}>
-                  {role.label}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              disabled={memberAction}
-              onClick={() => void onRemove(member)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 text-sm font-black text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-            >
-              {memberAction ? (
-                <LoaderCircle className="animate-spin" size={16} />
-              ) : (
-                <Trash2 size={16} />
-              )}
-              Remove
-            </button>
-          </div>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            No phone number
+          </p>
         )}
       </div>
-    </article>
+
+      {/* ROLE */}
+      <div>
+        {member.is_owner ? (
+          <span
+            className={`text-[12px] font-semibold ${roleColor(
+              member.role,
+            )}`}
+          >
+            {roleLabel(
+              member.role,
+            )}
+          </span>
+        ) : (
+          <select
+            value={member.role}
+            disabled={memberAction}
+            onChange={(event) =>
+              void onRoleChange(
+                member,
+                event.target
+                  .value as InviteBusinessMemberPayload["role"],
+              )
+            }
+            className="h-9 w-full rounded-lg border border-[#dfe3ec] bg-white px-2.5 text-[12px] font-medium text-slate-700 outline-none transition focus:border-indigo-300 disabled:bg-slate-50"
+          >
+            {assignableRoles.map(
+              (role) => (
+                <option
+                  key={
+                    role.value
+                  }
+                  value={
+                    role.value
+                  }
+                >
+                  {role.label}
+                </option>
+              ),
+            )}
+          </select>
+        )}
+      </div>
+
+      {/* JOINED */}
+      <p className="text-[12px] text-slate-500">
+        {formatDate(
+          member.joined_at,
+        )}
+      </p>
+
+      {/* ACTION */}
+      <div className="flex items-center justify-start md:justify-end">
+        {member.is_owner ? (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+            <ShieldCheck
+              size={13}
+            />
+            Protected owner
+          </span>
+        ) : (
+          <button
+            type="button"
+            disabled={memberAction}
+            onClick={() =>
+              void onRemove(
+                member,
+              )
+            }
+            className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+          >
+            {memberAction ? (
+              <LoaderCircle
+                className="animate-spin"
+                size={13}
+              />
+            ) : (
+              <Trash2
+                size={13}
+              />
+            )}
+
+            Remove
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
-function InvitationCard({
+function InvitationRow({
   invitation,
   action,
   onRevoke,
 }: {
   invitation: BusinessInvitation;
   action: string | null;
-  onRevoke: (invitation: BusinessInvitation) => Promise<void>;
+  onRevoke: (
+    invitation: BusinessInvitation,
+  ) => Promise<void>;
 }) {
-  const invitationAction = action === `invitation-${invitation.public_id}`;
+  const invitationAction =
+    action ===
+    `invitation-${invitation.public_id}`;
 
   return (
-    <article className="min-w-0 rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
-      <div className="flex min-w-0 items-start gap-3">
-        <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700">
-          <Mail size={18} />
-        </div>
+    <div className="grid gap-3 border-b border-[#edf0f5] px-4 py-3.5 last:border-b-0 md:grid-cols-[minmax(260px,1.5fr)_140px_130px_130px_150px] md:items-center">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Mail
+          size={14}
+          className="shrink-0 text-slate-400"
+        />
 
-        <div className="min-w-0 flex-1">
-          <p className="break-all font-black text-slate-900">
-            {invitation.email}
-          </p>
-
-          <div className="mt-2 flex flex-wrap gap-2">
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-black ${roleClasses(
-                invitation.role,
-              )}`}
-            >
-              {roleLabel(invitation.role)}
-            </span>
-
-            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-black text-amber-700">
-              Pending
-            </span>
-          </div>
-
-          <p className="mt-3 text-xs font-semibold text-slate-500">
-            Expires {formatDate(invitation.expires_at)}
-          </p>
-        </div>
+        <span
+          title={
+            invitation.email
+          }
+          className="truncate text-[13px] font-medium text-slate-700"
+        >
+          {invitation.email}
+        </span>
       </div>
 
-      <button
-        type="button"
-        disabled={invitationAction}
-        onClick={() => void onRevoke(invitation)}
-        className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 text-sm font-black text-red-600 transition hover:bg-red-50 disabled:opacity-50 sm:w-auto"
+      <span
+        className={`text-[12px] font-semibold ${roleColor(
+          invitation.role,
+        )}`}
       >
-        {invitationAction ? (
-          <LoaderCircle className="animate-spin" size={16} />
-        ) : (
-          <X size={16} />
+        {roleLabel(
+          invitation.role,
         )}
-        Cancel invitation
-      </button>
-    </article>
+      </span>
+
+      <span className="text-[12px] font-medium text-amber-600">
+        Pending
+      </span>
+
+      <span className="text-[12px] text-slate-500">
+        {formatDate(
+          invitation.expires_at,
+        )}
+      </span>
+
+      <div className="flex md:justify-end">
+        <button
+          type="button"
+          disabled={invitationAction}
+          onClick={() =>
+            void onRevoke(
+              invitation,
+            )
+          }
+          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+        >
+          {invitationAction ? (
+            <LoaderCircle
+              className="animate-spin"
+              size={13}
+            />
+          ) : (
+            <X size={13} />
+          )}
+
+          Cancel
+        </button>
+      </div>
+    </div>
   );
 }
 
 export default function TeamPage() {
-  const { selectedBusiness, isLoading: businessLoading } =
+  const {
+    selectedBusiness,
+    isLoading:
+      businessLoading,
+  } =
     useBusinessWorkspace();
 
-  const [team, setTeam] = useState<BusinessTeam | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [action, setAction] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
+  const [
+    team,
+    setTeam,
+  ] =
+    useState<
+      BusinessTeam | null
+    >(null);
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
+
+  const [
+    refreshing,
+    setRefreshing,
+  ] = useState(false);
+
+  const [
+    modalOpen,
+    setModalOpen,
+  ] = useState(false);
+
+  const [
+    action,
+    setAction,
+  ] =
+    useState<
+      string | null
+    >(null);
+
+  const [email, setEmail] =
+    useState("");
+
   const [role, setRole] =
-    useState<InviteBusinessMemberPayload["role"]>("editor");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+    useState<
+      InviteBusinessMemberPayload["role"]
+    >("editor");
 
-  const loadTeam = useCallback(
-    async (refresh = false) => {
-      if (!selectedBusiness) {
-        setTeam(null);
-        setLoading(false);
-        return;
-      }
+  const [
+    message,
+    setMessage,
+  ] = useState("");
 
-      try {
-        if (refresh) {
-          setRefreshing(true);
-        } else {
-          setLoading(true);
+  const [error, setError] =
+    useState("");
+
+  const loadTeam =
+    useCallback(
+      async (
+        refresh = false,
+      ) => {
+        if (!selectedBusiness) {
+          setTeam(null);
+          setLoading(false);
+          return;
         }
 
-        setError("");
+        try {
+          if (refresh) {
+            setRefreshing(true);
+          } else {
+            setLoading(true);
+          }
 
-        const result = await getBusinessTeam(selectedBusiness.public_id);
+          setError("");
 
-        setTeam(result);
-      } catch (requestError) {
-        setError(
-          getBusinessTeamError(
-            requestError,
-            "Business team could not be loaded.",
-          ),
-        );
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [selectedBusiness],
-  );
+          const result =
+            await getBusinessTeam(
+              selectedBusiness.public_id,
+            );
+
+          setTeam(result);
+        } catch (
+          requestError
+        ) {
+          setError(
+            getBusinessTeamError(
+              requestError,
+              "Business team could not be loaded.",
+            ),
+          );
+        } finally {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      },
+      [selectedBusiness],
+    );
 
   useEffect(() => {
-    void loadTeam();
+    const initialLoad =
+      window.setTimeout(
+        () => {
+          void loadTeam();
+        },
+        0,
+      );
+
+    return () => {
+      window.clearTimeout(
+        initialLoad,
+      );
+    };
   }, [loadTeam]);
 
   function openInviteModal() {
@@ -338,14 +509,19 @@ export default function TeamPage() {
   }
 
   function closeInviteModal() {
-    if (action === "invite") {
+    if (
+      action === "invite"
+    ) {
       return;
     }
 
     setModalOpen(false);
+    setError("");
   }
 
-  async function submitInvitation(event: FormEvent<HTMLFormElement>) {
+  async function submitInvitation(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     if (!selectedBusiness) {
@@ -357,17 +533,32 @@ export default function TeamPage() {
       setError("");
       setMessage("");
 
-      const response = await inviteBusinessMember(selectedBusiness.public_id, {
-        email: email.trim(),
-        role,
-      });
+      const response =
+        await inviteBusinessMember(
+          selectedBusiness.public_id,
+          {
+            email:
+              email.trim(),
+            role,
+          },
+        );
 
       setModalOpen(false);
-      setMessage(response.message || "Invitation sent successfully.");
+
+      setMessage(
+        response.message ||
+          "Invitation sent successfully.",
+      );
+
       await loadTeam(true);
-    } catch (requestError) {
+    } catch (
+      requestError
+    ) {
       setError(
-        getBusinessTeamError(requestError, "The invitation could not be sent."),
+        getBusinessTeamError(
+          requestError,
+          "The invitation could not be sent.",
+        ),
       );
     } finally {
       setAction(null);
@@ -378,24 +569,36 @@ export default function TeamPage() {
     member: BusinessTeamMember,
     newRole: InviteBusinessMemberPayload["role"],
   ) {
-    if (!selectedBusiness || member.role === newRole) {
+    if (
+      !selectedBusiness ||
+      member.role === newRole
+    ) {
       return;
     }
 
     try {
-      setAction(`member-${member.id}`);
+      setAction(
+        `member-${member.id}`,
+      );
       setError("");
       setMessage("");
 
-      const response = await updateBusinessMemberRole(
-        selectedBusiness.public_id,
-        member.id,
-        newRole,
+      const response =
+        await updateBusinessMemberRole(
+          selectedBusiness.public_id,
+          member.id,
+          newRole,
+        );
+
+      setMessage(
+        response.message ||
+          "Team member updated.",
       );
 
-      setMessage(response.message || "Team member updated.");
       await loadTeam(true);
-    } catch (requestError) {
+    } catch (
+      requestError
+    ) {
       setError(
         getBusinessTeamError(
           requestError,
@@ -409,32 +612,44 @@ export default function TeamPage() {
     }
   }
 
-  async function removeMember(member: BusinessTeamMember) {
+  async function removeMember(
+    member: BusinessTeamMember,
+  ) {
     if (!selectedBusiness) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Remove ${member.name} from ${selectedBusiness.name}?`,
-    );
+    const confirmed =
+      window.confirm(
+        `Remove ${member.name} from ${selectedBusiness.name}?`,
+      );
 
     if (!confirmed) {
       return;
     }
 
     try {
-      setAction(`member-${member.id}`);
+      setAction(
+        `member-${member.id}`,
+      );
       setError("");
       setMessage("");
 
-      const response = await removeBusinessMember(
-        selectedBusiness.public_id,
-        member.id,
+      const response =
+        await removeBusinessMember(
+          selectedBusiness.public_id,
+          member.id,
+        );
+
+      setMessage(
+        response.message ||
+          "Team member removed.",
       );
 
-      setMessage(response.message || "Team member removed.");
       await loadTeam(true);
-    } catch (requestError) {
+    } catch (
+      requestError
+    ) {
       setError(
         getBusinessTeamError(
           requestError,
@@ -446,32 +661,44 @@ export default function TeamPage() {
     }
   }
 
-  async function revokeInvitation(invitation: BusinessInvitation) {
+  async function revokeInvitation(
+    invitation: BusinessInvitation,
+  ) {
     if (!selectedBusiness) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Cancel the invitation sent to ${invitation.email}?`,
-    );
+    const confirmed =
+      window.confirm(
+        `Cancel the invitation sent to ${invitation.email}?`,
+      );
 
     if (!confirmed) {
       return;
     }
 
     try {
-      setAction(`invitation-${invitation.public_id}`);
+      setAction(
+        `invitation-${invitation.public_id}`,
+      );
       setError("");
       setMessage("");
 
-      const response = await revokeBusinessInvitation(
-        selectedBusiness.public_id,
-        invitation.public_id,
+      const response =
+        await revokeBusinessInvitation(
+          selectedBusiness.public_id,
+          invitation.public_id,
+        );
+
+      setMessage(
+        response.message ||
+          "Invitation cancelled.",
       );
 
-      setMessage(response.message || "Invitation cancelled.");
       await loadTeam(true);
-    } catch (requestError) {
+    } catch (
+      requestError
+    ) {
       setError(
         getBusinessTeamError(
           requestError,
@@ -483,16 +710,21 @@ export default function TeamPage() {
     }
   }
 
-  if (businessLoading || loading) {
+  if (
+    businessLoading ||
+    loading
+  ) {
     return (
       <div className="grid min-h-[420px] place-items-center">
         <div className="text-center">
           <LoaderCircle
-            className="mx-auto animate-spin text-blue-600"
-            size={32}
+            className="mx-auto animate-spin text-indigo-500"
+            size={28}
           />
-          <p className="mt-3 text-sm font-semibold text-slate-500">
-            Loading team members...
+
+          <p className="mt-3 text-[13px] text-slate-500">
+            Loading team
+            members...
           </p>
         </div>
       </div>
@@ -501,15 +733,20 @@ export default function TeamPage() {
 
   if (!selectedBusiness) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center sm:p-12">
-        <Users className="mx-auto text-slate-300" size={44} />
+      <div className="mx-auto max-w-2xl border border-slate-200 bg-white px-6 py-10 text-center">
+        <Users
+          className="mx-auto text-slate-300"
+          size={32}
+        />
 
-        <h1 className="mt-4 text-xl font-black text-slate-950">
+        <h1 className="mt-3 text-[18px] font-semibold text-slate-900">
           No business selected
         </h1>
 
-        <p className="mt-2 text-slate-500">
-          Create or select a business before managing its team.
+        <p className="mt-1 text-[13px] text-slate-500">
+          Select a business
+          before managing its
+          team.
         </p>
       </div>
     );
@@ -517,19 +754,27 @@ export default function TeamPage() {
 
   if (!team) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 sm:p-8">
-        <p className="font-black text-red-900">Team members unavailable</p>
+      <div className="border border-red-200 bg-red-50 px-5 py-5">
+        <p className="text-[14px] font-semibold text-red-800">
+          Team members
+          unavailable
+        </p>
 
-        <p className="mt-2 text-sm leading-6 text-red-700">
-          {error || "Please try again."}
+        <p className="mt-1 text-[13px] text-red-700">
+          {error ||
+            "Please try again."}
         </p>
 
         <button
           type="button"
-          onClick={() => void loadTeam()}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-black text-white"
+          onClick={() =>
+            void loadTeam()
+          }
+          className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-red-700 px-4 text-[12px] font-semibold text-white"
         >
-          <RefreshCw size={16} />
+          <RefreshCw
+            size={14}
+          />
           Try again
         </button>
       </div>
@@ -537,279 +782,466 @@ export default function TeamPage() {
   }
 
   return (
-    <div className="w-full min-w-0 max-w-full overflow-x-hidden pb-10">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+    <div className="mx-auto w-full max-w-[1500px] pb-8">
+      {/* HEADER */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-indigo-500">
             Team members
           </p>
 
-          <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-            {selectedBusiness.name}
+          <h1 className="mt-1.5 text-[30px] font-semibold tracking-[-0.02em] text-slate-900">
+            {
+              selectedBusiness.name
+            }
           </h1>
 
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">
-            Invite trusted people and control how they help manage your
+          <p className="mt-1.5 text-[14px] text-slate-500">
+            Manage who can access
+            and work on this
             business.
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={refreshing}
-            onClick={() => void loadTeam(true)}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:opacity-50"
+            onClick={() =>
+              void loadTeam(true)
+            }
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[13px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
           >
-            <RefreshCw className={refreshing ? "animate-spin" : ""} size={17} />
+            <RefreshCw
+              size={15}
+              className={
+                refreshing
+                  ? "animate-spin"
+                  : ""
+              }
+            />
+
             Refresh
           </button>
 
           <button
             type="button"
-            onClick={openInviteModal}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white transition hover:bg-blue-700"
+            onClick={
+              openInviteModal
+            }
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-[13px] font-semibold text-white transition hover:bg-indigo-600"
           >
-            <Plus size={18} />
+            <Plus size={15} />
             Invite member
           </button>
         </div>
       </div>
 
-      {message && (
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-          {message}
-        </div>
-      )}
+      {/* SUCCESS TOAST */}
+      {message ? (
+        <div className="fixed right-5 top-24 z-[110] flex max-w-sm items-start gap-3 rounded-lg border border-emerald-200 bg-white px-4 py-3 shadow-lg">
+          <ShieldCheck
+            className="mt-0.5 shrink-0 text-emerald-600"
+            size={16}
+          />
 
-      {error && !modalOpen && (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+          <p className="flex-1 text-[13px] text-slate-700">
+            {message}
+          </p>
+
+          <button
+            type="button"
+            onClick={() =>
+              setMessage("")
+            }
+            className="text-slate-400 hover:text-slate-700"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ) : null}
+
+      {error &&
+      !modalOpen ? (
+        <div className="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
           {error}
         </div>
-      )}
+      ) : null}
 
-      <section className="mt-6 grid min-w-0 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-blue-50 text-blue-600">
-              <Users size={19} />
-            </div>
+      {/* SUMMARY STRIP */}
+      <section className="mt-5 grid grid-cols-2 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white lg:grid-cols-[180px_190px_minmax(0,1fr)]">
+        <div className="px-5 py-3.5">
+          <p className="text-[11px] text-slate-400">
+            Team members
+          </p>
 
-            <div>
-              <p className="text-sm font-semibold text-slate-500">
-                Team members
-              </p>
-              <p className="text-2xl font-black text-slate-950">
-                {team.members.length}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-amber-50 text-amber-600">
-              <Mail size={19} />
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-slate-500">
-                Pending invitations
-              </p>
-              <p className="text-2xl font-black text-slate-950">
-                {team.pending_invitations.length}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-violet-50 text-violet-600">
-              <Crown size={19} />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-500">
-                Business owner
-              </p>
-              <p className="truncate font-black text-slate-950">
-                {team.owner.name}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-6">
-        <div>
-          <h2 className="text-xl font-black text-slate-950">Current team</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Change member roles or remove access.
+          <p className="mt-1 text-[20px] font-semibold text-slate-900">
+            {
+              team.members
+                .length
+            }
           </p>
         </div>
 
-        <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {team.members.map((member) => (
-            <MemberCard
-              key={member.id}
-              member={member}
-              action={action}
-              onRoleChange={changeMemberRole}
-              onRemove={removeMember}
-            />
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-8">
-        <div>
-          <h2 className="text-xl font-black text-slate-950">
+        <div className="border-l border-[#edf0f5] px-5 py-3.5">
+          <p className="text-[11px] text-slate-400">
             Pending invitations
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Invitations expire automatically after seven days.
+          </p>
+
+          <p className="mt-1 text-[20px] font-semibold text-slate-900">
+            {
+              team
+                .pending_invitations
+                .length
+            }
           </p>
         </div>
 
-        {team.pending_invitations.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <UserCheck className="mx-auto text-slate-300" size={36} />
-            <p className="mt-3 font-black text-slate-700">
-              No pending invitations
+        <div className="col-span-2 border-t border-[#edf0f5] px-5 py-3.5 lg:col-span-1 lg:border-l lg:border-t-0">
+          <p className="text-[11px] text-slate-400">
+            Business owner
+          </p>
+
+          <div className="mt-1 flex items-center gap-2">
+            <Crown
+              size={14}
+              className="text-violet-500"
+            />
+
+            <p className="truncate text-[14px] font-semibold text-slate-900">
+              {team.owner.name}
             </p>
+
+            <span className="text-[11px] text-slate-400">
+              · Protected
+            </span>
           </div>
-        ) : (
-          <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {team.pending_invitations.map((invitation) => (
-              <InvitationCard
-                key={invitation.public_id}
-                invitation={invitation}
-                action={action}
-                onRevoke={revokeInvitation}
-              />
-            ))}
-          </div>
-        )}
+        </div>
       </section>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="flex min-h-full items-center justify-center">
-            <form
-              onSubmit={submitInvitation}
-              className="my-6 w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
-                <div>
-                  <h2 className="text-xl font-black text-slate-950">
-                    Invite team member
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    An invitation will be sent by email.
-                  </p>
-                </div>
+      {/* TEAM WORKSPACE */}
+      <section className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        {/* CURRENT TEAM */}
+        <div>
+          <div className="flex items-center justify-between border-b border-[#edf0f5] px-4 py-3.5">
+            <div>
+              <h2 className="text-[15px] font-semibold text-slate-900">
+                Current team
+              </h2>
 
-                <button
-                  type="button"
-                  onClick={closeInviteModal}
-                  className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-600"
-                >
-                  <X size={19} />
-                </button>
+              <p className="mt-0.5 text-[12px] text-slate-400">
+                Change member
+                roles or remove
+                access.
+              </p>
+            </div>
+
+            <span className="text-[12px] text-slate-400">
+              {
+                team.members
+                  .length
+              }{" "}
+              {team.members
+                .length === 1
+                ? "member"
+                : "members"}
+            </span>
+          </div>
+
+          {/* DESKTOP TABLE HEADER */}
+          <div className="hidden border-b border-[#edf0f5] bg-slate-50/60 px-4 py-2 md:grid md:grid-cols-[minmax(230px,1.3fr)_minmax(220px,1fr)_150px_120px_160px] md:gap-3">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Member
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Contact
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Role
+            </span>
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Joined
+            </span>
+
+            <span className="text-right text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              Access
+            </span>
+          </div>
+
+          <div>
+            {team.members.map(
+              (member) => (
+                <MemberRow
+                  key={member.id}
+                  member={member}
+                  action={action}
+                  onRoleChange={
+                    changeMemberRole
+                  }
+                  onRemove={
+                    removeMember
+                  }
+                />
+              ),
+            )}
+          </div>
+        </div>
+
+        {/* INVITATIONS */}
+        <div className="border-t border-[#e2e5ed]">
+          <div className="flex items-center justify-between border-b border-[#edf0f5] px-4 py-3.5">
+            <div>
+              <h2 className="text-[15px] font-semibold text-slate-900">
+                Pending invitations
+              </h2>
+
+              <p className="mt-0.5 text-[12px] text-slate-400">
+                Invitations expire
+                automatically after
+                seven days.
+              </p>
+            </div>
+
+            <span className="text-[12px] text-slate-400">
+              {
+                team
+                  .pending_invitations
+                  .length
+              }{" "}
+              pending
+            </span>
+          </div>
+
+          {team
+            .pending_invitations
+            .length === 0 ? (
+            <div className="flex items-center gap-2 px-4 py-4 text-[13px] text-slate-400">
+              <Mail size={14} />
+              No pending
+              invitations.
+            </div>
+          ) : (
+            <>
+              <div className="hidden border-b border-[#edf0f5] bg-slate-50/60 px-4 py-2 md:grid md:grid-cols-[minmax(260px,1.5fr)_140px_130px_130px_150px] md:gap-3">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Email
+                </span>
+
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Role
+                </span>
+
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Status
+                </span>
+
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Expires
+                </span>
+
+                <span className="text-right text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Action
+                </span>
               </div>
 
-              <div className="space-y-5 p-5 sm:p-6">
-                {error && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-                    {error}
-                  </div>
-                )}
-
-                <label className="block">
-                  <span className="text-sm font-black text-slate-700">
-                    Email address
-                  </span>
-
-                  <input
-                    type="email"
-                    required
-                    autoFocus
-                    value={email}
-                    disabled={action === "invite"}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="member@example.com"
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
+              {team.pending_invitations.map(
+                (
+                  invitation,
+                ) => (
+                  <InvitationRow
+                    key={
+                      invitation.public_id
+                    }
+                    invitation={
+                      invitation
+                    }
+                    action={action}
+                    onRevoke={
+                      revokeInvitation
+                    }
                   />
-                </label>
+                ),
+              )}
+            </>
+          )}
+        </div>
+      </section>
 
-                <div>
-                  <p className="text-sm font-black text-slate-700">
-                    Member role
-                  </p>
+      {/* INVITE MODAL */}
+      {modalOpen ? (
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/35 p-4 backdrop-blur-[2px]">
+          <form
+            onSubmit={
+              submitInvitation
+            }
+            className="w-full max-w-[620px] overflow-hidden rounded-xl bg-white shadow-xl"
+          >
+            <div className="flex items-start justify-between border-b border-[#e5e8ef] px-5 py-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-500">
+                  Team access
+                </p>
 
-                  <div className="mt-2 space-y-2">
-                    {assignableRoles.map((item) => (
+                <h2 className="mt-1 text-[19px] font-semibold text-slate-900">
+                  Invite team member
+                </h2>
+
+                <p className="mt-1 text-[13px] text-slate-500">
+                  Send an email
+                  invitation and choose
+                  the access level.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={
+                  closeInviteModal
+                }
+                className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <div className="p-5">
+              {error ? (
+                <div className="mb-4 border border-red-200 bg-red-50 px-3 py-2.5 text-[12px] text-red-700">
+                  {error}
+                </div>
+              ) : null}
+
+              <label className="block">
+                <span className="text-[12px] font-semibold text-slate-700">
+                  Email address
+                </span>
+
+                <input
+                  type="email"
+                  required
+                  autoFocus
+                  value={email}
+                  disabled={
+                    action ===
+                    "invite"
+                  }
+                  onChange={(
+                    event,
+                  ) =>
+                    setEmail(
+                      event.target
+                        .value,
+                    )
+                  }
+                  placeholder="member@example.com"
+                  className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3ec] px-3 text-[13px] text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 disabled:bg-slate-50"
+                />
+              </label>
+
+              <div className="mt-5">
+                <p className="text-[12px] font-semibold text-slate-700">
+                  Member role
+                </p>
+
+                <div className="mt-2 divide-y divide-[#edf0f5] overflow-hidden rounded-lg border border-[#e2e5ed]">
+                  {assignableRoles.map(
+                    (item) => (
                       <label
-                        key={item.value}
-                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${
-                          role === item.value
-                            ? "border-blue-300 bg-blue-50"
-                            : "border-slate-200"
+                        key={
+                          item.value
+                        }
+                        className={`flex cursor-pointer items-start gap-3 px-3.5 py-3 transition ${
+                          role ===
+                          item.value
+                            ? "bg-indigo-50/60"
+                            : "bg-white hover:bg-slate-50"
                         }`}
                       >
                         <input
                           type="radio"
                           name="role"
-                          value={item.value}
-                          checked={role === item.value}
-                          disabled={action === "invite"}
-                          onChange={() => setRole(item.value)}
+                          value={
+                            item.value
+                          }
+                          checked={
+                            role ===
+                            item.value
+                          }
+                          disabled={
+                            action ===
+                            "invite"
+                          }
+                          onChange={() =>
+                            setRole(
+                              item.value,
+                            )
+                          }
                           className="mt-1"
                         />
 
-                        <span>
-                          <span className="block font-black text-slate-900">
-                            {item.label}
+                        <span className="min-w-0">
+                          <span className="block text-[13px] font-semibold text-slate-800">
+                            {
+                              item.label
+                            }
                           </span>
-                          <span className="mt-1 block text-sm leading-6 text-slate-500">
-                            {item.description}
+
+                          <span className="mt-0.5 block text-[12px] leading-5 text-slate-500">
+                            {
+                              item.description
+                            }
                           </span>
                         </span>
                       </label>
-                    ))}
-                  </div>
+                    ),
+                  )}
                 </div>
               </div>
+            </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-                <button
-                  type="button"
-                  onClick={closeInviteModal}
-                  className="h-11 rounded-xl border border-slate-300 px-5 text-sm font-black text-slate-700"
-                >
-                  Cancel
-                </button>
+            <div className="flex justify-end gap-2 border-t border-[#e5e8ef] bg-slate-50/60 px-5 py-3.5">
+              <button
+                type="button"
+                onClick={
+                  closeInviteModal
+                }
+                className="h-9 rounded-lg border border-[#dfe3ec] bg-white px-4 text-[12px] font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
 
-                <button
-                  type="submit"
-                  disabled={action === "invite"}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white disabled:opacity-60"
-                >
-                  {action === "invite" ? (
-                    <LoaderCircle className="animate-spin" size={17} />
-                  ) : (
-                    <UserPlus size={17} />
-                  )}
-                  {action === "invite"
-                    ? "Sending invitation..."
-                    : "Send invitation"}
-                </button>
-              </div>
-            </form>
-          </div>
+              <button
+                type="submit"
+                disabled={
+                  action ===
+                  "invite"
+                }
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-[12px] font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-60"
+              >
+                {action ===
+                "invite" ? (
+                  <LoaderCircle
+                    className="animate-spin"
+                    size={14}
+                  />
+                ) : (
+                  <UserPlus
+                    size={14}
+                  />
+                )}
+
+                {action ===
+                "invite"
+                  ? "Sending..."
+                  : "Send invitation"}
+              </button>
+            </div>
+          </form>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

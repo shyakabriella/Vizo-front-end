@@ -98,7 +98,7 @@ export interface DirectoryBusinessSummary {
 }
 
 const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://www.vizo.asyncafrica.com/api"
+  process.env.NEXT_PUBLIC_API_URL || "https://www.api.vizomap.com/api"
 ).replace(/\/$/, "");
 
 export async function getPublicBusiness(

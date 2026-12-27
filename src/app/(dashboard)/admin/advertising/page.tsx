@@ -94,7 +94,7 @@ function date(value?: string | null): string {
 function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-black ${
+      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${
         statusColors[status] ?? "bg-slate-100 text-slate-700"
       }`}
     >
@@ -170,7 +170,13 @@ export default function AdminAdvertisingPage() {
   }, [page, search, selected, status]);
 
   useEffect(() => {
-    void loadCampaigns();
+    const initialLoad = window.setTimeout(() => {
+      void loadCampaigns();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+    };
   }, [loadCampaigns]);
 
   async function openCampaign(campaignId: string) {
@@ -253,16 +259,16 @@ export default function AdminAdvertisingPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1500px] px-6 py-7 sm:px-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Managed advertising
           </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+          <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">
             Advertising campaigns
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-slate-500">
             Review paid campaign requests, schedule launches and record
             performance results.
           </p>
@@ -271,7 +277,7 @@ export default function AdminAdvertisingPage() {
         <button
           type="button"
           onClick={() => void loadCampaigns()}
-          className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700"
+          className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700"
         >
           <RefreshCw className="size-4" />
           Refresh
@@ -292,7 +298,7 @@ export default function AdminAdvertisingPage() {
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 ">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px_auto]">
           <form
             onSubmit={submitSearch}
@@ -307,7 +313,7 @@ export default function AdminAdvertisingPage() {
             />
             <button
               type="submit"
-              className="bg-slate-950 px-5 text-sm font-black text-white"
+              className="bg-slate-950 px-5 text-sm font-semibold text-white"
             >
               Search
             </button>
@@ -335,8 +341,8 @@ export default function AdminAdvertisingPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[390px_minmax(0,1fr)]">
-        <div className="space-y-3">
+      <div className="grid min-h-[520px] gap-3 xl:grid-cols-[350px_minmax(0,1fr)]">
+        <div className="space-y-2">
           {loading ? (
             <div className="grid min-h-48 place-items-center rounded-2xl border border-slate-200 bg-white">
               <LoaderCircle className="animate-spin text-blue-600" />
@@ -349,13 +355,13 @@ export default function AdminAdvertisingPage() {
                 onClick={() => void openCampaign(campaign.public_id)}
                 className={`w-full rounded-2xl border bg-white p-5 text-left ${
                   selected?.public_id === campaign.public_id
-                    ? "border-blue-500 ring-2 ring-blue-100"
+                    ? "border-indigo-300 bg-indigo-50/40"
                     : "border-slate-200"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-black text-slate-950">{campaign.name}</p>
+                    <p className="text-[13px] font-semibold text-slate-900">{campaign.name}</p>
                     <p className="mt-1 text-sm text-slate-500">
                       {campaign.business?.name ?? "Business campaign"}
                     </p>
@@ -367,7 +373,7 @@ export default function AdminAdvertisingPage() {
                   <span className="text-slate-500">
                     {campaign.platforms.map(label).join(", ")}
                   </span>
-                  <span className="font-black text-slate-900">
+                  <span className="text-[12px] font-semibold text-slate-800">
                     {money(campaign.total_amount, campaign.currency)}
                   </span>
                 </div>
@@ -388,7 +394,7 @@ export default function AdminAdvertisingPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-black disabled:opacity-40"
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
                 Previous
               </button>
@@ -396,7 +402,7 @@ export default function AdminAdvertisingPage() {
                 type="button"
                 disabled={page >= pagination.last_page}
                 onClick={() => setPage((current) => current + 1)}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-black disabled:opacity-40"
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
                 Next
               </button>
@@ -404,9 +410,9 @@ export default function AdminAdvertisingPage() {
           ) : null}
         </div>
 
-        <div className="relative min-h-96 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="relative min-h-96 rounded-xl border border-slate-200 bg-white p-6 ">
           {loadingDetails ? (
-            <div className="absolute inset-0 z-10 grid place-items-center rounded-3xl bg-white/80">
+            <div className="absolute inset-0 z-10 grid place-items-center rounded-xl bg-white/80">
               <LoaderCircle className="animate-spin text-blue-600" />
             </div>
           ) : null}
@@ -421,11 +427,11 @@ export default function AdminAdvertisingPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-7">
-              <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:justify-between">
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 border-b border-[#edf0f5] pb-4 sm:flex-row sm:justify-between">
                 <div>
                   <StatusBadge status={selected.status} />
-                  <h2 className="mt-3 text-2xl font-black text-slate-950">
+                  <h2 className="mt-2 text-[20px] font-semibold text-slate-900">
                     {selected.name}
                   </h2>
                   <p className="mt-1 text-sm font-bold text-blue-600">
@@ -437,10 +443,10 @@ export default function AdminAdvertisingPage() {
                 </div>
 
                 <div className="sm:text-right">
-                  <p className="text-xs font-bold uppercase text-slate-400">
+                  <p className="text-[10px] font-semibold uppercase text-slate-400">
                     Total paid
                   </p>
-                  <p className="mt-1 text-xl font-black text-slate-950">
+                  <p className="mt-1 text-[18px] font-semibold text-slate-900">
                     {money(selected.total_amount, selected.currency)}
                   </p>
                   <p className="text-xs text-slate-500">
@@ -457,10 +463,10 @@ export default function AdminAdvertisingPage() {
                   ["End", date(selected.requested_end_date)],
                 ].map(([itemLabel, value]) => (
                   <div key={itemLabel} className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-bold uppercase text-slate-400">
+                    <p className="text-[10px] font-semibold uppercase text-slate-400">
                       {itemLabel}
                     </p>
-                    <p className="mt-2 font-black text-slate-900">{value}</p>
+                    <p className="mt-2 text-[12px] font-semibold text-slate-800">{value}</p>
                   </div>
                 ))}
               </div>
@@ -491,9 +497,9 @@ export default function AdminAdvertisingPage() {
                 </div>
               ) : null}
 
-              <div className="rounded-2xl border border-slate-200 p-5">
-                <h3 className="font-black text-slate-950">Campaign content</h3>
-                <p className="mt-3 text-sm font-black text-slate-900">
+              <div className="rounded-lg border border-[#e2e5ed] p-4">
+                <h3 className="text-[13px] font-semibold text-slate-900">Campaign content</h3>
+                <p className="mt-3 text-sm text-[12px] font-semibold text-slate-800">
                   {selected.headline || "No headline"}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-500">
@@ -504,47 +510,47 @@ export default function AdminAdvertisingPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 p-5">
-                <h3 className="font-black text-slate-950">Campaign controls</h3>
+              <div className="rounded-lg border border-[#e2e5ed] p-4">
+                <h3 className="text-[13px] font-semibold text-slate-900">Campaign controls</h3>
 
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="sm:col-span-2">
-                    <span className="text-sm font-bold text-slate-700">
+                    <span className="text-[11px] font-medium text-slate-600">
                       Administrator note
                     </span>
                     <textarea
                       value={reviewNote}
                       onChange={(event) => setReviewNote(event.target.value)}
-                      rows={3}
-                      className="mt-2 w-full rounded-xl border border-slate-300 p-3"
+                      rows={2}
+                      className="mt-1.5 w-full rounded-lg border border-[#dfe3ec] px-3 py-2 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
                     />
                   </label>
 
                   <label>
-                    <span className="text-sm font-bold text-slate-700">
+                    <span className="text-[11px] font-medium text-slate-600">
                       External campaign ID
                     </span>
                     <input
                       value={externalId}
                       onChange={(event) => setExternalId(event.target.value)}
-                      className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-3"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3ec] px-3 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
                     />
                   </label>
 
                   <label>
-                    <span className="text-sm font-bold text-slate-700">
+                    <span className="text-[11px] font-medium text-slate-600">
                       Schedule time
                     </span>
                     <input
                       type="datetime-local"
                       value={scheduledAt}
                       onChange={(event) => setScheduledAt(event.target.value)}
-                      className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-3"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3ec] px-3 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
                     />
                   </label>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={working}
@@ -563,7 +569,7 @@ export default function AdminAdvertisingPage() {
                         "Campaign controls saved.",
                       )
                     }
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-sm font-black text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
                   >
                     Save controls
                   </button>
@@ -586,7 +592,7 @@ export default function AdminAdvertisingPage() {
                             "Campaign approved.",
                           )
                         }
-                        className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white disabled:opacity-50"
+                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-600 px-3.5 text-[11px] font-semibold text-white disabled:opacity-50"
                       >
                         <CheckCircle2 className="size-4" />
                         Approve
@@ -605,7 +611,7 @@ export default function AdminAdvertisingPage() {
                             "Campaign rejected.",
                           )
                         }
-                        className="inline-flex h-10 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-black text-white disabled:opacity-50"
+                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-rose-600 px-3.5 text-[11px] font-semibold text-white disabled:opacity-50"
                       >
                         <XCircle className="size-4" />
                         Reject
@@ -631,7 +637,7 @@ export default function AdminAdvertisingPage() {
                           "Campaign scheduled.",
                         )
                       }
-                      className="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-black text-white disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white disabled:opacity-50"
                     >
                       <Clock3 className="size-4" />
                       Schedule
@@ -654,7 +660,7 @@ export default function AdminAdvertisingPage() {
                           "Campaign started.",
                         )
                       }
-                      className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-black text-white disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-3.5 text-[11px] font-semibold text-white disabled:opacity-50"
                     >
                       <Play className="size-4" />
                       {selected.status === "paused" ? "Resume" : "Start"}
@@ -675,7 +681,7 @@ export default function AdminAdvertisingPage() {
                           "Campaign paused.",
                         )
                       }
-                      className="inline-flex h-10 items-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-black text-white disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-600 px-3.5 text-[11px] font-semibold text-white disabled:opacity-50"
                     >
                       <Pause className="size-4" />
                       Pause
@@ -696,7 +702,7 @@ export default function AdminAdvertisingPage() {
                           "Campaign completed.",
                         )
                       }
-                      className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-black text-white disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-950 px-3.5 text-[11px] font-semibold text-white disabled:opacity-50"
                     >
                       <CheckCircle2 className="size-4" />
                       Complete
@@ -708,11 +714,11 @@ export default function AdminAdvertisingPage() {
               {["active", "paused", "completed"].includes(selected.status) ? (
                 <form
                   onSubmit={saveMetrics}
-                  className="rounded-2xl border border-slate-200 p-5"
+                  className="rounded-lg border border-[#e2e5ed] p-4"
                 >
                   <div className="flex items-center gap-2">
                     <BarChart3 className="size-5 text-blue-600" />
-                    <h3 className="font-black text-slate-950">
+                    <h3 className="text-[13px] font-semibold text-slate-900">
                       Daily performance
                     </h3>
                   </div>
@@ -735,7 +741,7 @@ export default function AdminAdvertisingPage() {
                       ["Amount spent", amountSpent, setAmountSpent, "number"],
                     ].map(([fieldLabel, value, setter, type]) => (
                       <label key={fieldLabel as string}>
-                        <span className="text-xs font-bold uppercase text-slate-500">
+                        <span className="text-[10px] font-semibold uppercase text-slate-500">
                           {fieldLabel as string}
                         </span>
                         <input
@@ -749,7 +755,7 @@ export default function AdminAdvertisingPage() {
                               >
                             )(event.target.value)
                           }
-                          className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-3"
+                          className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3ec] px-3 text-[12px] outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
                         />
                       </label>
                     ))}
@@ -758,7 +764,7 @@ export default function AdminAdvertisingPage() {
                   <button
                     type="submit"
                     disabled={working}
-                    className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white disabled:opacity-50"
+                    className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white disabled:opacity-50"
                   >
                     {working ? (
                       <LoaderCircle className="size-4 animate-spin" />

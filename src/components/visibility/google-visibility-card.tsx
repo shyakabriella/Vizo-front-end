@@ -9,13 +9,14 @@ import {
   Search,
   TrendingUp,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   getGoogleVisibility,
   getGoogleVisibilityError,
 } from "@/services/google-visibility.service";
 import type { GoogleVisibilityData } from "@/types/google-visibility";
+import { HostedGoogleVisibilityPanel } from "./hosted-google-visibility-panel";
 
 interface GoogleVisibilityCardProps {
   businessId: string;
@@ -57,6 +58,17 @@ function formatDate(value: string | null): string {
 export function GoogleVisibilityCard({
   businessId,
 }: GoogleVisibilityCardProps) {
+  return (
+    <GoogleVisibilityContent
+      key={businessId}
+      businessId={businessId}
+    />
+  );
+}
+
+function GoogleVisibilityContent({
+  businessId,
+}: GoogleVisibilityCardProps) {
   const [visibility, setVisibility] = useState<GoogleVisibilityData | null>(
     null,
   );
@@ -64,29 +76,57 @@ export function GoogleVisibilityCard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+  const [selectedSource, setSelectedSource] =
+    useState<"directory" | "hosted" | null>(null);
 
-      const result = await getGoogleVisibility(businessId);
+  const activeSource = selectedSource ??
+    (visibility?.hosted?.eligible ? "hosted" : "directory");
 
-      setVisibility(result);
-    } catch (requestError) {
-      setError(
-        getGoogleVisibilityError(
-          requestError,
-          "Unable to load Vizo Google visibility.",
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [businessId]);
+
+  const [refreshVersion, setRefreshVersion] = useState(0);
+
+  function refresh() {
+    setLoading(true);
+    setError("");
+    setRefreshVersion((version) => version + 1);
+  }
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    const controller = new AbortController();
+
+    getGoogleVisibility(businessId)
+      .then((result) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setVisibility(result);
+        setError("");
+      })
+      .catch((requestError: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setVisibility(null);
+
+        setError(
+          getGoogleVisibilityError(
+            requestError,
+            "Unable to load Google visibility.",
+          ),
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [businessId, refreshVersion]);
 
   const latest = visibility?.latest ?? null;
 
@@ -117,24 +157,24 @@ export function GoogleVisibilityCard({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-black text-slate-950">
-                  Vizo Google Visibility
+                  Google Visibility
                 </h2>
 
                 <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-black text-violet-700">
-                  Vizo public pages
+                  Google Search Console
                 </span>
               </div>
 
               <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-                Measures how the public business and offering pages created by
-                Vizo perform in Google Search.
+                Monitor your hosted website, business profile,
+                products and services in Google Search.
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() => void load()}
+            onClick={refresh}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-black text-slate-700 transition hover:border-violet-300 hover:text-violet-700"
           >
             <RefreshCw size={16} />
@@ -149,7 +189,39 @@ export function GoogleVisibilityCard({
         )}
       </div>
 
-      {!visibility?.available || !latest ? (
+      <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-4 sm:px-7">
+        <button
+          type="button"
+          aria-pressed={activeSource === "hosted"}
+          onClick={() => setSelectedSource("hosted")}
+          className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            activeSource === "hosted"
+              ? "bg-violet-600 text-white"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }`}
+        >
+          Hosted website
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={activeSource === "directory"}
+          onClick={() => setSelectedSource("directory")}
+          className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            activeSource === "directory"
+              ? "bg-violet-600 text-white"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }`}
+        >
+          Vizo directory
+        </button>
+      </div>
+
+      {activeSource === "hosted" ? (
+        <HostedGoogleVisibilityPanel
+          data={visibility?.hosted}
+        />
+      ) : !visibility?.available || !latest ? (
         <div className="p-5 sm:p-7">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
             <p className="font-black text-amber-900">
@@ -157,8 +229,8 @@ export function GoogleVisibilityCard({
             </p>
 
             <p className="mt-2 text-sm leading-6 text-amber-700">
-              Vizo will collect Google Search Console data automatically once
-              the public pages begin receiving search visibility.
+              Google performance will appear after Vizo completes
+              its first synchronization for these public pages.
             </p>
           </div>
         </div>

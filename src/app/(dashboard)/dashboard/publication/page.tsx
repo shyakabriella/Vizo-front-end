@@ -1,20 +1,34 @@
 "use client";
 
 import {
+  BookOpenText,
   Check,
+  CheckCircle2,
   CircleAlert,
+  Clock3,
+  Code2,
   Copy,
   ExternalLink,
-  FileCheck2,
+  FileJson,
   Globe2,
+  ImageIcon,
+  Link2,
   LoaderCircle,
+  MapPin,
   Pause,
   Play,
   RefreshCw,
   Save,
   Settings2,
+  Store,
+  X,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import {
@@ -30,19 +44,32 @@ import type {
   UpdatePublicationPayload,
 } from "@/types/publication";
 
-type ActionName = "save" | "activate" | "pause" | "regenerate" | null;
-type CopyTarget = "profile" | "schema" | "llms" | "script" | null;
+type ActionName =
+  | "save"
+  | "activate"
+  | "pause"
+  | "regenerate"
+  | null;
+
+type CopyTarget =
+  | "profile"
+  | "schema"
+  | "llms"
+  | "script"
+  | null;
 
 type PublicationForm = {
   profile_enabled: boolean;
   schema_enabled: boolean;
   llms_enabled: boolean;
   script_enabled: boolean;
+
   include_locations: boolean;
   include_opening_hours: boolean;
   include_offerings: boolean;
   include_knowledge: boolean;
   include_media: boolean;
+
   default_language: string;
   custom_domain: string;
 };
@@ -52,217 +79,310 @@ const emptyForm: PublicationForm = {
   schema_enabled: true,
   llms_enabled: true,
   script_enabled: true,
+
   include_locations: true,
   include_opening_hours: true,
   include_offerings: true,
   include_knowledge: true,
   include_media: true,
+
   default_language: "en",
   custom_domain: "",
 };
 
-function publicationToForm(publication: BusinessPublication): PublicationForm {
+function publicationToForm(
+  publication: BusinessPublication,
+): PublicationForm {
   return {
-    profile_enabled: publication.profile_enabled,
-    schema_enabled: publication.schema_enabled,
-    llms_enabled: publication.llms_enabled,
-    script_enabled: publication.script_enabled,
-    include_locations: publication.include_locations,
-    include_opening_hours: publication.include_opening_hours,
-    include_offerings: publication.include_offerings,
-    include_knowledge: publication.include_knowledge,
-    include_media: publication.include_media,
-    default_language: publication.default_language || "en",
-    custom_domain: publication.custom_domain ?? "",
+    profile_enabled:
+      publication.profile_enabled,
+
+    schema_enabled:
+      publication.schema_enabled,
+
+    llms_enabled:
+      publication.llms_enabled,
+
+    script_enabled:
+      publication.script_enabled,
+
+    include_locations:
+      publication.include_locations,
+
+    include_opening_hours:
+      publication.include_opening_hours,
+
+    include_offerings:
+      publication.include_offerings,
+
+    include_knowledge:
+      publication.include_knowledge,
+
+    include_media:
+      publication.include_media,
+
+    default_language:
+      publication.default_language ||
+      "en",
+
+    custom_domain:
+      publication.custom_domain ?? "",
   };
 }
 
-function formatDate(value: string | null): string {
+function formatDate(
+  value: string | null,
+): string {
   if (!value) {
     return "Not available";
   }
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
+  if (
+    Number.isNaN(
+      date.getTime(),
+    )
+  ) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    "en",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  ).format(date);
 }
 
-function Toggle({
-  checked,
+function ToggleSetting({
   title,
   description,
-  disabled = false,
+  enabled,
   onChange,
+  icon,
 }: {
-  checked: boolean;
   title: string;
   description: string;
-  disabled?: boolean;
-  onChange: (value: boolean) => void;
+  enabled: boolean;
+  onChange: (
+    value: boolean,
+  ) => void;
+  icon: ReactNode;
 }) {
   return (
-    <label
-      className={`flex min-w-0 items-start justify-between gap-4 rounded-2xl border p-4 transition ${
-        checked ? "border-blue-200 bg-blue-50/60" : "border-slate-200 bg-white"
-      } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
-    >
-      <span className="min-w-0">
-        <span className="block break-words font-black text-slate-900">
-          {title}
-        </span>
+    <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+      <div className="flex min-w-0 items-start gap-3">
+        <div
+          className={`grid size-9 shrink-0 place-items-center rounded-lg ${
+            enabled
+              ? "bg-indigo-50 text-indigo-500"
+              : "bg-slate-100 text-slate-400"
+          }`}
+        >
+          {icon}
+        </div>
 
-        <span className="mt-1 block text-sm leading-6 text-slate-500">
-          {description}
-        </span>
-      </span>
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold text-slate-800">
+            {title}
+          </p>
 
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        className="peer sr-only"
-      />
+          <p className="mt-0.5 text-[13px] leading-5 text-slate-500">
+            {description}
+          </p>
+        </div>
+      </div>
 
-      <span
-        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition ${
-          checked ? "bg-blue-600" : "bg-slate-300"
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        onClick={() =>
+          onChange(!enabled)
+        }
+        className={`relative h-6 w-11 shrink-0 rounded-full transition ${
+          enabled
+            ? "bg-indigo-500"
+            : "bg-slate-300"
         }`}
-        aria-hidden="true"
       >
         <span
-          className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition ${
-            checked ? "left-6" : "left-1"
+          className={`absolute top-1 size-4 rounded-full bg-white shadow-sm transition ${
+            enabled
+              ? "left-6"
+              : "left-1"
           }`}
         />
-      </span>
-    </label>
+      </button>
+    </div>
   );
 }
 
-function EndpointCard({
-  label,
+function EndpointRow({
+  title,
   description,
   url,
-  enabled,
   target,
   copied,
   onCopy,
 }: {
-  label: string;
+  title: string;
   description: string;
   url: string;
-  enabled: boolean;
-  target: Exclude<CopyTarget, null>;
+  target: Exclude<
+    CopyTarget,
+    null
+  >;
   copied: CopyTarget;
-  onCopy: (value: string, target: Exclude<CopyTarget, null>) => Promise<void>;
+  onCopy: (
+    value: string,
+    target: Exclude<
+      CopyTarget,
+      null
+    >,
+  ) => Promise<void>;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-black text-slate-900">{label}</p>
+    <div className="grid gap-3 px-5 py-3.5 lg:grid-cols-[210px_minmax(0,1fr)_90px] lg:items-center">
+      <div>
+        <p className="text-[14px] font-semibold text-slate-800">
+          {title}
+        </p>
 
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-black ${
-                enabled
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-slate-100 text-slate-500"
-              }`}
-            >
-              {enabled ? "Enabled" : "Disabled"}
-            </span>
-          </div>
-
-          <p className="mt-1 text-sm leading-6 text-slate-500">{description}</p>
-        </div>
-
-        <div className="flex w-full shrink-0 gap-2 sm:w-auto">
-          <button
-            type="button"
-            onClick={() => void onCopy(url, target)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:flex-none"
-          >
-            {copied === target ? <Check size={16} /> : <Copy size={16} />}
-            {copied === target ? "Copied" : "Copy"}
-          </button>
-
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Open ${label}`}
-            className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50"
-          >
-            <ExternalLink size={17} />
-          </a>
-        </div>
+        <p className="mt-0.5 text-[12px] leading-4 text-slate-400">
+          {description}
+        </p>
       </div>
 
-      <div className="mt-3 min-w-0 overflow-hidden rounded-xl bg-slate-950 px-4 py-3">
-        <code className="block max-w-full whitespace-pre-wrap break-all text-xs leading-5 text-slate-200">
+      <div className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
+        <code className="block break-all font-mono text-[12px] leading-4 text-slate-600">
           {url}
         </code>
+      </div>
+
+      <div className="flex items-center gap-1 lg:justify-end">
+        <button
+          type="button"
+          title="Copy URL"
+          onClick={() =>
+            void onCopy(
+              url,
+              target,
+            )
+          }
+          className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-500"
+        >
+          {copied === target ? (
+            <Check size={13} />
+          ) : (
+            <Copy size={13} />
+          )}
+        </button>
+
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          title={`Open ${title}`}
+          className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        >
+          <ExternalLink
+            size={13}
+          />
+        </a>
       </div>
     </div>
   );
 }
 
 export default function PublicationPage() {
-  const { selectedBusiness, isLoading: businessLoading } =
+  const {
+    selectedBusiness,
+    isLoading: businessLoading,
+  } =
     useBusinessWorkspace();
 
-  const [publication, setPublication] = useState<BusinessPublication | null>(
-    null,
-  );
-  const [form, setForm] = useState<PublicationForm>(emptyForm);
-  const [loading, setLoading] = useState(true);
-  const [action, setAction] = useState<ActionName>(null);
-  const [copied, setCopied] = useState<CopyTarget>(null);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [
+    publication,
+    setPublication,
+  ] =
+    useState<BusinessPublication | null>(
+      null,
+    );
 
-  const loadPublication = useCallback(async () => {
-    if (!selectedBusiness) {
-      setPublication(null);
-      setForm(emptyForm);
-      setLoading(false);
-      return;
-    }
+  const [form, setForm] =
+    useState<PublicationForm>(
+      emptyForm,
+    );
 
-    try {
-      setLoading(true);
-      setError("");
+  const [loading, setLoading] =
+    useState(true);
 
-      const result = await getPublication(selectedBusiness.public_id);
+  const [action, setAction] =
+    useState<ActionName>(null);
 
-      setPublication(result);
-      setForm(publicationToForm(result));
-    } catch (requestError) {
-      setError(
-        getPublicationError(
-          requestError,
-          "Publication settings could not be loaded.",
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedBusiness]);
+  const [copied, setCopied] =
+    useState<CopyTarget>(null);
+
+  const [message, setMessage] =
+    useState("");
+
+  const [error, setError] =
+    useState("");
+
+  const loadPublication =
+    useCallback(async () => {
+      if (!selectedBusiness) {
+        setPublication(null);
+        setForm(emptyForm);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const result =
+          await getPublication(
+            selectedBusiness.public_id,
+          );
+
+        setPublication(result);
+        setForm(
+          publicationToForm(
+            result,
+          ),
+        );
+      } catch (requestError) {
+        setError(
+          getPublicationError(
+            requestError,
+            "Unable to load publication settings.",
+          ),
+        );
+      } finally {
+        setLoading(false);
+      }
+    }, [selectedBusiness]);
 
   useEffect(() => {
-    void loadPublication();
+    const initialLoad =
+      window.setTimeout(() => {
+        void loadPublication();
+      }, 0);
+
+    return () =>
+      window.clearTimeout(
+        initialLoad,
+      );
   }, [loadPublication]);
 
-  function updateField<K extends keyof PublicationForm>(
+  function updateField<
+    K extends keyof PublicationForm,
+  >(
     field: K,
     value: PublicationForm[K],
   ) {
@@ -272,38 +392,77 @@ export default function PublicationPage() {
     }));
   }
 
+  function applyPublication(
+    next: BusinessPublication,
+  ) {
+    setPublication(next);
+
+    setForm(
+      publicationToForm(next),
+    );
+  }
+
   async function saveSettings() {
     if (!selectedBusiness) {
       return;
     }
 
-    const payload: UpdatePublicationPayload = {
-      profile_enabled: form.profile_enabled,
-      schema_enabled: form.schema_enabled,
-      llms_enabled: form.llms_enabled,
-      script_enabled: form.script_enabled,
-      include_locations: form.include_locations,
-      include_opening_hours: form.include_opening_hours,
-      include_offerings: form.include_offerings,
-      include_knowledge: form.include_knowledge,
-      include_media: form.include_media,
-      default_language: form.default_language.trim() || "en",
-      custom_domain: form.custom_domain.trim() || null,
-    };
-
     try {
       setAction("save");
-      setMessage("");
       setError("");
+      setMessage("");
 
-      const response = await updatePublication(
-        selectedBusiness.public_id,
-        payload,
+      const payload: UpdatePublicationPayload =
+        {
+          profile_enabled:
+            form.profile_enabled,
+
+          schema_enabled:
+            form.schema_enabled,
+
+          llms_enabled:
+            form.llms_enabled,
+
+          script_enabled:
+            form.script_enabled,
+
+          include_locations:
+            form.include_locations,
+
+          include_opening_hours:
+            form.include_opening_hours,
+
+          include_offerings:
+            form.include_offerings,
+
+          include_knowledge:
+            form.include_knowledge,
+
+          include_media:
+            form.include_media,
+
+          default_language:
+            form.default_language,
+
+          custom_domain:
+            form.custom_domain.trim() ||
+            null,
+        };
+
+      const response =
+        await updatePublication(
+          selectedBusiness.public_id,
+          payload,
+        );
+
+      applyPublication(
+        response.data.publication,
       );
 
-      setPublication(response.data.publication);
-      setForm(publicationToForm(response.data.publication));
-      setMessage(response.message || "Publication settings saved.");
+      setMessage(
+        response.message ??
+          "Publication settings saved successfully.",
+      );
     } catch (requestError) {
       setError(
         getPublicationError(
@@ -317,18 +476,12 @@ export default function PublicationPage() {
   }
 
   async function runPublicationAction(
-    nextAction: Exclude<ActionName, "save" | null>,
+    nextAction:
+      | "activate"
+      | "pause"
+      | "regenerate",
   ) {
     if (!selectedBusiness) {
-      return;
-    }
-
-    if (
-      nextAction === "pause" &&
-      !window.confirm(
-        "Pause this publication? Its public Vizo endpoints will stop working.",
-      )
-    ) {
       return;
     }
 
@@ -339,14 +492,25 @@ export default function PublicationPage() {
 
       const response =
         nextAction === "activate"
-          ? await activatePublication(selectedBusiness.public_id)
+          ? await activatePublication(
+              selectedBusiness.public_id,
+            )
           : nextAction === "pause"
-            ? await pausePublication(selectedBusiness.public_id)
-            : await regeneratePublication(selectedBusiness.public_id);
+            ? await pausePublication(
+                selectedBusiness.public_id,
+              )
+            : await regeneratePublication(
+                selectedBusiness.public_id,
+              );
 
-      setPublication(response.data.publication);
-      setForm(publicationToForm(response.data.publication));
-      setMessage(response.message || "Publication updated successfully.");
+      applyPublication(
+        response.data.publication,
+      );
+
+      setMessage(
+        response.message ??
+          "Publication updated successfully.",
+      );
     } catch (requestError) {
       setError(
         getPublicationError(
@@ -359,29 +523,48 @@ export default function PublicationPage() {
     }
   }
 
-  async function copyValue(value: string, target: Exclude<CopyTarget, null>) {
+  async function copyValue(
+    value: string,
+    target: Exclude<
+      CopyTarget,
+      null
+    >,
+  ) {
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(
+        value,
+      );
+
       setCopied(target);
 
       window.setTimeout(() => {
-        setCopied((current) => (current === target ? null : current));
+        setCopied((current) =>
+          current === target
+            ? null
+            : current,
+        );
       }, 1800);
     } catch {
-      setError("Your browser could not copy this URL.");
+      setError(
+        "Your browser could not copy the value automatically.",
+      );
     }
   }
 
-  if (businessLoading || loading) {
+  if (
+    businessLoading ||
+    loading
+  ) {
     return (
       <div className="grid min-h-[420px] place-items-center">
         <div className="text-center">
           <LoaderCircle
-            className="mx-auto animate-spin text-blue-600"
-            size={32}
+            className="mx-auto animate-spin text-indigo-500"
+            size={26}
           />
-          <p className="mt-3 text-sm font-semibold text-slate-500">
-            Loading publication settings...
+
+          <p className="mt-3 text-[14px] font-medium text-slate-500">
+            Loading publication...
           </p>
         </div>
       </div>
@@ -390,15 +573,19 @@ export default function PublicationPage() {
 
   if (!selectedBusiness) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center sm:p-12">
-        <Globe2 className="mx-auto text-slate-300" size={44} />
+      <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <Globe2
+          className="mx-auto text-indigo-400"
+          size={30}
+        />
 
-        <h1 className="mt-4 text-xl font-black text-slate-950">
+        <h1 className="mt-3 text-[17px] font-semibold text-slate-900">
           No business selected
         </h1>
 
-        <p className="mt-2 text-slate-500">
-          Create or select a business before managing publication.
+        <p className="mt-1 text-[14px] text-slate-500">
+          Select a business before
+          managing publication.
         </p>
       </div>
     );
@@ -406,441 +593,724 @@ export default function PublicationPage() {
 
   if (!publication) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 sm:p-8">
-        <p className="font-black text-red-900">
-          Publication could not be loaded
+      <div className="mx-auto max-w-3xl rounded-xl border border-red-200 bg-red-50 p-5">
+        <p className="text-[16px] font-semibold text-red-700">
+          Publication could not be
+          loaded.
         </p>
 
-        <p className="mt-2 text-sm text-red-700">
-          {error || "Please try again."}
+        <p className="mt-1 text-[14px] text-red-600">
+          {error ||
+            "Please try again."}
         </p>
 
         <button
           type="button"
-          onClick={() => void loadPublication()}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-black text-white"
+          onClick={() =>
+            void loadPublication()
+          }
+          className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-[13px] font-semibold text-white"
         >
-          <RefreshCw size={16} />
+          <RefreshCw size={13} />
           Try again
         </button>
       </div>
     );
   }
 
-  const isActive = publication.status === "active";
-  const isBusy = action !== null;
+  const active =
+    publication.status ===
+    "active";
+
+  const verified =
+    publication.verification_status ===
+    "verified";
+
+  const busy =
+    action !== null;
 
   return (
-    <div className="w-full min-w-0 max-w-full overflow-x-hidden pb-10">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+    <div className="mx-auto max-w-[1500px] pb-8">
+      {/* PAGE HEADER */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.17em] text-indigo-500">
             Publication
           </p>
 
-          <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-            Publish {selectedBusiness.name}
+          <h1 className="mt-1.5 text-[30px] font-semibold tracking-[-0.02em] text-slate-900">
+            Publish{" "}
+            {selectedBusiness.name}
           </h1>
 
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">
-            Control which business information Vizo makes available to search
-            engines, AI platforms and your connected website.
+          <p className="mt-1.5 max-w-3xl text-[14px] leading-5 text-slate-500">
+            Control what Vizo makes
+            publicly available to
+            search engines, AI systems
+            and your connected website.
           </p>
         </div>
 
         <div
-          className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-black ${
-            isActive
-              ? "bg-emerald-50 text-emerald-700"
-              : publication.status === "paused"
-                ? "bg-amber-50 text-amber-700"
-                : "bg-slate-100 text-slate-600"
+          className={`inline-flex h-10 w-fit items-center gap-2 rounded-lg px-3 text-[13px] font-semibold capitalize ${
+            active
+              ? "bg-emerald-50 text-emerald-600"
+              : "bg-amber-50 text-amber-600"
           }`}
         >
-          {isActive ? <Check size={17} /> : <CircleAlert size={17} />}
+          {active ? (
+            <CheckCircle2
+              size={14}
+            />
+          ) : (
+            <CircleAlert size={14} />
+          )}
+
           {publication.status}
         </div>
       </div>
 
-      {message && (
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 sm:px-5 sm:py-4">
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 sm:px-5 sm:py-4">
+      {error ? (
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[14px] font-medium text-red-600">
           {error}
         </div>
-      )}
+      ) : null}
 
-      <section className="mt-6 min-w-0 rounded-2xl bg-slate-950 p-5 text-white sm:rounded-3xl sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10">
-                <FileCheck2 size={22} />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-400">
-                  Publication status
-                </p>
-                <p className="break-words text-xl font-black capitalize">
-                  {publication.status}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">
-              {isActive
-                ? "Your enabled business information is publicly available."
-                : "Activate the publication when your business profile is ready."}
-            </p>
-          </div>
-
-          <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => void runPublicationAction("regenerate")}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-black text-white transition hover:bg-white/10 disabled:opacity-50"
-            >
-              {action === "regenerate" ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
-                <RefreshCw size={17} />
-              )}
-              Regenerate
-            </button>
-
-            {isActive ? (
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => void runPublicationAction("pause")}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
-              >
-                {action === "pause" ? (
-                  <LoaderCircle className="animate-spin" size={17} />
-                ) : (
-                  <Pause size={17} />
-                )}
-                Pause publication
-              </button>
+      {/* STATUS / ACTION BAR */}
+      <section className="mt-5 flex flex-col gap-4 rounded-xl border border-[#e2e5ed] bg-white px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-start gap-3">
+          <div
+            className={`grid size-10 shrink-0 place-items-center rounded-lg ${
+              active
+                ? "bg-emerald-50 text-emerald-600"
+                : "bg-amber-50 text-amber-600"
+            }`}
+          >
+            {active ? (
+              <CheckCircle2
+                size={18}
+              />
             ) : (
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => void runPublicationAction("activate")}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 text-sm font-black text-white transition hover:bg-blue-400 disabled:opacity-50"
-              >
-                {action === "activate" ? (
-                  <LoaderCircle className="animate-spin" size={17} />
-                ) : (
-                  <Play size={17} />
-                )}
-                Activate publication
-              </button>
+              <CircleAlert
+                size={18}
+              />
             )}
           </div>
+
+          <div>
+            <p className="text-[13px] font-medium text-slate-500">
+              Publication status
+            </p>
+
+            <p className="mt-0.5 text-[17px] font-semibold capitalize text-slate-900">
+              {publication.status}
+            </p>
+
+            <p className="mt-1 text-[13px] text-slate-500">
+              {active
+                ? "Enabled business information is publicly available."
+                : "Publication is currently not publicly active."}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={
+              busy || !active
+            }
+            onClick={() =>
+              void runPublicationAction(
+                "regenerate",
+              )
+            }
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+          >
+            {action ===
+            "regenerate" ? (
+              <LoaderCircle
+                className="animate-spin"
+                size={13}
+              />
+            ) : (
+              <RefreshCw
+                size={13}
+              />
+            )}
+
+            Regenerate
+          </button>
+
+          {active ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void runPublicationAction(
+                  "pause",
+                )
+              }
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-amber-50 px-4 text-[13px] font-semibold text-amber-700 transition hover:bg-amber-100 disabled:opacity-50"
+            >
+              {action === "pause" ? (
+                <LoaderCircle
+                  className="animate-spin"
+                  size={13}
+                />
+              ) : (
+                <Pause size={13} />
+              )}
+
+              Pause publication
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void runPublicationAction(
+                  "activate",
+                )
+              }
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-[13px] font-semibold text-white transition hover:bg-emerald-600 disabled:opacity-50"
+            >
+              {action ===
+              "activate" ? (
+                <LoaderCircle
+                  className="animate-spin"
+                  size={13}
+                />
+              ) : (
+                <Play size={13} />
+              )}
+
+              Activate publication
+            </button>
+          )}
         </div>
       </section>
 
-      <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.46fr)]">
-        <div className="min-w-0 space-y-6">
-          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-            <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                <Globe2 size={20} />
+      {/* MAIN WORKSPACE */}
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_370px]">
+        {/* LEFT */}
+        <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+          <div className="flex items-center justify-between border-b border-[#edf0f5] px-5 py-3.5">
+            <div>
+              <h2 className="text-[16px] font-semibold text-slate-800">
+                Publication settings
+              </h2>
+
+              <p className="mt-0.5 text-[13px] text-slate-500">
+                Choose public formats
+                and the business
+                information they
+                contain.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void saveSettings()
+              }
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-indigo-500 px-4 text-[13px] font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-50"
+            >
+              {action === "save" ? (
+                <LoaderCircle
+                  className="animate-spin"
+                  size={13}
+                />
+              ) : (
+                <Save size={13} />
+              )}
+
+              Save settings
+            </button>
+          </div>
+
+          {/* FORMATS */}
+          <div className="border-b border-[#edf0f5]">
+            <div className="bg-slate-50/50 px-5 py-2.5">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+                Public formats
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 md:divide-x md:divide-[#edf0f5]">
+              <div className="divide-y divide-[#edf0f5]">
+                <ToggleSetting
+                  title="Business profile"
+                  description="Publish the complete public business profile."
+                  enabled={
+                    form.profile_enabled
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "profile_enabled",
+                      value,
+                    )
+                  }
+                  icon={
+                    <Store size={15} />
+                  }
+                />
+
+                <ToggleSetting
+                  title="AI information"
+                  description="Publish llms.txt for AI discovery."
+                  enabled={
+                    form.llms_enabled
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "llms_enabled",
+                      value,
+                    )
+                  }
+                  icon={
+                    <FileJson
+                      size={15}
+                    />
+                  }
+                />
+              </div>
+
+              <div className="divide-y divide-[#edf0f5]">
+                <ToggleSetting
+                  title="Schema.org data"
+                  description="Publish structured JSON-LD for search engines."
+                  enabled={
+                    form.schema_enabled
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "schema_enabled",
+                      value,
+                    )
+                  }
+                  icon={
+                    <Code2 size={15} />
+                  }
+                />
+
+                <ToggleSetting
+                  title="Website Connect script"
+                  description="Allow the Vizo script to run on your website."
+                  enabled={
+                    form.script_enabled
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "script_enabled",
+                      value,
+                    )
+                  }
+                  icon={
+                    <Globe2
+                      size={15}
+                    />
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* INCLUDED CONTENT */}
+          <div>
+            <div className="bg-slate-50/50 px-5 py-2.5">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+                Information included
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 md:divide-x md:divide-[#edf0f5]">
+              <div className="divide-y divide-[#edf0f5]">
+                <ToggleSetting
+                  title="Locations"
+                  description="Publish branches, addresses and location details."
+                  enabled={
+                    form.include_locations
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "include_locations",
+                      value,
+                    )
+                  }
+                  icon={
+                    <MapPin size={15} />
+                  }
+                />
+
+                <ToggleSetting
+                  title="Services & prices"
+                  description="Publish available services and pricing."
+                  enabled={
+                    form.include_offerings
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "include_offerings",
+                      value,
+                    )
+                  }
+                  icon={
+                    <Store size={15} />
+                  }
+                />
+
+                <ToggleSetting
+                  title="Media"
+                  description="Include active business media."
+                  enabled={
+                    form.include_media
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "include_media",
+                      value,
+                    )
+                  }
+                  icon={
+                    <ImageIcon
+                      size={15}
+                    />
+                  }
+                />
+              </div>
+
+              <div className="divide-y divide-[#edf0f5]">
+                <ToggleSetting
+                  title="Opening hours"
+                  description="Publish regular business opening times."
+                  enabled={
+                    form.include_opening_hours
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "include_opening_hours",
+                      value,
+                    )
+                  }
+                  icon={
+                    <Clock3
+                      size={15}
+                    />
+                  }
+                />
+
+                <ToggleSetting
+                  title="Knowledge entries"
+                  description="Publish FAQs, policies and business facts."
+                  enabled={
+                    form.include_knowledge
+                  }
+                  onChange={(value) =>
+                    updateField(
+                      "include_knowledge",
+                      value,
+                    )
+                  }
+                  icon={
+                    <BookOpenText
+                      size={15}
+                    />
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT COLUMN */}
+        <div className="space-y-4">
+          {/* INFO */}
+          <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+            <div className="flex items-center gap-3 border-b border-[#edf0f5] px-4 py-3">
+              <div className="grid size-9 place-items-center rounded-lg bg-indigo-50 text-indigo-500">
+                <Globe2 size={15} />
               </div>
 
               <div>
-                <h2 className="text-lg font-black text-slate-950">
-                  Public formats
+                <h2 className="text-[14px] font-semibold text-slate-800">
+                  Publication information
                 </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Choose which machine-readable publication formats are active.
-                </p>
               </div>
             </div>
 
-            <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2">
-              <Toggle
-                checked={form.profile_enabled}
-                title="Business profile"
-                description="Publish the complete public business profile."
-                disabled={isBusy}
-                onChange={(value) => updateField("profile_enabled", value)}
-              />
+            <dl className="divide-y divide-[#edf0f5]">
+              <div className="px-4 py-3">
+                <dt className="text-[12px] font-medium text-slate-400">
+                  Site ID
+                </dt>
 
-              <Toggle
-                checked={form.schema_enabled}
-                title="Schema.org data"
-                description="Publish structured JSON-LD for search engines."
-                disabled={isBusy}
-                onChange={(value) => updateField("schema_enabled", value)}
-              />
+                <dd className="mt-1 break-all text-[14px] font-semibold text-slate-800">
+                  {publication.site_id}
+                </dd>
+              </div>
 
-              <Toggle
-                checked={form.llms_enabled}
-                title="AI information"
-                description="Publish llms.txt for AI discovery systems."
-                disabled={isBusy}
-                onChange={(value) => updateField("llms_enabled", value)}
-              />
+              <div className="grid grid-cols-2 divide-x divide-[#edf0f5]">
+                <div className="px-4 py-3">
+                  <dt className="text-[12px] font-medium text-slate-400">
+                    Published
+                  </dt>
 
-              <Toggle
-                checked={form.script_enabled}
-                title="Website Connect script"
-                description="Allow the Vizo script to work on your website."
-                disabled={isBusy}
-                onChange={(value) => updateField("script_enabled", value)}
-              />
-            </div>
+                  <dd className="mt-1 text-[13px] font-semibold leading-4 text-slate-700">
+                    {formatDate(
+                      publication.published_at,
+                    )}
+                  </dd>
+                </div>
+
+                <div className="px-4 py-3">
+                  <dt className="text-[12px] font-medium text-slate-400">
+                    Last generated
+                  </dt>
+
+                  <dd className="mt-1 text-[13px] font-semibold leading-4 text-slate-700">
+                    {formatDate(
+                      publication.last_generated_at,
+                    )}
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between px-4 py-3">
+                <div>
+                  <dt className="text-[12px] font-medium text-slate-400">
+                    Website verification
+                  </dt>
+
+                  <dd className="mt-1 text-[14px] font-semibold text-slate-800">
+                    {verified
+                      ? "Verified"
+                      : publication.verification_status}
+                  </dd>
+                </div>
+
+                <span
+                  className={`size-2 rounded-full ${
+                    verified
+                      ? "bg-emerald-500"
+                      : "bg-amber-400"
+                  }`}
+                />
+              </div>
+            </dl>
           </section>
 
-          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-            <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600">
-                <Settings2 size={20} />
+          {/* DEFAULTS */}
+          <section className="overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+            <div className="flex items-center gap-3 border-b border-[#edf0f5] px-4 py-3">
+              <div className="grid size-9 place-items-center rounded-lg bg-slate-100 text-slate-600">
+                <Settings2
+                  size={15}
+                />
               </div>
 
               <div>
-                <h2 className="text-lg font-black text-slate-950">
-                  Included information
+                <h2 className="text-[14px] font-semibold text-slate-800">
+                  Publication defaults
                 </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Select information that should appear in generated files.
-                </p>
               </div>
             </div>
 
-            <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2">
-              <Toggle
-                checked={form.include_locations}
-                title="Locations"
-                description="Publish business addresses and contact details."
-                disabled={isBusy}
-                onChange={(value) => updateField("include_locations", value)}
-              />
-
-              <Toggle
-                checked={form.include_opening_hours}
-                title="Opening hours"
-                description="Publish weekly and special opening hours."
-                disabled={isBusy}
-                onChange={(value) =>
-                  updateField("include_opening_hours", value)
-                }
-              />
-
-              <Toggle
-                checked={form.include_offerings}
-                title="Services and prices"
-                description="Publish services, products and pricing."
-                disabled={isBusy}
-                onChange={(value) => updateField("include_offerings", value)}
-              />
-
-              <Toggle
-                checked={form.include_knowledge}
-                title="Knowledge entries"
-                description="Publish verified questions and business answers."
-                disabled={isBusy}
-                onChange={(value) => updateField("include_knowledge", value)}
-              />
-
-              <Toggle
-                checked={form.include_media}
-                title="Media"
-                description="Publish active business images and media."
-                disabled={isBusy}
-                onChange={(value) => updateField("include_media", value)}
-              />
-            </div>
-          </section>
-
-          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-            <h2 className="text-lg font-black text-slate-950">
-              Publication preferences
-            </h2>
-
-            <div className="mt-5 grid min-w-0 gap-5 md:grid-cols-2">
-              <label className="min-w-0">
-                <span className="text-sm font-black text-slate-700">
+            <div className="space-y-3 p-4">
+              <label className="block">
+                <span className="text-[13px] font-semibold text-slate-600">
                   Default language
                 </span>
 
-                <input
-                  type="text"
-                  value={form.default_language}
-                  disabled={isBusy}
-                  onChange={(event) =>
-                    updateField("default_language", event.target.value)
+                <select
+                  value={
+                    form.default_language
                   }
-                  placeholder="en"
-                  maxLength={12}
-                  className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
-                />
+                  onChange={(event) =>
+                    updateField(
+                      "default_language",
+                      event.target.value,
+                    )
+                  }
+                  className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3ec] bg-white px-3 text-[14px] text-slate-700 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
+                >
+                  <option value="en">
+                    English
+                  </option>
 
-                <span className="mt-2 block text-xs leading-5 text-slate-500">
-                  Examples: en, fr, rw or en-US.
-                </span>
+                  <option value="rw">
+                    Kinyarwanda
+                  </option>
+
+                  <option value="fr">
+                    French
+                  </option>
+
+                  <option value="sw">
+                    Swahili
+                  </option>
+                </select>
               </label>
 
-              <label className="min-w-0">
-                <span className="text-sm font-black text-slate-700">
+              <label className="block">
+                <span className="text-[13px] font-semibold text-slate-600">
                   Custom domain
                 </span>
 
                 <input
                   type="text"
-                  value={form.custom_domain}
-                  disabled={isBusy}
-                  onChange={(event) =>
-                    updateField("custom_domain", event.target.value)
+                  value={
+                    form.custom_domain
                   }
-                  placeholder="visibility.example.com"
-                  className="mt-2 h-11 w-full rounded-xl border border-slate-300 px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
+                  placeholder="Optional custom domain"
+                  onChange={(event) =>
+                    updateField(
+                      "custom_domain",
+                      event.target.value,
+                    )
+                  }
+                  className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3ec] bg-white px-3 text-[14px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50"
                 />
 
-                <span className="mt-2 block text-xs leading-5 text-slate-500">
-                  Custom domains require a plan that supports this feature.
-                </span>
+                <p className="mt-1.5 text-[12px] leading-4 text-slate-400">
+                  Leave empty to use
+                  the default Vizo
+                  publication domain.
+                </p>
               </label>
             </div>
-
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => void saveSettings()}
-              className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-            >
-              {action === "save" ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
-                <Save size={17} />
-              )}
-
-              {action === "save" ? "Saving..." : "Save settings"}
-            </button>
           </section>
         </div>
-
-        <aside className="min-w-0 space-y-6">
-          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-            <h2 className="font-black text-slate-950">
-              Publication information
-            </h2>
-
-            <dl className="mt-5 space-y-4 text-sm">
-              <div>
-                <dt className="font-semibold text-slate-500">Site ID</dt>
-                <dd className="mt-1 break-all font-black text-slate-900">
-                  {publication.site_id}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="font-semibold text-slate-500">Published</dt>
-                <dd className="mt-1 font-bold text-slate-900">
-                  {formatDate(publication.published_at)}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="font-semibold text-slate-500">Last generated</dt>
-                <dd className="mt-1 font-bold text-slate-900">
-                  {formatDate(publication.last_generated_at)}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="font-semibold text-slate-500">
-                  Website verification
-                </dt>
-                <dd className="mt-1 font-bold capitalize text-slate-900">
-                  {publication.verification_status || "pending"}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {!isActive && (
-            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-              <div className="flex gap-3">
-                <CircleAlert
-                  className="mt-0.5 shrink-0 text-amber-600"
-                  size={20}
-                />
-
-                <div>
-                  <p className="font-black text-amber-900">
-                    Endpoints are not public
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-amber-800">
-                    Activate the publication before testing the public URLs.
-                    Your business may also need to be published first.
-                  </p>
-                </div>
-              </div>
-            </section>
-          )}
-        </aside>
       </div>
 
-      <section className="mt-6 min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:rounded-3xl sm:p-6">
-        <h2 className="text-lg font-black text-slate-950">
-          Public publication URLs
-        </h2>
+      {/* ENDPOINTS */}
+      <section className="mt-4 overflow-hidden rounded-xl border border-[#e2e5ed] bg-white">
+        <div className="flex items-center justify-between border-b border-[#edf0f5] px-5 py-3.5">
+          <div>
+            <h2 className="text-[16px] font-semibold text-slate-800">
+              Public endpoints
+            </h2>
 
-        <p className="mt-1 text-sm leading-6 text-slate-500">
-          These endpoints are generated and maintained automatically by Vizo.
-        </p>
+            <p className="mt-0.5 text-[13px] text-slate-500">
+              Generated publication
+              resources available from
+              Vizo.
+            </p>
+          </div>
 
-        <div className="mt-5 grid min-w-0 gap-4 lg:grid-cols-2">
-          <EndpointCard
-            label="Business profile"
-            description="Complete machine-readable business information."
-            url={publication.urls.profile}
-            enabled={form.profile_enabled}
+          <Link2
+            size={17}
+            className="text-indigo-500"
+          />
+        </div>
+
+        <div className="divide-y divide-[#edf0f5]">
+          <EndpointRow
+            title="Business profile"
+            description="Machine-readable business profile."
+            url={
+              publication.urls
+                .profile
+            }
             target="profile"
             copied={copied}
             onCopy={copyValue}
           />
 
-          <EndpointCard
-            label="Schema.org"
+          <EndpointRow
+            title="Schema.org data"
             description="Structured JSON-LD for search engines."
-            url={publication.urls.schema}
-            enabled={form.schema_enabled}
+            url={
+              publication.urls
+                .schema
+            }
             target="schema"
             copied={copied}
             onCopy={copyValue}
           />
 
-          <EndpointCard
-            label="llms.txt"
-            description="Business information prepared for AI systems."
-            url={publication.urls.llms}
-            enabled={form.llms_enabled}
+          <EndpointRow
+            title="AI information"
+            description="AI-readable llms.txt information."
+            url={
+              publication.urls.llms
+            }
             target="llms"
             copied={copied}
             onCopy={copyValue}
           />
 
-          <EndpointCard
-            label="Website Connect"
-            description="Script used to connect the business website."
-            url={publication.urls.script}
-            enabled={form.script_enabled}
+          <EndpointRow
+            title="Connect script"
+            description="Website integration JavaScript."
+            url={
+              publication.urls
+                .script
+            }
             target="script"
             copied={copied}
             onCopy={copyValue}
           />
         </div>
       </section>
+
+      {/* SUCCESS MODAL */}
+      {message ? (
+        <div
+          className="fixed inset-0 z-[130] grid place-items-center bg-slate-950/30 px-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            aria-label="Close confirmation"
+            onClick={() =>
+              setMessage("")
+            }
+            className="absolute inset-0 cursor-default"
+          />
+
+          <div className="relative z-10 w-full max-w-[390px] rounded-xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-950/10">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() =>
+                setMessage("")
+              }
+              className="absolute right-4 top-4 grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="grid size-11 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2
+                size={22}
+              />
+            </div>
+
+            <h2 className="mt-4 text-[18px] font-semibold text-slate-900">
+              Publication updated
+            </h2>
+
+            <p className="mt-2 text-[14px] leading-5 text-slate-500">
+              {message}
+            </p>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  setMessage("")
+                }
+                className="h-10 rounded-lg bg-indigo-500 px-5 text-[14px] font-semibold text-white transition hover:bg-indigo-600"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
