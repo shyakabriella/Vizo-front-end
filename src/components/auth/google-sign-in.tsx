@@ -7,7 +7,7 @@ import { getApiErrorMessage } from "@/services/auth.service";
 import type { User } from "@/types/auth";
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-const script = "https://accounts.google.com/gsi/client";
+const script = "https://accounts.google.com/gsi/client?hl=en";
 
 type Google = { accounts: { id: { initialize: (options: { client_id: string; callback: (answer: { credential: string }) => void }) => void; renderButton: (element: HTMLElement, options: Record<string, unknown>) => void } } };
 
@@ -38,7 +38,7 @@ export function GoogleSignIn({ customer, onDone }: { customer: boolean; onDone: 
             .catch((cause) => setError(getApiErrorMessage(cause, "Google sign-in did not work. Please try again.")));
         },
       });
-      api.accounts.id.renderButton(element, { theme: "outline", size: "large", text: "continue_with", width: 360 });
+      api.accounts.id.renderButton(element, { theme: "outline", size: "large", text: "continue_with", locale: "en", width: 360 });
     };
     let tag = document.querySelector<HTMLScriptElement>(`script[src="${script}"]`);
     if (!tag) {
