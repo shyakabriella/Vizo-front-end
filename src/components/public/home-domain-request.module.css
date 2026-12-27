@@ -1,0 +1,48 @@
+.section[data-motion="wait"] .fromLeft,
+.section[data-motion="wait"] .fromRight {
+  opacity: 0;
+}
+.section[data-motion="in"] .fromLeft {
+  animation: from-left 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.section[data-motion="in"] .fromRight {
+  animation: from-right 800ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.photo {
+  animation: slow-zoom 18s ease-in-out infinite alternate;
+}
+.float {
+  animation: float 4.5s ease-in-out infinite;
+}
+.result {
+  animation: result-in 420ms ease-out both;
+}
+.loading {
+  background: linear-gradient(90deg, #eef2f6 25%, #dde5ec 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes from-left {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes from-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slow-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
