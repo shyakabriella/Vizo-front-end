@@ -54,10 +54,10 @@ export function HomeHero() {
             </Link>
 
             <Link
-              href={domainsEnabled ? "#find-a-domain" : "/websites"}
+              href="#find-a-domain"
               className="inline-flex h-12 items-center justify-center rounded-md border border-white/40 px-7 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              {domainsEnabled ? "Find a domain" : "Explore Vizo Sites"}
+              {domainsEnabled ? "Find a domain" : "Get a domain name"}
             </Link>
           </div>
         </div>

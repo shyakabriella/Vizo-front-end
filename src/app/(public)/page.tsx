@@ -1,4 +1,5 @@
 import { BusinessTypes } from "@/components/public/business-types";
+import { HomeDomainRequest } from "@/components/public/home-domain-request";
 import { HomeDomainSearch } from "@/components/public/home-domain-search";
 import { HomeHero } from "@/components/public/home-hero";
 import { HomeSitesSection } from "@/components/public/home-sites-section";
@@ -12,7 +13,7 @@ export default function HomePage() {
   return (
     <main className="overflow-hidden bg-white">
       <HomeHero />
-      {domainsEnabled ? <HomeDomainSearch /> : null}
+      {domainsEnabled ? <HomeDomainSearch /> : <HomeDomainRequest />}
       <HowVizoWorks />
       <HomeSitesSection />
       <VizoSolutions />
