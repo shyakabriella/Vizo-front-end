@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createLimiter, domainNames, lookup, whoisStatus } from "../src/lib/domain-check.ts";
+import { createLimiter, lookup, whoisStatus } from "../src/lib/domain-check.ts";
+import { completion, knownEnding, matchingExtensions, similarNames, splitDomain } from "../src/lib/domain-names.ts";
 
-test("typed names become safe lookups with the typed ending first", () => {
-  assert.equal(domainNames("ruship.com")[0], "ruship.com");
-  assert.equal(domainNames(" https://www.Ruship.co.rw/page ")[0], "ruship.co.rw");
-  assert.equal(domainNames("My Shop")[0], "myshop.com");
-  assert.equal(new Set(domainNames("ruship.net")).size, 8);
-  for (const bad of ["", "a", "-a.com", "a b.com", "shop.xyz", "a.b.com", "shop.constructor", "../x", "x@y.com", "xn--abc.com", "shop.com:80"]) assert.equal(domainNames(bad), null, bad);
+test("unfinished typing is understood", () => {
+  assert.deepEqual(splitDomain(" https://www.Ruship.co.rw/page "), { label: "ruship", ending: "co.rw", valid: true });
+  assert.deepEqual(splitDomain("My Shop"), { label: "myshop", ending: null, valid: true });
+  for (const bad of ["", "a", "-a.com", "../x", "x@y.com", "xn--abc.com", "caf\u00e9"]) assert.equal(splitDomain(bad).valid, false, bad);
+  assert.equal(completion("ruship"), ".com");
+  assert.equal(completion("ruship.c"), "om");
+  assert.equal(completion("ruship.co."), "rw");
+  assert.equal(completion("ruship.a"), "frica");
+  assert.equal(completion("ruship.rw"), "");
+  assert.equal(completion("ruship.xyz"), "");
+  assert.deepEqual(matchingExtensions("o"), ["org", "online"]);
+  assert.equal(matchingExtensions("rw")[0], "rw");
+  assert.equal(matchingExtensions("rw").length, 8);
+  assert.equal(knownEnding("xyz"), false);
+  assert.ok(similarNames("ruship").includes("getruship.com"));
+  assert.deepEqual(similarNames("a".repeat(63)), []);
 });
 
 test("only a clear registry answer is shown, and failures are not remembered", async () => {
@@ -19,7 +30,7 @@ test("only a clear registry answer is shown, and failures are not remembered", a
   assert.equal((await lookup("three.com", async () => { throw new Error("timeout"); }, 0)).status, "unknown");
   assert.equal((await lookup("three.com", reply(200), 0)).status, "taken");
   assert.equal((await lookup("two.com", reply(200), 30_000)).status, "available");
-  assert.equal((await lookup("two.com", reply(200), 61_000)).status, "taken");
+  assert.equal((await lookup("two.com", reply(200), 301_000)).status, "taken");
 });
 
 test("searches are limited for one visitor and for everyone", () => {

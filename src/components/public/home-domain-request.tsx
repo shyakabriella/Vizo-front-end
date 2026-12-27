@@ -1,29 +1,19 @@
 "use client";
 
+import { Check, Search, X } from "lucide-react";
 import Image from "next/image";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
-import type { DomainResult } from "@/lib/domain-check";
+import { completion, type DomainResult, type DomainStatus, knownEnding, matchingExtensions, similarNames, splitDomain } from "@/lib/domain-names";
 
 import motion from "./home-domain-request.module.css";
 
 const order = (name: string) =>
   `https://wa.me/250782667888?text=${encodeURIComponent(`Hello Vizo, I would like to register ${name}. Please send me the price.`)}`;
 
-const labels = {
-  available: ["Available", "bg-emerald-100 text-emerald-800"],
-  taken: ["Already taken", "bg-slate-200 text-slate-700"],
-  unknown: ["Could not check", "bg-amber-100 text-amber-900"],
-} as const;
-
-const badges = [
-  [".com", "left-4 top-6 bg-white text-slate-950", "0s"],
-  [".rw", "right-5 top-16 bg-teal-400 text-[#06121d]", "-1.2s"],
-  [".africa", "bottom-28 left-6 bg-[#10104b] text-white", "-2.4s"],
-  [".store", "bottom-10 right-6 bg-white text-slate-950", "-3.4s"],
-] as const;
-const endings = [".com", ".rw", ".co.rw", ".org", ".africa", ".store"];
 const examples = ["mybusiness.com", "kigalicoffee.rw", "mysalon.co.rw", "myshop.store", "mybrand.africa"];
+const endings = [".com", ".rw", ".co.rw", ".org", ".africa", ".store"];
+const facts = ["Live answers from the registries", "No business listing needed", "Price confirmed before you pay"];
 
 /** Types example names into the empty search box, once through the list. */
 function typeExamples(input: HTMLInputElement) {
@@ -46,15 +36,101 @@ function typeExamples(input: HTMLInputElement) {
   return () => window.clearInterval(timer);
 }
 
-/** Live availability from the public registries. Orders are completed by the team until online payment opens. */
+type Answers = Record<string, Record<string, DomainStatus>>;
+
+function OrderLink({ name, large = false }: { name: string; large?: boolean }) {
+  return (
+    <a
+      href={order(name)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Order ${name} on WhatsApp`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-semibold transition ${large ? "h-11 bg-teal-700 px-5 text-sm text-white hover:bg-teal-800" : "h-9 border border-teal-700 px-4 text-sm text-teal-800 hover:bg-teal-700 hover:text-white"}`}
+    >
+      {large ? "Order on WhatsApp" : "Order"}
+    </a>
+  );
+}
+
+function Row({ name, status, index }: { name: string; status?: DomainStatus; index: number }) {
+  const dot = name.indexOf(".");
+  return (
+    <li className={`${motion.row} flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-5`} style={{ animationDelay: `${index * 35}ms` }}>
+      <span className="flex min-w-0 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className={`grid size-6 shrink-0 place-items-center rounded-full ${status === "available" ? "bg-emerald-100 text-emerald-700" : status ? "bg-slate-100 text-slate-500" : motion.checking}`}
+        >
+          {status === "available" ? <Check className="size-3.5" strokeWidth={3} /> : status === "taken" ? <X className="size-3.5" strokeWidth={3} /> : status ? "?" : null}
+        </span>
+        <span className={`min-w-0 break-all ${status === "taken" ? "text-slate-500" : "text-slate-950"}`}>
+          {name.slice(0, dot)}
+          <strong className="font-bold">{name.slice(dot)}</strong>
+        </span>
+      </span>
+      {status === "available" ? (
+        <span className="flex shrink-0 items-center gap-4">
+          <span className="hidden text-sm font-semibold text-emerald-700 sm:inline">Available</span>
+          <OrderLink name={name} />
+        </span>
+      ) : (
+        <span className="shrink-0 text-sm text-slate-600">
+          {status === "taken" ? "Taken" : status === "unknown" ? "Could not check" : "Checking…"}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** Live search from the public registries. Orders are completed by the team until online payment opens. */
 export function HomeDomainRequest() {
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [results, setResults] = useState<DomainResult[]>([]);
-  const latest = useRef(0);
+  const [text, setText] = useState("");
+  const [answers, setAnswers] = useState<Answers>({});
+  const [problem, setProblem] = useState<{ label: string; message: string } | null>(null);
+  const [onlyFree, setOnlyFree] = useState(false);
   const section = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const request = useRef<{ label: string; controller: AbortController } | null>(null);
+
+  const { label, ending, valid } = splitDomain(text);
+  const known = answers[label];
+  const ghost = completion(text);
+  const failed = problem?.label === label ? problem.message : "";
+
+  const check = useCallback(async (wanted: string) => {
+    if (request.current?.label === wanted) return;
+    request.current?.controller.abort();
+    const mine = { label: wanted, controller: new AbortController() };
+    request.current = mine;
+    const timer = window.setTimeout(() => mine.controller.abort(), 15_000);
+    let message = "The search did not work. Please try again.";
+    try {
+      const response = await fetch(`/api/domain-check?name=${encodeURIComponent(wanted)}`, { signal: mine.controller.signal });
+      const body = (await response.json()) as { results?: DomainResult[]; message?: string };
+      if (response.ok && body.results) {
+        const found = Object.fromEntries(body.results.map((item) => [item.name, item.status]));
+        message = "";
+        setAnswers((previous) => ({ ...previous, [wanted]: found }));
+      } else {
+        message = body.message ?? message;
+      }
+    } catch {
+      // Reported below, unless a newer search replaced this one.
+    } finally {
+      window.clearTimeout(timer);
+      if (request.current === mine) {
+        request.current = null;
+        setProblem(message ? { label: wanted, message } : null);
+      }
+    }
+  }, []);
+
+  // Search by itself shortly after the visitor stops typing.
+  useEffect(() => {
+    if (!valid || label.length < 3 || known || failed) return;
+    const timer = window.setTimeout(() => void check(label), 450);
+    return () => window.clearTimeout(timer);
+  }, [check, failed, known, label, valid]);
 
   useEffect(() => {
     const element = section.current;
@@ -75,185 +151,224 @@ export function HomeDomainRequest() {
     };
   }, []);
 
-  function chooseEnding(ending: string) {
-    const label = name.trim().split(".")[0];
-    setName(label + ending);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (valid && (!known || Object.values(known).includes("unknown"))) void check(label);
+  }
+
+  function complete(event: KeyboardEvent<HTMLInputElement>) {
+    const box = event.currentTarget;
+    if (event.key !== "ArrowRight" || !ghost || box.selectionStart !== text.length || box.selectionEnd !== text.length) return;
+    event.preventDefault();
+    setText(text + ghost);
+  }
+
+  function chooseEnding(value: string) {
+    setText(label + value);
     input.current?.focus();
     if (!label) window.requestAnimationFrame(() => input.current?.setSelectionRange(0, 0));
   }
 
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const run = ++latest.current;
-    setBusy(true);
-    setError("");
-    setResults([]);
-    try {
-      const response = await fetch(`/api/domain-check?name=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(15_000) });
-      const body = (await response.json()) as { results?: DomainResult[]; message?: string };
-      if (run !== latest.current) return;
-      if (response.ok && body.results) setResults(body.results);
-      else setError(body.message ?? "The search did not work. Please try again.");
-    } catch {
-      if (run === latest.current) setError("The search did not work. Please try again.");
-    } finally {
-      if (run === latest.current) setBusy(false);
-    }
-  }
+  const names = matchingExtensions(ending).map((item) => `${label}.${item}`);
+  const [main, ...others] = names;
+  const visible = (name: string) => !onlyFree || !known || known[name] === "available";
+  const rows = others.filter(visible);
+  const ideas = known ? similarNames(label).filter((name) => known[name] === "available") : [];
+  const free = known ? names.filter((name) => known[name] === "available").length : 0;
+  const open = valid && (label.length >= 3 || Boolean(known));
+  const mainStatus = known?.[main];
 
   return (
     <section
       ref={section}
       id="find-a-domain"
       aria-labelledby="home-domains"
-      className={`${motion.section} scroll-mt-6 overflow-hidden bg-gradient-to-br from-[#eefaf7] via-white to-[#eef1fb] px-5 py-16 sm:px-8 lg:px-12 lg:py-24`}
+      className={`${motion.section} scroll-mt-6 overflow-hidden border-b border-slate-200 bg-[#f6f8fb] px-5 py-16 sm:px-8 lg:px-12 lg:py-24`}
     >
-      <div className="mx-auto grid max-w-[1400px] items-start gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto grid max-w-[1400px] items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div className={`${motion.fromLeft} relative order-2 lg:order-1`}>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-2xl shadow-slate-900/20 lg:aspect-square lg:max-h-[600px] lg:w-full">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-2xl shadow-slate-900/15 lg:aspect-auto lg:h-[620px]">
             <Image
               src="/domain-search-team.webp"
               alt="Two people working together at a computer"
               fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 45vw, 100vw"
               className={`${motion.photo} object-cover`}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#050816]/50 via-transparent to-transparent" />
-          </div>
-          <div aria-hidden="true">
-            {badges.map(([text, place, delay]) => (
-              <span
-                key={text}
-                className={`${motion.float} absolute rounded-full px-5 py-2.5 text-base font-bold shadow-xl sm:text-lg ${place}`}
-                style={{ animationDelay: delay }}
-              >
-                {text}
-              </span>
-            ))}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050816]/90 via-[#050816]/20 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+              <p className="flex items-center gap-3 text-sm font-semibold text-teal-300">
+                <span aria-hidden="true" className={`${motion.pulse} size-2.5 rounded-full bg-teal-400`} />
+                Vizo Domains
+              </p>
+              <p className="mt-3 max-w-sm text-2xl font-bold leading-snug sm:text-3xl">
+                A good name is the start of every business online.
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className={`${motion.fromRight} order-1 min-w-0 lg:order-2 lg:pt-14`}>
-          <p className="text-sm font-semibold text-teal-700">Vizo Domains</p>
+        <div className={`${motion.fromRight} order-1 min-w-0 lg:order-2 lg:pt-4`}>
           <h2
             id="home-domains"
-            className="mt-2 text-3xl font-bold leading-tight text-slate-950 sm:text-4xl lg:text-5xl"
+            className="text-balance text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl"
           >
             Find your perfect domain name
           </h2>
-          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
-            Your name on the internet starts here. Search now and see in seconds
-            if it is available.
+          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+            Start typing. We check every ending while you write.
           </p>
 
           <form
-            onSubmit={search}
-            className="mt-8 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10 transition focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-100"
+            onSubmit={submit}
+            className="mt-8 flex flex-col gap-2 rounded-xl border border-slate-300 bg-white p-2 shadow-lg shadow-slate-900/5 transition focus-within:border-teal-700 focus-within:ring-4 focus-within:ring-teal-100 sm:flex-row"
           >
             <label htmlFor="domain-search" className="sr-only">
               Domain name
             </label>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex min-w-0 items-center sm:flex-1">
+              <Search aria-hidden="true" className="pointer-events-none absolute left-4 size-5 text-slate-500" />
+              {ghost && text.length <= 18 ? (
+                <span aria-hidden="true" className="pointer-events-none absolute left-12 whitespace-pre text-base text-slate-500">
+                  <span className="invisible">{text}</span>
+                  {ghost}
+                </span>
+              ) : null}
               <input
                 ref={input}
                 id="domain-search"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
+                type="text"
+                inputMode="url"
+                enterKeyHint="search"
+                value={text}
+                onChange={(event) => {
+                  setText(event.target.value);
+                  setProblem(null);
+                }}
+                onKeyDown={complete}
                 required
                 maxLength={80}
                 autoCapitalize="none"
                 autoComplete="off"
+                autoCorrect="off"
                 spellCheck={false}
+                aria-describedby="domain-status"
                 placeholder="mybusiness.com"
-                className="h-14 w-full min-w-0 rounded-xl sm:flex-1 bg-transparent px-4 text-lg text-slate-950 outline-none placeholder:text-slate-500"
+                className="relative h-14 w-full min-w-0 rounded-lg bg-transparent pl-12 pr-11 text-base text-slate-950 outline-none placeholder:text-slate-500"
               />
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-7 text-base font-semibold text-white transition hover:bg-teal-800 disabled:opacity-80"
-              >
-                {busy ? (
-                  <span
-                    aria-hidden="true"
-                    className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-                  />
-                ) : null}
-                {busy ? "Checking…" : "Check availability"}
-              </button>
+              {text ? (
+                <button
+                  type="button"
+                  aria-label="Clear the search"
+                  onClick={() => {
+                    setText("");
+                    input.current?.focus();
+                  }}
+                  className="absolute right-1 grid size-10 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              ) : null}
             </div>
+            <button
+              type="submit"
+              className="inline-flex h-14 shrink-0 items-center justify-center rounded-lg bg-teal-700 px-8 text-base font-semibold text-white transition hover:bg-teal-800"
+            >
+              Search
+            </button>
           </form>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {endings.map((ending) => (
-              <button
-                key={ending}
-                type="button"
-                onClick={() => chooseEnding(ending)}
-                aria-label={`Use the ending ${ending}`}
-                className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-teal-600 hover:text-teal-700"
-              >
-                {ending}
-              </button>
-            ))}
-          </div>
+          <p id="domain-status" aria-live="polite" className="sr-only">
+            {open && known ? `${main} is ${mainStatus === "available" ? "available" : mainStatus === "taken" ? "taken" : "not checked"}. ${free} of ${names.length} names are available.` : ""}
+          </p>
 
-          <div aria-live="polite" className="mt-6">
-            {error ? (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
-                {error}
+          {text.trim().length > 1 && !valid ? (
+            <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              Use letters, numbers and hyphens only. A name cannot start or end with a hyphen.
+            </p>
+          ) : null}
+          {open && !knownEnding(ending) ? (
+            <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              We cannot check .{ending} yet. Here are other endings for this name.
+            </p>
+          ) : null}
+
+          {open && failed ? (
+            <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+              {failed}
+            </p>
+          ) : null}
+
+          {open && !failed ? (
+            <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
+              <div
+                className={`flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-4 py-4 transition-colors sm:px-5 ${mainStatus === "available" ? "bg-emerald-50" : "bg-slate-50"}`}
+              >
+                <div className="min-w-0">
+                  <p className="break-all text-xl font-bold text-slate-950">{main}</p>
+                  <p className={`mt-0.5 text-sm font-semibold ${mainStatus === "available" ? "text-emerald-800" : "text-slate-600"}`}>
+                    {mainStatus === "available" ? "Good news, this name is available" : mainStatus === "taken" ? "This name is already taken. Try one below." : mainStatus === "unknown" ? "Could not check this name" : "Checking…"}
+                  </p>
+                </div>
+                {mainStatus === "available" ? <OrderLink name={main} large /> : mainStatus ? null : <span aria-hidden="true" className={`${motion.checking} h-10 w-28 rounded-lg`} />}
+              </div>
+
+              <div className="max-h-[330px] overflow-y-auto" tabIndex={0} role="region" aria-label="Other names">
+                {others.length > 0 ? (
+                  <>
+                    <div className="flex items-center justify-between gap-3 px-4 pt-3 text-sm sm:px-5">
+                      <p className="font-semibold text-slate-700">Other endings</p>
+                      <label className="flex cursor-pointer items-center gap-2 text-slate-700">
+                        <input type="checkbox" checked={onlyFree} onChange={(event) => setOnlyFree(event.target.checked)} className="size-4 accent-teal-700" />
+                        Available only
+                      </label>
+                    </div>
+                    <ul className="divide-y divide-slate-100">
+                      {rows.map((name, index) => <Row key={name} name={name} status={known?.[name]} index={index} />)}
+                    </ul>
+                    {rows.length === 0 ? <p className="px-5 py-4 text-sm text-slate-600">No other ending is available for this name.</p> : null}
+                  </>
+                ) : null}
+                {ideas.length > 0 ? (
+                  <>
+                    <p className="border-t border-slate-200 px-4 pt-3 text-sm font-semibold text-slate-700 sm:px-5">Similar names you can get</p>
+                    <ul className="divide-y divide-slate-100">
+                      {ideas.map((name, index) => <Row key={name} name={name} status="available" index={index} />)}
+                    </ul>
+                  </>
+                ) : null}
+              </div>
+              <p className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600 sm:px-5">
+                Orders open in WhatsApp. We confirm the name and price before you pay. Online payment is coming soon.
               </p>
-            ) : null}
-            {busy ? (
-              <div aria-hidden="true" className="space-y-2">
-                {[0, 1, 2, 3].map((row) => (
-                  <div key={row} className={`${motion.loading} h-14 rounded-xl`} />
+            </div>
+          ) : (
+            <>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {endings.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => chooseEnding(value)}
+                    aria-label={`Use the ending ${value}`}
+                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-700 hover:text-teal-800"
+                  >
+                    {value}
+                  </button>
                 ))}
               </div>
-            ) : null}
-            {results.length > 0 ? (
-              <>
-                <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-                  {results.map((result, index) => {
-                    const [label, tone] = labels[result.status];
-                    return (
-                      <li
-                        key={result.name}
-                        className={`${motion.result} flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3`}
-                        style={{ animationDelay: `${index * 70}ms` }}
-                      >
-                        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="break-all font-semibold text-slate-950">
-                            {result.name}
-                          </span>
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}
-                          >
-                            {label}
-                          </span>
-                        </span>
-                        {result.status === "available" ? (
-                          <a
-                            href={order(result.name)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Order ${result.name} on WhatsApp`}
-                            className="inline-flex h-10 items-center rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white transition hover:bg-teal-800"
-                          >
-                            Order on WhatsApp
-                          </a>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="mt-3 text-sm text-slate-600">
-                  Availability comes from the domain registries and can change.
-                  We confirm the name and price before you pay. Online payment
-                  is coming soon.
-                </p>
-              </>
-            ) : null}
-          </div>
+              <ul className="mt-8 grid gap-3 text-sm text-slate-700">
+                {facts.map((fact) => (
+                  <li key={fact} className="flex items-center gap-3">
+                    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-teal-100 text-teal-800">
+                      <Check className="size-3.5" strokeWidth={3} />
+                    </span>
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </section>

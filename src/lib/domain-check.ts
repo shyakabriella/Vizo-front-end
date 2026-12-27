@@ -1,5 +1,7 @@
 import { createConnection } from "node:net";
 
+import type { DomainResult, DomainStatus } from "./domain-names";
+
 /** Free public registry lookups. They answer whether a name is registered, not what it costs. */
 const whois = "whois:";
 const registries: Record<string, string> = {
@@ -12,22 +14,6 @@ const registries: Record<string, string> = {
   online: "https://rdap.radix.host/rdap/domain/",
   store: "https://rdap.radix.host/rdap/domain/",
 };
-
-export const domainExtensions = Object.keys(registries);
-export type DomainStatus = "available" | "taken" | "unknown";
-export type DomainResult = { name: string; status: DomainStatus };
-
-/** Turns what a visitor typed into the names to look up. The typed extension comes first. */
-export function domainNames(input: string): string[] | null {
-  const value = input.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "").replace(/\.$/, "");
-  const dot = value.indexOf(".");
-  const label = dot === -1 ? value.replace(/\s+/g, "") : value.slice(0, dot);
-  const extension = dot === -1 ? null : value.slice(dot + 1);
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label) || label.length < 2 || label.slice(2, 4) === "--") return null;
-  if (extension !== null && !Object.hasOwn(registries, extension)) return null;
-  const order = extension ? [extension, ...domainExtensions.filter((item) => item !== extension)] : domainExtensions;
-  return order.map((item) => `${label}.${item}`);
-}
 
 /** The .rw registry offers WHOIS; its RDAP address has no valid certificate. */
 function rwandaWhois(name: string): Promise<string> {
@@ -79,13 +65,13 @@ export async function lookup(name: string, request: typeof fetch = fetch, now = 
   }
   if (status !== "unknown") {
     if (cache.size >= 2_000) cache.clear();
-    cache.set(name, { status, until: now + 60_000 });
+    cache.set(name, { status, until: now + 300_000 });
   }
   return { name, status };
 }
 
-/** Fixed one-minute windows: 15 searches for one visitor and 120 for everyone together. */
-export function createLimiter(perVisitor = 15, total = 120) {
+/** Fixed one-minute windows: 40 searches for one visitor and 120 for everyone together. */
+export function createLimiter(perVisitor = 40, total = 120) {
   let window = 0;
   let all = 0;
   let visitors = new Map<string, number>();
