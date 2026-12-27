@@ -1,13 +1,28 @@
 import Link from "next/link";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
+import { authPath, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 
 const footerGroups = [
+  ...(domainsEnabled
+    ? [
+        {
+          title: "Domains",
+          links: [
+            { label: "Domain search", href: "/domains" },
+            { label: "Domain registration", href: "/domains#domain-information" },
+            { label: "Domain management", href: authPath("/login", "/dashboard/domains/portfolio") },
+            { label: "Domain questions", href: "/domains#domain-faq" },
+          ],
+        },
+      ]
+    : []),
   {
     title: "Product",
     links: [
       { label: "How it works", href: "/how-it-works" },
       { label: "Pricing", href: "/pricing" },
+      { label: "Vizo Sites", href: "/websites" },
       { label: "Business audit", href: "/audit" },
       { label: "Website Connect", href: "/solutions#website-connect" },
     ],
@@ -15,6 +30,7 @@ const footerGroups = [
   {
     title: "Solutions",
     links: [
+      { label: "Business visibility", href: "/solutions" },
       { label: "AI visibility", href: "/solutions#ai-visibility" },
       { label: "Structured data", href: "/solutions#structured-data" },
       { label: "Visibility analytics", href: "/solutions#analytics" },
@@ -47,7 +63,7 @@ export function PublicFooter() {
   return (
     <footer className="bg-slate-900 text-slate-300">
       <div className="mx-auto max-w-6xl px-5 py-14">
-        <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
+        <div className="grid gap-10 lg:grid-cols-[1fr_3fr]">
           <div className="max-w-sm">
             <Link href="/" className="flex items-center gap-2">
               <VizoLogo size={32} className="size-8" />
@@ -62,7 +78,7 @@ export function PublicFooter() {
             <p className="mt-4 text-sm text-slate-400">Kigali, Rwanda</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {footerGroups.map((group) => (
               <div key={group.title}>
                 <h2 className="text-sm font-medium text-white">

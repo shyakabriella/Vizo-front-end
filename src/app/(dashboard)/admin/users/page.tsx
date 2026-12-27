@@ -43,6 +43,9 @@ const roles: Array<{
   { value: "", label: "All roles" },
   { value: "super_admin", label: "Super admin" },
   { value: "business_owner", label: "Business owner" },
+  ...(process.env.NEXT_PUBLIC_VIZO_DOMAINS_ENABLED === "true"
+    ? [{ value: "customer" as const, label: "Domain customer" }]
+    : []),
   { value: "manager", label: "Manager" },
   { value: "content_editor", label: "Content editor" },
   { value: "analyst", label: "Analyst" },

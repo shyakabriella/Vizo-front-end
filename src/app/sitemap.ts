@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 import {
   directoryOfferingUrl,
   getPublicBusinessFresh,
@@ -59,6 +60,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    {
+      url: `${PUBLIC_URL}/websites`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    ...(domainsEnabled
+      ? [{ url: `${PUBLIC_URL}/domains`, changeFrequency: "weekly" as const, priority: 0.8 }]
+      : []),
   ];
 
   const businessPages: MetadataRoute.Sitemap = businesses.map((business) => ({

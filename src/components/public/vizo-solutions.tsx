@@ -3,41 +3,99 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const solutions = [
+import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+
+const groups = [
   {
-    number: "01",
-    name: "SEO",
-    title: "Search engine optimization",
-    description:
-      "Improve how your website appears when customers search for businesses, services and products.",
+    title: "Online presence",
+    items: [
+      ...(domainsEnabled
+        ? [
+            {
+              name: "Vizo Domains",
+              href: "/domains",
+              description:
+                "Search, register and manage a domain name. You do not need a business on Vizo.",
+            },
+          ]
+        : []),
+      {
+        name: "Vizo Sites",
+        href: "/websites",
+        description:
+          "Create a business website from the information you already manage in Vizo.",
+      },
+      {
+        name: "Business profiles",
+        href: "/solutions#business-profile",
+        description:
+          "Manage your business information, locations, contacts and opening hours in one place.",
+      },
+    ],
   },
   {
-    number: "02",
-    name: "GEO",
-    title: "Generative engine optimization",
-    description:
-      "Prepare your business information for AI-powered search and answer engines.",
+    title: "Visibility and growth",
+    items: [
+      {
+        name: "SEO",
+        href: "/solutions#structured-data",
+        description:
+          "Improve how your website appears when customers search for businesses, services and products.",
+      },
+      {
+        name: "GEO",
+        href: "/solutions#ai-visibility",
+        description:
+          "Prepare your business information for AI-powered search and answer engines.",
+      },
+      {
+        name: "AI visibility",
+        href: "/solutions#ai-visibility",
+        description:
+          "Help AI assistants understand what your business offers, where it operates and how customers can reach it.",
+      },
+      {
+        name: "Digital advertising",
+        href: "/contact",
+        description:
+          "Reach people who are actively searching for the services and products your business provides.",
+      },
+      {
+        name: "Social media",
+        href: "/contact",
+        description:
+          "Keep your business information and message consistent across the social platforms your customers use.",
+      },
+    ],
   },
   {
-    number: "03",
-    name: "AI visibility",
-    title: "AI business visibility",
-    description:
-      "Help AI assistants understand what your business offers, where it operates and how customers can reach it.",
-  },
-  {
-    number: "04",
-    name: "Digital ads",
-    title: "Digital advertising",
-    description:
-      "Reach people who are actively searching for the services and products your business provides.",
-  },
-  {
-    number: "05",
-    name: "Social media",
-    title: "Social media visibility",
-    description:
-      "Keep your business information and message consistent across the social platforms your customers use.",
+    title: "Customer engagement",
+    items: [
+      {
+        name: "Products and services",
+        href: "/websites#products-and-services",
+        description:
+          "Publish what you sell, with descriptions and prices customers can trust.",
+      },
+      {
+        name: "Orders with Vizo Commerce",
+        href: "/websites#online-orders",
+        description:
+          "Take online orders on your Vizo website, for supported businesses such as restaurants.",
+      },
+      {
+        name: "Bookings",
+        href: "/websites#bookings",
+        description:
+          "Manage bookings in Vizo. Ask us about online booking for your business.",
+      },
+      {
+        name: "Business analytics",
+        href: "/solutions#analytics",
+        description:
+          "See your visibility score, what customers do and what to improve next.",
+      },
+    ],
   },
 ];
 
@@ -94,7 +152,7 @@ export function VizoSolutions() {
               Vizo solutions
             </p>
             <h2 className="mt-2 max-w-xl text-3xl font-bold leading-tight sm:text-4xl">
-              More ways for customers to discover your business.
+              Everything your online presence needs, connected.
             </h2>
           </div>
 
@@ -104,16 +162,16 @@ export function VizoSolutions() {
             }`}
           >
             Customers don&apos;t find a business through one channel. Vizo
-            covers search, AI assistants, ads and social media together, so your
-            details match everywhere.
+            brings your website, search, AI assistants, ads and social media
+            together, so your details match everywhere.
           </p>
         </div>
 
-        <ul className="mt-10 border-t border-white/15">
-          {solutions.map((solution, index) => (
-            <li
-              key={solution.number}
-              className={`grid gap-2 border-b border-white/15 px-2 py-6 transition duration-500 hover:bg-white/5 lg:grid-cols-[80px_1fr_1.2fr] lg:items-baseline lg:gap-8 ${
+        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+          {groups.map((group, index) => (
+            <div
+              key={group.title}
+              className={`transition duration-500 ${
                 visible
                   ? "translate-y-0 opacity-100"
                   : "translate-y-6 opacity-0"
@@ -122,23 +180,29 @@ export function VizoSolutions() {
                 transitionDelay: visible ? `${200 + index * 100}ms` : "0ms",
               }}
             >
-              <span className="text-sm font-semibold text-teal-300">
-                {solution.number}
-              </span>
-
-              <div>
-                <h3 className="text-xl font-semibold">{solution.name}</h3>
-                <p className="mt-0.5 text-sm text-slate-400">
-                  {solution.title}
-                </p>
-              </div>
-
-              <p className="max-w-xl text-sm leading-6 text-slate-300">
-                {solution.description}
-              </p>
-            </li>
+              <h3 className="text-sm font-semibold text-teal-300">
+                {group.title}
+              </h3>
+              <ul className="mt-4 border-t border-white/15">
+                {group.items.map((item) => (
+                  <li key={item.name} className="border-b border-white/15">
+                    <Link
+                      href={item.href}
+                      className="block px-2 py-5 transition hover:bg-white/5"
+                    >
+                      <span className="block text-xl font-semibold">
+                        {item.name}
+                      </span>
+                      <span className="mt-1 block text-sm leading-6 text-slate-300">
+                        {item.description}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
 
         <div
           className={`mt-10 flex flex-col gap-4 transition delay-700 duration-700 sm:flex-row sm:items-center sm:justify-between ${

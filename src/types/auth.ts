@@ -1,5 +1,5 @@
 export type UserRole =
-  "super_admin" | "business_owner" | "manager" | "content_editor" | "analyst";
+  "super_admin" | "business_owner" | "customer" | "manager" | "content_editor" | "analyst";
 
 export interface AuthUser {
   id: number;
@@ -34,6 +34,7 @@ export interface RegisterPayload {
   language?: "en" | "fr" | "rw";
   timezone?: string;
   device_name?: string;
+  account_type?: "business" | "customer";
 }
 
 export interface AuthData {

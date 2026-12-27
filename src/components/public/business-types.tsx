@@ -3,6 +3,22 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+
+const audiences = [
+  ...(domainsEnabled
+    ? [
+        { title: "Individuals", text: "Register a name for a portfolio, a family or a personal project." },
+        { title: "Domain customers", text: "Buy and manage only a domain. Nothing else is required." },
+        { title: "Developers", text: "Manage DNS records and use a domain with any hosting company." },
+      ]
+    : []),
+  { title: "Entrepreneurs", text: "Give a new idea its own website and business profile." },
+  { title: "Startups", text: "Start with one website and add services as you grow." },
+  { title: "Organizations", text: "Keep contacts, locations and services accurate for the public." },
+  { title: "Existing Vizo businesses", text: "Connect your own domain to your Vizo website." },
+];
+
 const businessTypes = [
   {
     title: "Retail and supermarkets",
@@ -83,7 +99,7 @@ export function BusinessTypes() {
             }`}
           >
             <p className="text-sm font-semibold text-teal-700">
-              Built for different businesses
+              Built for people and businesses
             </p>
             <h2 className="mt-2 text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">
               Who can use Vizo?
@@ -95,10 +111,35 @@ export function BusinessTypes() {
               visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
             }`}
           >
-            Vizo is for businesses that want customers to find accurate
-            information wherever they search, ask or discover.
+            Vizo is for anyone building an online presence, and for businesses
+            that want customers to find accurate information wherever they
+            search.
+            {domainsEnabled
+              ? " You can buy a domain without listing a business on Vizo."
+              : ""}
           </p>
         </div>
+
+        <ul className="mt-10 grid gap-x-8 gap-y-6 border-t border-slate-200 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          {audiences.map((audience) => (
+            <li key={audience.title}>
+              <h3 className="font-semibold text-slate-950">{audience.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                {audience.text}
+              </p>
+            </li>
+          ))}
+          {domainsEnabled ? (
+            <li>
+              <Link
+                href="/domains"
+                className="font-semibold text-teal-700 underline underline-offset-4"
+              >
+                Buy a domain without a business
+              </Link>
+            </li>
+          ) : null}
+        </ul>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {businessTypes.map((business, index) => (

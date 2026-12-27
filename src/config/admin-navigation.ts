@@ -55,6 +55,12 @@ export const adminNavigation: AdminNavigationGroup[] = [
         href: "/admin/websites",
         icon: Globe,
       },
+      ...(process.env.NEXT_PUBLIC_VIZO_DOMAINS_ENABLED === "true" ? [{
+        label: "Domains",
+        description: "Domain orders, pricing and operations",
+        href: "/admin/domains",
+        icon: Globe,
+      }] : []),
       {
         label: "Business types",
         description: "Manage business categories",

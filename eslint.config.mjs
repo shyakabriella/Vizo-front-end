@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Compiled by scripts/sync-domain-contract.cjs and verified with --check.
+    "src/features/vizo-domains/generated-validators.cjs",
   ]),
 ]);
 

@@ -1,0 +1,144 @@
+/*
+ * Mirrors App\Domains\Stage: every order state is a status/payment/registration triple.
+ * Unknown combinations are reported as such and never mapped to success.
+ */
+export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+
+export type OrderState = {
+  status: string;
+  payment: string;
+  registration: string;
+  connection: string;
+  purpose: string;
+  reason?: string | null;
+};
+
+export type StageInfo = { key: string; label: string; detail: string; tone: Tone; terminal: boolean };
+
+const stage = (key: string, label: string, detail: string, tone: Tone, terminal: boolean): StageInfo =>
+  ({ key, label, detail, tone, terminal });
+
+const stages: Record<string, StageInfo> = {
+  "pending/pending/pending": stage("draft", "Payment not started", "Pay before the quotation expires to continue.", "warning", false),
+  "awaiting_payment/pending/pending": stage("payment_pending", "Payment pending", "We are waiting for the payment provider to confirm this payment.", "info", false),
+  "expired/pending/pending": stage("expired", "Expired", "The quotation expired before payment. Nothing was charged for this order.", "neutral", true),
+  "failed/failed/pending": stage("payment_failed", "Payment failed", "The payment was not completed. Request a new quotation to try again.", "danger", true),
+  "processing/paid/pending": stage("payment_verified", "Payment verified", "Your payment is confirmed. Registration has not been submitted yet.", "info", false),
+  "processing/paid/submitted": stage("registration_processing", "Registration processing", "The registration was sent to the registrar and is not confirmed yet.", "info", false),
+  "action_required/paid/held": stage("held", "Your decision is needed", "Payment is held because availability, price or eligibility changed before registration.", "warning", true),
+  "manual_review/paid/unverified": stage("manual_review", "Manual review", "Vizo is checking the result with the registrar before confirming ownership.", "warning", true),
+  "manual_review/paid/failed": stage("registration_failed", "Registration failed", "The registrar rejected this registration. You can request a refund.", "danger", true),
+  "completed/paid/registered": stage("registered", "Registration confirmed", "The registrar confirmed this domain in your name.", "success", true),
+  "manual_review/paid/manual_renewal": stage("renewal_processing", "Renewal processing", "Payment is verified. The new expiry date is not confirmed yet.", "info", false),
+  "completed/paid/renewed": stage("renewed", "Renewal confirmed", "The registrar confirmed the new expiry date.", "success", true),
+  "refunded/refunded/failed": stage("refunded", "Refunded", "This payment was refunded.", "neutral", true),
+  "refunded/refunded/held": stage("refunded", "Refunded", "This payment was refunded.", "neutral", true),
+};
+
+export function orderStage(order: OrderState): StageInfo {
+  const found = stages[`${order.status}/${order.payment}/${order.registration}`];
+  if (!found) return stage("unknown", "Status needs review", "This status is not recognised. Contact Vizo support before paying again.", "warning", true);
+  if (found.key === "manual_review" && order.reason === "registrar_action_required") {
+    return { ...found, key: "registrar_action", label: "Registrar action required", detail: "The registrar needs more information before completing this registration." };
+  }
+  return found;
+}
+
+const connections: Record<string, { label: string; tone: Tone }> = {
+  none: { label: "Not requested", tone: "neutral" },
+  requested: { label: "Website connection pending", tone: "info" },
+  verification_required: { label: "Ownership verification pending", tone: "warning" },
+  dns_required: { label: "DNS configuration pending", tone: "warning" },
+  tls_required: { label: "SSL pending", tone: "warning" },
+  connected: { label: "Connected", tone: "success" },
+  disconnected: { label: "Disconnected", tone: "neutral" },
+};
+
+export function connectionState(value: string) {
+  return connections[value] ?? { label: "Status needs review", tone: "warning" as Tone };
+}
+
+/** Poll only while the backend can still move the order without customer input. */
+export function shouldPoll(order: OrderState): boolean {
+  const current = orderStage(order);
+  if (current.key === "draft") return false;
+  return !current.terminal || (current.key === "registered" && order.connection === "requested");
+}
+
+export type Step = { label: string; state: "done" | "current" | "waiting" | "failed" };
+
+export function orderSteps(order: OrderState, ssl?: string | null): Step[] {
+  const key = orderStage(order).key;
+  const paid = order.payment === "paid" || order.payment === "refunded";
+  const registered = key === "registered" || key === "renewed";
+  const failed = ["registration_failed", "refunded"].includes(key);
+  const steps: Step[] = [
+    { label: "Order created", state: "done" },
+    { label: "Payment verified", state: paid ? "done" : ["payment_failed", "expired"].includes(key) ? "failed" : "current" },
+    {
+      label: order.purpose === "renewal" ? "Renewal confirmed" : "Registration confirmed",
+      state: registered ? "done" : failed ? "failed" : paid ? "current" : "waiting",
+    },
+  ];
+  if (order.purpose === "registration" && order.connection !== "none") {
+    const rank = ["requested", "verification_required", "dns_required", "tls_required", "connected"].indexOf(order.connection);
+    const progress = (needed: number): Step["state"] => !registered || rank < 0 ? "waiting" : rank > needed ? "done" : rank === needed ? "current" : "waiting";
+    steps.push(
+      { label: "Website ownership verified", state: rank === 0 && registered ? "current" : progress(1) },
+      { label: "DNS verified", state: progress(2) },
+      { label: "SSL verified", state: order.connection === "connected" ? "done" : progress(3) },
+    );
+  } else if (order.purpose === "registration" && registered && ssl) {
+    steps.push({ label: "SSL certificate", state: ssl === "active" ? "done" : "waiting" });
+  }
+  return steps;
+}
+
+export function toneFor(value: string | null | undefined): Tone {
+  if (!value) return "neutral";
+  if (["active", "completed", "paid", "succeeded", "registered", "renewed", "connected", "confirmed", "delivered", "stored", "zone_active", "verified", "enabled", "resolved"].includes(value)) return "success";
+  if (["failed", "expired", "refund_failed", "suspended", "declined", "blocked", "unavailable"].includes(value)) return "danger";
+  if (["manual_review", "action_required", "verification_required", "expiry_risk", "unverified", "held", "information_required", "escalated", "unknown", "redemption_period", "pending_delete"].includes(value)) return "warning";
+  if (["processing", "pending", "awaiting_payment", "submitted", "reviewing", "refunding", "scheduled", "sending", "open", "requested"].includes(value)) return "info";
+  return "neutral";
+}
+
+const actionLabels: Record<string, string> = {
+  pay: "Pay for this order",
+  await_verification: "Waiting for payment verification",
+  requote: "Review the updated price",
+  request_refund: "Request a refund",
+  contact_support: "Contact support",
+  await_renewal: "Waiting for renewal confirmation",
+  renew: "Renewal available",
+  renew_soon: "Renew soon",
+  transfer_request: "Transfer available on request",
+  manage: "Manage domain",
+  await_refund: "Refund in progress",
+  check_configuration: "Check domain configuration",
+  provide_information: "Vizo needs more information",
+  resume_checkout: "Resume payment",
+  verification_required: "Verify website ownership",
+  dns_required: "Complete DNS configuration",
+  tls_required: "Waiting for SSL",
+};
+
+export const actionLabel = (value: string) => actionLabels[value] ?? value.replaceAll("_", " ");
+
+const reasons: Record<string, string> = {
+  reconfirm_availability_or_price: "Availability or price changed before registration.",
+  reconfirm_renewal: "The renewal quotation expired before payment was verified.",
+  renewal_pending: "Waiting for the registrar to confirm the new expiry date.",
+  registrar_rejected: "The registrar rejected the registration.",
+  registrar_action_required: "The registrar needs more information.",
+  ownership_unconfirmed: "The registrar has not confirmed the owner yet.",
+  registration_timeout: "The registrar did not confirm in time.",
+  business_not_eligible: "The selected business can no longer be connected.",
+};
+
+export const reasonText = (value: string | null | undefined) =>
+  value ? reasons[value] ?? humanReason(value) : null;
+
+function humanReason(value: string) {
+  return /^[a-z0-9_]+$/.test(value) ? `${value.charAt(0).toUpperCase()}${value.slice(1).replaceAll("_", " ")}.` : null;
+}

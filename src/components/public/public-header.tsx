@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
+import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 
 const solutionLinks = [
   {
@@ -21,11 +22,13 @@ const solutionLinks = [
   {
     title: "Audit and analytics",
     description: "See what is holding your visibility back.",
-    href: "/solutions#audit",
+    href: "/solutions#analytics",
   },
 ];
 
 const navigationLinks = [
+  ...(domainsEnabled ? [{ label: "Domains", href: "/domains" }] : []),
+  { label: "Websites", href: "/websites" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Pricing", href: "/pricing" },
   { label: "Contact", href: "/contact" },
@@ -34,7 +37,7 @@ const navigationLinks = [
 export function PublicHeader() {
   const pathname = usePathname();
   // pages that start with a dark banner need a white logo
-  const darkBanner = ["/", "/solutions", "/how-it-works", "/pricing", "/contact", "/solutions/retail", "/solutions/hotels", "/solutions/restaurants", "/solutions/salons"].includes(pathname);
+  const darkBanner = ["/", "/solutions", "/how-it-works", "/pricing", "/contact", "/solutions/retail", "/solutions/hotels", "/solutions/restaurants", "/solutions/salons", "/domains", "/websites"].includes(pathname);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
@@ -83,7 +86,7 @@ export function PublicHeader() {
               type="button"
               onClick={() => setSolutionsOpen((open) => !open)}
               aria-expanded={solutionsOpen}
-              className="flex h-11 items-center gap-2 rounded-md px-5 text-sm font-medium transition hover:bg-white/10"
+              className="flex h-11 items-center gap-2 rounded-md px-3 text-sm xl:px-5 font-medium transition hover:bg-white/10"
             >
               Solutions
               <ChevronDown
@@ -130,7 +133,7 @@ export function PublicHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex h-11 items-center rounded-md px-5 text-sm font-medium transition hover:bg-white/10 ${
+              className={`flex h-11 items-center rounded-md px-3 text-sm xl:px-5 font-medium transition hover:bg-white/10 ${
                 pathname === item.href ? "bg-white/10" : ""
               }`}
             >
@@ -142,14 +145,14 @@ export function PublicHeader() {
 
           <Link
             href="/login"
-            className="flex h-11 items-center rounded-md px-5 text-sm font-medium transition hover:bg-white/10"
+            className="flex h-11 items-center rounded-md px-3 text-sm xl:px-5 font-medium transition hover:bg-white/10"
           >
             Sign in
           </Link>
 
           <Link
             href="/register"
-            className="flex h-11 items-center rounded-md bg-white px-5 text-sm font-semibold text-[#0b0a32] transition hover:bg-slate-200"
+            className="flex h-11 items-center rounded-md bg-white px-3 text-sm xl:px-5 font-semibold text-[#0b0a32] transition hover:bg-slate-200"
           >
             Get started
           </Link>

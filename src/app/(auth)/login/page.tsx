@@ -6,17 +6,14 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
+import { authPath, homeFor } from "@/features/vizo-domains/shared/purchase";
+import { useReturnPath } from "@/features/vizo-domains/shared/use-return-path";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getFieldErrors } from "@/services/auth.service";
-import type { AuthUser } from "@/types/auth";
 
 interface LoginFields {
   email?: string;
   password?: string;
-}
-
-function redirectForUser(user: AuthUser): string {
-  return user.roles.includes("super_admin") ? "/admin" : "/dashboard";
 }
 
 const inputClass =
@@ -25,6 +22,7 @@ const inputClass =
 export default function LoginPage() {
   const router = useRouter();
   const { user, isLoading, login } = useAuth();
+  const next = useReturnPath();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,9 +34,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isLoading && user) {
-      router.replace(redirectForUser(user));
+      router.replace(homeFor(user, next));
     }
-  }, [isLoading, router, user]);
+  }, [isLoading, next, router, user]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +72,7 @@ export default function LoginPage() {
         remember,
       );
 
-      router.replace(redirectForUser(authenticatedUser));
+      router.replace(homeFor(authenticatedUser, next));
       router.refresh();
     } catch (error) {
       setErrors(getFieldErrors(error));
@@ -155,7 +153,9 @@ export default function LoginPage() {
 
           <h2 className="text-3xl font-bold text-[#10104b]">Sign in to Vizo</h2>
           <p className="mt-2 text-slate-500">
-            Continue managing your business visibility.
+            {next
+              ? "Sign in to continue with your domain."
+              : "Continue managing your business visibility."}
           </p>
 
           {message ? (
@@ -297,7 +297,7 @@ export default function LoginPage() {
           <p className="mt-6 text-center text-sm text-slate-600">
             New to Vizo?{" "}
             <Link
-              href="/register"
+              href={authPath("/register", next)}
               className="font-medium text-teal-700 underline underline-offset-4"
             >
               Create a business account

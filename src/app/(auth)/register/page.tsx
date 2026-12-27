@@ -7,6 +7,8 @@ import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
+import { authPath, homeFor } from "@/features/vizo-domains/shared/purchase";
+import { useReturnPath } from "@/features/vizo-domains/shared/use-return-path";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getValidationErrors } from "@/lib/api";
 
@@ -56,6 +58,7 @@ const fields = [
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
+  const next = useReturnPath();
 
   const [form, setForm] = useState({
     name: "",
@@ -87,8 +90,10 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await register({
+      const user = await register({
         ...form,
+        // People who come to buy a domain do not need a business account.
+        ...(next ? { account_type: "customer" as const } : {}),
         phone: form.phone || undefined,
         language: "en",
         timezone: "Africa/Kigali",
@@ -97,7 +102,7 @@ export default function RegisterPage() {
       toast.success(
         "Account created. Please check your email for verification.",
       );
-      router.replace("/dashboard");
+      router.replace(homeFor(user, next));
     } catch (error) {
       setErrors(getValidationErrors(error));
       toast.error(
@@ -164,7 +169,9 @@ export default function RegisterPage() {
             Create your Vizo account
           </h2>
           <p className="mt-2 text-slate-500">
-            Start improving your business visibility.
+            {next
+              ? "Create a free account to continue with your domain. No business is needed."
+              : "Start improving your business visibility."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
@@ -251,7 +258,7 @@ export default function RegisterPage() {
           <p className="mt-6 text-center text-sm text-slate-600">
             Already have an account?{" "}
             <Link
-              href="/login"
+              href={authPath("/login", next)}
               className="font-medium text-teal-700 underline underline-offset-4"
             >
               Sign in

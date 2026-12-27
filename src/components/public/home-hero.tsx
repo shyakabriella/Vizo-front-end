@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+
 export function HomeHero() {
   return (
     <section className="relative flex min-h-[620px] items-center overflow-hidden bg-[#050816] pt-24 lg:min-h-[680px]">
@@ -20,23 +22,24 @@ export function HomeHero() {
       <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 py-14 sm:px-8 lg:px-12">
         <div className="max-w-3xl">
           <h1 className="fade-up text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
-            Connect your business with AI and more customers.
+            Build your online presence. Connect with AI. Reach more customers.
           </h1>
 
           <p
             className="fade-up mt-5 max-w-2xl text-base leading-7 text-slate-100 sm:text-lg"
             style={{ animationDelay: "150ms" }}
           >
-            Vizo connects your website and business information with AI
-            assistants, search engines and digital platforms, so customers find
-            the right hours, prices and address wherever they search.
+            Vizo helps you {domainsEnabled ? "register domains, " : ""}create
+            professional websites, connect your business information with AI
+            assistants and search engines, and reach more customers through one
+            connected platform.
           </p>
 
           <p
             className="fade-up mt-4 text-sm text-slate-300"
             style={{ animationDelay: "250ms" }}
           >
-            AI visibility · SEO · GEO · Digital ads · Social media · Analytics
+            {domainsEnabled ? "Domains · " : ""}Websites · AI visibility · SEO · GEO · Digital ads · Social media · Analytics
           </p>
 
           <div
@@ -47,14 +50,14 @@ export function HomeHero() {
               href="/register"
               className="inline-flex h-12 items-center justify-center rounded-md bg-teal-400 px-7 text-sm font-semibold text-[#06121d] transition hover:bg-teal-300"
             >
-              Boost your visibility
+              Grow your business
             </Link>
 
             <Link
-              href="/how-it-works"
+              href={domainsEnabled ? "#find-a-domain" : "/websites"}
               className="inline-flex h-12 items-center justify-center rounded-md border border-white/40 px-7 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              See how Vizo works
+              {domainsEnabled ? "Find a domain" : "Explore Vizo Sites"}
             </Link>
           </div>
         </div>
