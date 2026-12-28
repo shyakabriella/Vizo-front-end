@@ -16,7 +16,7 @@ export function DomainMarketplace({ initial = null }: { initial?: string | null 
   const extension = catalog.data?.extensions.find((item) => item.extension === selected?.split(".").pop()) ?? null;
 
   return <div className="space-y-8">
-    <PageHeader title="Find your domain" description="Search for a name, get the official Vizo price in RWF, then register it. You do not need a business on Vizo." />
+    <PageHeader title="Search and buy" description="Search for a name, get the official Vizo price in RWF, then register it. You do not need a business on Vizo." />
     {!capabilities.data && !capabilities.error ? <p role="status" className="py-6 text-sm text-slate-600">Loading…</p>
       : <CartPanel current={initial} open={capabilities.data?.checkout ?? true} />}
     {capabilities.data?.lookup_enabled === false || (!capabilities.data && !capabilities.error) ? null : <DomainSearch initial={initial} actionLabel="View price for" onSelect={(name) => setSelected(name)}>

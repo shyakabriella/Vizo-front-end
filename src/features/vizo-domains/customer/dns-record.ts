@@ -68,3 +68,9 @@ export function recordValue(record: DnsRecord): string {
   const data = record.data ?? {};
   return record.type === "SRV" ? `${data.priority} ${data.weight} ${data.port} ${data.target}` : record.type === "CAA" ? `${data.flags} ${data.tag} ${data.value}` : "";
 }
+
+/** Filters the records that are already loaded. */
+export function filterRecords(records: DnsRecord[], text: string, type: string): DnsRecord[] {
+  const needle = text.trim().toLowerCase();
+  return records.filter((record) => (!type || record.type === type) && (!needle || record.name.toLowerCase().includes(needle) || recordValue(record).toLowerCase().includes(needle)));
+}

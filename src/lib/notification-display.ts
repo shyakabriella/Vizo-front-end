@@ -1,3 +1,4 @@
+import { messageText } from "@/features/vizo-domains/shared/status";
 import type { NotificationData, VizoNotification } from "@/types/notification";
 
 export type NotificationWorkspace = "admin" | "dashboard";
@@ -75,7 +76,7 @@ export function notificationDescription(
     stringValue(data, "message") ?? stringValue(data, "description");
 
   if (explicitMessage) {
-    return explicitMessage;
+    return notification.type === "domain.transactional" ? messageText(explicitMessage) : explicitMessage;
   }
 
   const business = stringValue(data, "business_name");
@@ -104,6 +105,11 @@ export function notificationHref(
   workspace: NotificationWorkspace = "admin",
 ): string {
   const dataType = stringValue(notification.data, "type") ?? notification.type;
+  const domainOrder = stringValue(notification.data, "order");
+
+  if (notification.type === "domain.transactional" && domainOrder && /^[0-9a-f-]{36}$/.test(domainOrder)) {
+    return `/${workspace}/domains/orders/${domainOrder}`;
+  }
 
   if (
     dataType.includes("advertising_campaign") ||

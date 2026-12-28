@@ -20,6 +20,8 @@ interface BusinessWorkspaceValue {
   selectedBusiness: Business | null;
   selectedBusinessId: string | null;
   isLoading: boolean;
+  /** The first answer has arrived. Stays true while the list is refreshed. */
+  hasLoaded: boolean;
   error: string;
   selectBusiness: (publicId: string) => void;
   refreshBusinesses: () => Promise<void>;
@@ -39,6 +41,7 @@ export function BusinessWorkspaceProvider({
     null,
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState("");
 
   const refreshBusinesses = useCallback(async (): Promise<void> => {
@@ -73,6 +76,7 @@ export function BusinessWorkspaceProvider({
       );
     } finally {
       setIsLoading(false);
+      setHasLoaded(true);
     }
   }, []);
 
@@ -110,6 +114,7 @@ export function BusinessWorkspaceProvider({
       selectedBusiness,
       selectedBusinessId,
       isLoading,
+      hasLoaded,
       error,
       selectBusiness,
       refreshBusinesses,
@@ -119,6 +124,7 @@ export function BusinessWorkspaceProvider({
       selectedBusiness,
       selectedBusinessId,
       isLoading,
+      hasLoaded,
       error,
       selectBusiness,
       refreshBusinesses,

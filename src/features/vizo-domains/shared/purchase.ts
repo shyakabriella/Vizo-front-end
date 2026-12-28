@@ -7,27 +7,45 @@ export const domainSearchPath = domainSearchEnabled ? "/domains" : "/#find-a-dom
 
 const base = "/dashboard/domains";
 export const customerDashboard = base;
+/** Search, cart and quotation inside the customer dashboard. */
+export const dashboardSearch = `${base}/search`;
 /** Until the domain dashboard is open, customers come back to their cart after signing in. */
 export const cartCheckout = "/cart?checkout=1";
-export const afterCheckoutSignIn = domainsEnabled ? customerDashboard : cartCheckout;
-const pages = /^\/dashboard\/domains(?:\/(?:portfolio|billing|activity|orders(?:\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?|manage\/[1-9]\d{0,15}))?$/;
+export const afterCheckoutSignIn = domainsEnabled ? dashboardSearch : cartCheckout;
+const pages = /^\/dashboard\/domains(?:\/(?:search|portfolio|transfers|websites|connections|billing|payments|renewals|notifications|activity|security|support|orders(?:\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?|manage\/[1-9]\d{0,15}|[1-9]\d{0,15}(?:\/(?:dns|nameservers|website|redirects|security|access|renewal|contacts|activity|traffic))?))?$/;
 
 /** The only thing carried through sign-in is the public domain name. */
 export function purchasePath(name: string): string {
-  return `${base}?name=${encodeURIComponent(name)}`;
+  return `${dashboardSearch}?name=${encodeURIComponent(name)}`;
 }
 
 /** Rebuilds a known Domains address from scratch. Anything else, including other sites, becomes null. */
 export function safeReturnPath(value: string | null | undefined): string | null {
   if (!value || value.length > 200) return null;
   if (pages.test(value)) return value;
-  if (!value.startsWith(`${base}?`)) return null;
-  const name = normalizeSearch(new URLSearchParams(value.slice(base.length + 1)).get("name") ?? "");
-  return name?.includes(".") ? purchasePath(name) : base;
+  // Links made before the workspace existed carry the name on the base address.
+  const from = [dashboardSearch, base].find((path) => value.startsWith(`${path}?`));
+  // Filters are not carried through sign-in, only the page.
+  if (!from) { const page = value.split("?")[0]; return pages.test(page) ? page : null; }
+  const name = normalizeSearch(new URLSearchParams(value.slice(from.length + 1)).get("name") ?? "");
+  return name?.includes(".") ? purchasePath(name) : from;
 }
 
 export function authPath(page: "/login" | "/register", next: string | null): string {
   return next ? `${page}?next=${encodeURIComponent(next)}` : page;
+}
+
+/** After choosing "manage my business" on the register page. An account that already has a business stays on its dashboard. */
+export const businessStart = "/dashboard?start=business";
+export const createBusinessPath = "/dashboard/businesses/create";
+
+/**
+ * Which dashboard an account gets. The business dashboard needs a business, owned or shared. Everyone else gets Domains.
+ * `businesses` is null when the list could not be loaded. Then the role decides, so nobody loses business tools by accident.
+ */
+export function usesDomainDashboard(user: { roles: readonly string[] } | null | undefined, businesses: number | null): boolean {
+  if (!domainsEnabled || !user || user.roles.includes("super_admin")) return false;
+  return businesses === null ? isDomainCustomer(user) : businesses === 0;
 }
 
 /** Someone who only buys domains: no business tools are shown until they create or join a business. */

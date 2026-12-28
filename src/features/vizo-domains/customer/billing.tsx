@@ -5,22 +5,23 @@ import { z } from "zod";
 
 import { formatDate, formatMoney, humanize } from "../shared/format";
 import { billingRow } from "../shared/schemas";
-import { Badge, PageHeader, Pager, Panel, QueryState, styles, Table, TextLink } from "../shared/ui";
+import { Badge, PageHeader, Pager, Panel, QueryState, RowList, styles, TextLink } from "../shared/ui";
 import { useDomainQuery } from "../shared/use-domain";
 
-const kinds = [["invoices", "Invoices"], ["transactions", "Payments"], ["receipts", "Receipts"]];
+const allKinds = [["invoices", "Invoices"], ["transactions", "Payments"], ["receipts", "Receipts"]];
 type Row = z.infer<typeof billingRow>;
 
-export function BillingTable({ admin = false }: { admin?: boolean }) {
-  const [kind, setKind] = useState("invoices");
+export function BillingTable({ admin = false, only }: { admin?: boolean; only?: string[] }) {
+  const kinds = only ? allKinds.filter(([value]) => only.includes(value)) : allKinds;
+  const [kind, setKind] = useState(kinds[0][0]);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<Row | null>(null);
   const query = useDomainQuery(admin ? "get_api_admin_domains_billing_kind" : "get_api_my_domains_billing_kind", z.array(billingRow), { path: { kind }, query: { page } });
   const base = admin ? "/admin/domains/orders/" : "/dashboard/domains/orders/";
-  return <Panel title="Billing records">
-    <div role="group" aria-label="Billing record type" className="flex flex-wrap gap-2">{kinds.map(([value, label]) => <button key={value} type="button" aria-pressed={kind === value} className={kind === value ? styles.primary : styles.secondary} onClick={() => { setKind(value); setPage(1); setOpen(null); }}>{label}</button>)}</div>
+  return <Panel title={kinds.length === 1 ? kinds[0][1] : "Billing records"}>
+    {kinds.length > 1 && <div role="group" aria-label="Billing record type" className="flex flex-wrap gap-2">{kinds.map(([value, label]) => <button key={value} type="button" aria-pressed={kind === value} className={kind === value ? styles.primary : styles.secondary} onClick={() => { setKind(value); setPage(1); setOpen(null); }}>{label}</button>)}</div>}
     <QueryState query={query} empty="No records.">
-      <Table caption={`Domain ${kind}`} rows={query.data ?? []} rowKey={(row) => row.invoice_number} columns={[
+      <RowList caption={`Domain ${kind}`} rows={query.data ?? []} rowKey={(row) => row.invoice_number} columns={[
         { label: "Domain", cell: (row) => <TextLink href={`${base}${row.order_id}`}>{row.name}</TextLink> }, { label: "For", cell: (row) => humanize(row.purpose) },
         { label: kind === "receipts" ? "Receipt" : "Invoice", cell: (row) => <span className="break-all">{kind === "receipts" ? row.receipt_number : row.invoice_number}</span> },
         { label: "Total", cell: (row) => formatMoney(row.total, row.currency) }, { label: "Due", cell: (row) => formatMoney(row.amount_due, row.currency) },
@@ -40,5 +41,9 @@ export function BillingTable({ admin = false }: { admin?: boolean }) {
 }
 
 export function DomainBilling() {
-  return <div className="space-y-6"><PageHeader title="Domain billing" description="Invoices, payments and receipts for registrations and renewals. To request a refund, open the order." /><BillingTable /></div>;
+  return <div className="space-y-6"><PageHeader title="Invoices" description="Invoices for domain registrations and renewals. To pay one, open its order." /><BillingTable only={["invoices"]} /></div>;
+}
+
+export function DomainPayments() {
+  return <div className="space-y-6"><PageHeader title="Payments" description="Payments and receipts for your domains. To request a refund, open the order." /><BillingTable only={["transactions", "receipts"]} /></div>;
 }

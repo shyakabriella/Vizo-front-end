@@ -94,6 +94,21 @@ export function Stats({ items }: { items: [string, ReactNode][] }) {
 
 export type Column<T> = { label: string; cell: (row: T) => ReactNode };
 
+/** The same rows as a readable list on small screens and as a table on larger ones. Use `wide` for tables with many columns. */
+export function RowList<T>({ caption, columns, rows, rowKey, wide = false }: { caption: string; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; wide?: boolean }) {
+  return <>
+    <ul aria-label={caption} className={`divide-y divide-slate-100 ${wide ? "xl:hidden" : "md:hidden"}`}>{rows.map((row) => <li key={rowKey(row)} className="space-y-2 py-4 text-sm first:pt-0 last:pb-0">
+      {columns.map((column, index) => index === 0 ? <div key={column.label} className="break-all text-base">{column.cell(row)}</div>
+        : <div key={column.label} className="flex items-start justify-between gap-4"><span className="shrink-0 text-slate-600">{column.label}</span><span className="min-w-0 break-words text-right">{column.cell(row)}</span></div>)}</li>)}</ul>
+    <div className={wide ? "hidden xl:block" : "hidden md:block"}><Table caption={caption} columns={columns} rows={rows} rowKey={rowKey} /></div>
+  </>;
+}
+
+/** A feature that customers may look for but Vizo cannot perform yet. Never shows a control. */
+export function Unavailable({ title, children }: { title: string; children: ReactNode }) {
+  return <Panel title={title} actions={<Badge label="Not available" tone="neutral" />}><div className="space-y-2 text-sm text-slate-700">{children}</div></Panel>;
+}
+
 export function Table<T>({ caption, columns, rows, rowKey }: { caption: string; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number }) {
   return <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-xl border border-slate-200">
     <table className="w-full min-w-max text-left text-sm">

@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { DomainDetail } from "@/features/vizo-domains/customer/domain-detail";
-
-export const metadata: Metadata = { title: "Manage domain | Vizo" };
-
+/** Address used before the domain workspace. Kept for bookmarks and older messages. */
 export default async function Page({ params }: { params: Promise<{ asset: string }> }) {
   const { asset } = await params;
-  if (!/^[1-9]\d{0,15}$/.test(asset)) notFound();
-  return <DomainDetail key={asset} asset={Number(asset)} />;
+  if (!/^[1-9]\d{0,14}$/.test(asset)) notFound();
+  redirect(`/dashboard/domains/${asset}`);
 }

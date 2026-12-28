@@ -8,10 +8,11 @@ import { toast } from "sonner";
 
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { VizoLogo } from "@/components/public/vizo-logo";
-import { authPath, domainsEnabled, homeFor } from "@/features/vizo-domains/shared/purchase";
+import { authPath, businessStart, domainsEnabled, homeFor } from "@/features/vizo-domains/shared/purchase";
 import { useReturnPath } from "@/features/vizo-domains/shared/use-return-path";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getValidationErrors } from "@/lib/api";
+import type { User } from "@/types/auth";
 
 const fields = [
   {
@@ -60,6 +61,10 @@ export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
   const next = useReturnPath();
+  const [purpose, setPurpose] = useState<"domain" | "business">("business");
+  // People who come to buy a domain do not need a business account.
+  const customer = domainsEnabled && (Boolean(next) || purpose === "domain");
+  const home = (user: User) => customer || !domainsEnabled || homeFor(user) !== "/dashboard" ? homeFor(user, next) : businessStart;
 
   const [form, setForm] = useState({
     name: "",
@@ -93,8 +98,7 @@ export default function RegisterPage() {
     try {
       const user = await register({
         ...form,
-        // People who come to buy a domain do not need a business account.
-        ...(domainsEnabled && next ? { account_type: "customer" as const } : {}),
+        ...(customer ? { account_type: "customer" as const } : {}),
         phone: form.phone || undefined,
         language: "en",
         timezone: "Africa/Kigali",
@@ -103,7 +107,7 @@ export default function RegisterPage() {
       toast.success(
         "Account created. Please check your email for verification.",
       );
-      router.replace(homeFor(user, next));
+      router.replace(home(user));
     } catch (error) {
       setErrors(getValidationErrors(error));
       toast.error(
@@ -172,12 +176,26 @@ export default function RegisterPage() {
           <p className="mt-2 text-slate-500">
             {next
               ? "Create a free account to continue with your domain. No business is needed."
-              : "Start improving your business visibility."}
+              : domainsEnabled ? "Choose what you need. You can add the other one later." : "Start improving your business visibility."}
           </p>
 
+          {domainsEnabled && !next && (
+            <fieldset className="mt-6">
+              <legend className="mb-2 text-sm font-medium text-slate-700">What do you want to do?</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {([["domain", "Get a domain name", "Buy and manage domains. No business needed."], ["business", "Manage my business", "Business page, website and visibility."]] as const).map(([value, label, text]) => (
+                  <label key={value} className="flex cursor-pointer items-start gap-3 rounded-md border border-slate-300 p-3 text-sm has-checked:border-teal-600 has-checked:bg-teal-50">
+                    <input type="radio" name="purpose" value={value} checked={purpose === value} onChange={() => setPurpose(value)} className="mt-1" />
+                    <span><span className="block font-semibold text-[#10104b]">{label}</span><span className="text-slate-600">{text}</span></span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
           <GoogleSignIn
-            customer={domainsEnabled && Boolean(next)}
-            onDone={(user) => router.replace(homeFor(user, next))}
+            customer={customer}
+            onDone={(user) => router.replace(home(user))}
           />
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">

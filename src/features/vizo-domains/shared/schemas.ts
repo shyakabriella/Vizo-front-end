@@ -56,11 +56,14 @@ export const assetRow = z.object({
   id: int, order_id: text, user_id: int, name: text, lifecycle: text, registered_at: text, expires_at: nullable, dns: text, ssl: text,
   certificate_expiry: nullable, checked_at: nullable, sync_error: nullable,
 });
+export const portfolioRow = assetRow.extend({ connection: text, website: nullable, auto_renew: z.boolean().nullable() });
 export const dashboardSchema = z.object({
   total: int, active: int, expired: int, expiring: int, pending: int, failed: int, required_actions: int, pending_renewals: int, pending_refunds: int, verification_required: int,
 });
+export const overviewSchema = dashboardSchema.extend({ pending_payments: int, pending_registrations: int, connected: int, connecting: int });
 export const actionRow = z.object({ id: text, domain: text, reason: nullable, actions: z.array(text) });
 export const eventRow = z.object({ id: int, order_id: text, event: text, result: text, reason: nullable, created_at: text });
+export const customerEventRow = eventRow.extend({ name: text });
 export const requestRow = z.object({ id: int, order_id: text, operation: text, status: text, created_at: text, updated_at: text });
 export const messageRow = z.object({ id: int, mine: z.boolean(), message: text, at: text });
 export const billingRow = z.object({

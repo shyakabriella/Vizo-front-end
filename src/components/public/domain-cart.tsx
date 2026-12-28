@@ -4,7 +4,7 @@ import { Globe, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { customerDashboard, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { dashboardSearch, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 import { useAuth } from "@/hooks/use-auth";
 import { removeFromCart, usd, useCart } from "@/lib/domain-cart";
 import { type DomainResult, type DomainStatus, splitDomain } from "@/lib/domain-names";
@@ -81,7 +81,7 @@ export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) 
               <p className="mt-2 text-xs leading-5 text-slate-600">The final price and any tax are confirmed before you pay. A name in the cart is not reserved.</p>
 
               {ready.length === 0 ? null : domainsEnabled ? (
-                <Link href={user ? customerDashboard : "/checkout"} className={`${primary} mt-5`}>Checkout</Link>
+                <Link href={user ? dashboardSearch : "/checkout"} className={`${primary} mt-5`}>Checkout</Link>
               ) : !user ? (
                 <Link href="/checkout" className={`${primary} mt-5`}>Checkout</Link>
               ) : !checkout && !returned ? (

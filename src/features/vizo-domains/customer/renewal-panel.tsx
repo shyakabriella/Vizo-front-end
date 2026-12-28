@@ -10,13 +10,13 @@ import { Facts, Feedback, Notice, Panel, QueryState, styles } from "../shared/ui
 import { useDomainAction, useDomainQuery, useNow } from "../shared/use-domain";
 import { Countdown, PriceBreakdown } from "./domain-quotation";
 
-const renewal = z.object({ manual: z.boolean(), auto_renew: z.boolean().nullable(), order: z.string(), current_quote: z.object({ id: z.uuid(), price: priceSchema, expires_at: z.string().nullable() }).nullable() });
+export const renewalSchema = z.object({ manual: z.boolean(), auto_renew: z.boolean().nullable(), order: z.string(), current_quote: z.object({ id: z.uuid(), price: priceSchema, expires_at: z.string().nullable() }).nullable() });
 
 export function RenewalPanel({ asset, expires, active }: { asset: number; expires: string | null; active: boolean }) {
   const router = useRouter();
   const now = useNow();
   const [accepted, setAccepted] = useState(false);
-  const query = useDomainQuery("get_api_my_domains_asset_renewal", renewal, { path: { asset } });
+  const query = useDomainQuery("get_api_my_domains_asset_renewal", renewalSchema, { path: { asset } });
   const terms = useDomainQuery("get_api_domains_terms", termsSchema);
   const action = useDomainAction();
   const quote = query.data?.current_quote;

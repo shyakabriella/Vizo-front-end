@@ -125,6 +125,26 @@ const actionLabels: Record<string, string> = {
 
 export const actionLabel = (value: string) => actionLabels[value] ?? value.replaceAll("_", " ");
 
+const events: Record<string, string> = {
+  order: "Order", checkout: "Checkout", payment: "Payment", preflight: "Final availability check", submission: "Sent to the registrar", registration: "Registration", refund: "Refund", refund_failed: "Refund",
+  renewal: "Renewal", renewal_quote: "Renewal price", renewal_reminder: "Renewal reminder", renew: "Renewal request", transfer: "Transfer request", contacts: "Owner correction", lock: "Transfer lock", privacy: "Registration privacy",
+  auto_renew: "Automatic renewal", address: "Owner address", access: "Shared access", expiration: "Expiry", sync_error: "Provider status", ssl: "SSL certificate", dns: "DNS", zone: "DNS zone", support: "Support message", website: "Website connection",
+};
+
+/** Plain words for a history entry. Record numbers stay out of the text. */
+export function eventText(value: string): string {
+  const [, method] = /^dns\.(post|put|delete)\./.exec(value) ?? [];
+  if (method) return { post: "DNS record added", put: "DNS record changed", delete: "DNS record deleted" }[method]!;
+  if (value.startsWith("website.")) return "Website connection";
+  return events[value] ?? `${value.charAt(0).toUpperCase()}${value.slice(1).replace(/[_.]+/g, " ")}`;
+}
+
+/** Messages without their own template arrive as "name — event — status" codes. */
+export function messageText(body: string): string {
+  const [, name, event, state] = /^(\S+) — ([a-z][a-z0-9_.]*) — ([a-z_]+)$/.exec(body) ?? [];
+  return name ? `${eventText(event)} for ${name}: ${state.replaceAll("_", " ")}.` : body;
+}
+
 const reasons: Record<string, string> = {
   reconfirm_availability_or_price: "Availability or price changed before registration.",
   reconfirm_renewal: "The renewal quotation expired before payment was verified.",

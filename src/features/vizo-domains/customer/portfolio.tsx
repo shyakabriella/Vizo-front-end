@@ -1,60 +1,71 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 
-import { daysUntil, formatDate, humanize } from "../shared/format";
-import { actionRow, assetRow, dashboardSchema, eventRow } from "../shared/schemas";
-import { actionLabel, reasonText } from "../shared/status";
-import { Badge, PageHeader, Pager, Panel, QueryState, Stats, styles, Table, TextLink } from "../shared/ui";
+import { daysUntil, formatDate } from "../shared/format";
+import { dashboardSearch } from "../shared/purchase";
+import { portfolioRow } from "../shared/schemas";
+import { connectionState } from "../shared/status";
+import { Badge, PageHeader, Pager, Panel, QueryState, RowList, styles, TextLink } from "../shared/ui";
 import { useDomainQuery, useNow } from "../shared/use-domain";
+import { emptyFilters, filterQuery, type PortfolioFilters } from "./portfolio-filters";
+import { sectionPath } from "./workspace-nav";
 
 const sharedRow = z.object({ asset_id: z.number(), name: z.string(), rights: z.array(z.string()), expires_at: z.string().nullable() });
+type Row = z.infer<typeof portfolioRow>;
 
-export function DomainPortfolio() {
+export function Expiry({ value, now }: { value: string | null; now: number }) {
+  const days = daysUntil(value, now);
+  return <>{formatDate(value)}{days !== null && days <= 30 && <span className="block text-xs font-medium text-amber-800">{days < 0 ? "Expired" : `In ${days} days`}</span>}</>;
+}
+
+export const renewalText = (value: boolean | null) => value === null ? "Not reported" : value ? "On" : "Off";
+
+function RowActions({ row }: { row: Row }) {
+  return <span className="flex justify-end gap-x-4 xl:justify-start">{([["DNS", "dns"], ["Renew", "renewal"]] as const).map(([label, key]) =>
+    <Link key={key} href={sectionPath(row.id, key)} aria-label={`${label}: ${row.name}`} className="font-semibold text-indigo-700 underline-offset-2 hover:underline">{label}</Link>)}</span>;
+}
+
+export function DomainPortfolio({ initial = emptyFilters }: { initial?: PortfolioFilters }) {
   const now = useNow(60_000);
   const [text, setText] = useState("");
-  const [filter, setFilter] = useState({ page: 1, name: "", view: "" });
-  const [actionPage, setActionPage] = useState(1);
-  const dashboard = useDomainQuery("get_api_my_domains_dashboard", dashboardSchema);
-  const domains = useDomainQuery("get_api_my_domains", z.array(assetRow), { query: { page: filter.page, ...(filter.name ? { name: filter.name } : {}), ...(filter.view === "expiring" ? { expiring: 30 } : filter.view ? { status: filter.view } : {}) } });
-  const actions = useDomainQuery("get_api_my_domains_actions", z.array(actionRow), { query: { page: actionPage } });
-  const events = useDomainQuery("get_api_my_domains_events", z.array(eventRow));
+  const [filters, setFilters] = useState(initial);
+  const [name, setName] = useState("");
+  const [page, setPage] = useState(1);
+  const domains = useDomainQuery("get_api_my_domains", z.array(portfolioRow), { query: { page, ...(name ? { name } : {}), ...filterQuery(filters) } });
   const shared = useDomainQuery("get_api_my_domains_shared", z.array(sharedRow));
-  const totals = dashboard.data;
+  const filtered = Boolean(name) || Object.values(filters).some(Boolean);
+  const change = (values: Partial<PortfolioFilters>) => { setPage(1); setFilters((current) => ({ ...current, ...values })); };
 
   return <div className="space-y-6">
-    <PageHeader title="My domains" description="Domains registered through Vizo in your account."><TextLink href="/dashboard/domains">Find a domain</TextLink></PageHeader>
-    <QueryState query={dashboard}>{totals && <Stats items={[["Total domains", totals.total], ["Active", totals.active], ["Pending orders", totals.pending], ["Expiring in 30 days", totals.expiring], ["Expired", totals.expired], ["Failed registrations", totals.failed]]} />}</QueryState>
-
-    <Panel title="Domains">
-      <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(event) => { event.preventDefault(); setFilter((current) => ({ ...current, page: 1, name: text.trim().toLowerCase() })); }}>
-        <input aria-label="Search my domains" value={text} maxLength={80} placeholder="Domain name" onChange={(event) => setText(event.target.value)} className={`${styles.input} sm:flex-1`} />
-        <select aria-label="Domain status" value={filter.view} className={`${styles.input} sm:w-52`} onChange={(event) => { const view = event.target.value; setFilter((current) => ({ ...current, page: 1, view })); }}>
-          <option value="">All domains</option><option value="active">Active</option><option value="expiring">Expiring in 30 days</option><option value="expired">Expired</option><option value="verification_required">Verification required</option><option value="suspended">Suspended</option></select>
-        <button type="submit" className={styles.primary}>Search</button>
+    <PageHeader title="My domains" description="Domains registered through Vizo in your account. Open one to manage it."><Link href={dashboardSearch} className={styles.primary}>Register a domain</Link></PageHeader>
+    <Panel>
+      <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,11rem)_auto]" onSubmit={(event) => { event.preventDefault(); setPage(1); setName(text.trim().toLowerCase()); }}>
+        <input aria-label="Search my domains" value={text} maxLength={80} placeholder="Domain name" onChange={(event) => setText(event.target.value)} className={styles.input} />
+        <select aria-label="Domain status" value={filters.status} className={styles.input} onChange={(event) => change({ status: event.target.value })}>
+          <option value="">Any status</option><option value="active">Active</option><option value="expired">Expired</option><option value="verification_required">Verification required</option><option value="suspended">Suspended</option></select>
+        <select aria-label="Expiry date" value={filters.expiry} className={styles.input} onChange={(event) => change({ expiry: event.target.value })}>
+          <option value="">Any expiry date</option><option value="30">Within 30 days</option><option value="60">Within 60 days</option><option value="90">Within 90 days</option><option value="expired">Already expired</option></select>
+        <select aria-label="Website" value={filters.website} className={styles.input} onChange={(event) => change({ website: event.target.value })}>
+          <option value="">Any website</option><option value="connected">Connected</option><option value="pending">Connecting</option><option value="none">No website</option></select>
+        <button type="submit" className={styles.secondary}>Search</button>
       </form>
-      <QueryState query={domains} empty={filter.name || filter.view ? "No matching domains." : <>You have no domains yet. <TextLink href="/dashboard/domains">Search for one</TextLink></>}>
-        <Table caption="My domains" rows={domains.data ?? []} rowKey={(row) => row.id} columns={[
-          { label: "Domain", cell: (row) => <TextLink href={`/dashboard/domains/manage/${row.id}`}>{row.name}</TextLink> },
+      <QueryState query={domains} empty={filtered ? <>No domain matches these filters. <button type="button" className="font-semibold text-indigo-700 underline" onClick={() => { setText(""); setName(""); setPage(1); setFilters(emptyFilters); }}>Clear filters</button></>
+        : <>You have no domains yet. <TextLink href={dashboardSearch}>Find your first domain</TextLink></>}>
+        <RowList wide caption="My domains" rows={domains.data ?? []} rowKey={(row) => row.id} columns={[
+          { label: "Domain", cell: (row) => <><TextLink href={sectionPath(row.id)}>{row.name}</TextLink><span className="block text-xs text-slate-600">Registered {formatDate(row.registered_at)}</span></> },
           { label: "Status", cell: (row) => <Badge value={row.lifecycle} /> },
-          { label: "Expires", cell: (row) => { const days = daysUntil(row.expires_at, now); return <>{formatDate(row.expires_at)}{days !== null && days >= 0 && days <= 30 && <span className="block text-xs text-amber-800">In {days} days</span>}</>; } },
-          { label: "DNS", cell: (row) => <Badge value={row.dns} /> }, { label: "SSL", cell: (row) => <Badge value={row.ssl} /> },
-          { label: "Last checked", cell: (row) => row.checked_at ? formatDate(row.checked_at, true) : "Not checked yet" },
+          { label: "Expires", cell: (row) => <Expiry value={row.expires_at} now={now} /> },
+          { label: "Auto-renew", cell: (row) => renewalText(row.auto_renew) },
+          { label: "DNS", cell: (row) => <Badge value={row.dns} /> },
+          { label: "Website", cell: (row) => row.website ? <>{row.website}{row.connection !== "connected" && <span className="block text-xs text-slate-600">{connectionState(row.connection).label}</span>}</> : "None" },
+          { label: "Actions", cell: (row) => <RowActions row={row} /> },
         ]} />
-        <Pager pagination={domains.pagination} disabled={domains.loading} onPage={(page) => setFilter((current) => ({ ...current, page }))} />
+        <Pager pagination={domains.pagination} disabled={domains.loading} onPage={setPage} />
       </QueryState>
     </Panel>
-
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Panel title="Needs your attention"><QueryState query={actions} empty="Nothing needs your attention.">
-        <ul className="divide-y divide-slate-100">{actions.data?.map((item) => <li key={item.id} className="space-y-1 py-3 text-sm"><TextLink href={`/dashboard/domains/orders/${item.id}`}>{item.domain}</TextLink>
-          <p className="text-slate-600">{item.actions.map(actionLabel).join(". ")}</p>{reasonText(item.reason) && <p className="text-xs text-slate-600">{reasonText(item.reason)}</p>}</li>)}</ul>
-        <Pager pagination={actions.pagination} disabled={actions.loading} onPage={setActionPage} /></QueryState></Panel>
-      <Panel title="Recent activity" actions={<TextLink href="/dashboard/domains/activity">View all</TextLink>}><QueryState query={events} empty="No activity yet.">
-        <ul className="divide-y divide-slate-100">{events.data?.slice(0, 8).map((event) => <li key={event.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{humanize(event.event)}: {humanize(event.result).toLowerCase()}</span><span className="text-xs text-slate-600">{formatDate(event.created_at, true)}</span></li>)}</ul></QueryState></Panel>
-    </div>
-
-    {shared.data && shared.data.length > 0 && <Panel title="Shared with me"><ul className="space-y-2">{shared.data.map((item) => <li key={item.asset_id} className="text-sm"><TextLink href={`/dashboard/domains/manage/${item.asset_id}`}>{item.name}</TextLink> <span className="text-slate-600">({item.rights.map((right) => right.replaceAll("_", " ")).join(", ")}, until {formatDate(item.expires_at)})</span></li>)}</ul></Panel>}
+    {shared.data && shared.data.length > 0 && <Panel title="Shared with me" description="Domains owned by someone else who gave you limited access."><ul className="space-y-2">{shared.data.map((item) => <li key={item.asset_id} className="text-sm"><TextLink href={sectionPath(item.asset_id)}>{item.name}</TextLink> <span className="text-slate-600">({item.rights.map((right) => right.replaceAll("_", " ")).join(", ")}, until {formatDate(item.expires_at)})</span></li>)}</ul></Panel>}
   </div>;
 }

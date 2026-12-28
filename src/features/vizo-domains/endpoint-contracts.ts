@@ -52551,6 +52551,42 @@ export const endpointContracts = {
         "schema": {
           "type": "integer"
         }
+      },
+      {
+        "in": "query",
+        "name": "expired",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "in": "query",
+        "name": "connection",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "connected",
+            "pending",
+            "none"
+          ]
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "expiry"
+          ]
+        }
       }
     ],
     "requestBody": null,
@@ -52610,11 +52646,28 @@ export const endpointContracts = {
                       },
                       "user_id": {
                         "type": "integer"
+                      },
+                      "connection": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "auto_renew": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
+                      "auto_renew",
                       "certificate_expiry",
                       "checked_at",
+                      "connection",
                       "dns",
                       "expires_at",
                       "id",
@@ -52624,7 +52677,8 @@ export const endpointContracts = {
                       "registered_at",
                       "ssl",
                       "sync_error",
-                      "user_id"
+                      "user_id",
+                      "website"
                     ],
                     "type": "object"
                   },
@@ -57752,16 +57806,32 @@ export const endpointContracts = {
                     },
                     "verification_required": {
                       "type": "integer"
+                    },
+                    "pending_payments": {
+                      "type": "integer"
+                    },
+                    "pending_registrations": {
+                      "type": "integer"
+                    },
+                    "connected": {
+                      "type": "integer"
+                    },
+                    "connecting": {
+                      "type": "integer"
                     }
                   },
                   "required": [
                     "active",
+                    "connected",
+                    "connecting",
                     "expired",
                     "expiring",
                     "failed",
                     "manual",
                     "pending",
+                    "pending_payments",
                     "pending_refunds",
+                    "pending_registrations",
                     "pending_renewals",
                     "required_actions",
                     "total",
@@ -59664,6 +59734,15 @@ export const endpointContracts = {
         "schema": {
           "type": "integer"
         }
+      },
+      {
+        "in": "query",
+        "name": "asset",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     ],
     "requestBody": null,
@@ -59712,6 +59791,9 @@ export const endpointContracts = {
                       },
                       "result": {
                         "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -59719,6 +59801,7 @@ export const endpointContracts = {
                       "created_at",
                       "event",
                       "id",
+                      "name",
                       "order_id",
                       "reason",
                       "result"
@@ -62637,6 +62720,27 @@ export const endpointContracts = {
         "required": false,
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "purpose",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "registration",
+            "renewal"
+          ]
+        }
+      },
+      {
+        "in": "query",
+        "name": "asset",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     ],
@@ -71870,6 +71974,24 @@ export const endpointContracts = {
         "required": false,
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "operation",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "renew",
+            "transfer",
+            "contacts",
+            "refund",
+            "support",
+            "lock",
+            "privacy",
+            "auto_renew"
+          ]
         }
       }
     ],

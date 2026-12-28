@@ -28,10 +28,13 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { BusinessNotificationMenu } from "@/components/business-workspace/business-notification-menu";
 import { BusinessSelector } from "@/components/business-workspace/business-selector";
-import { BusinessWorkspaceProvider } from "@/contexts/business-workspace-context";
+import { BusinessWorkspaceProvider, useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import { CommerceWorkspaceLink } from "@/features/commerce/workspace-link";
-import { authPath, isDomainCustomer, safeReturnPath } from "@/features/vizo-domains/shared/purchase";
+import { isWorkspace } from "@/features/vizo-domains/customer/workspace-nav";
+import { WorkspaceSidebar } from "@/features/vizo-domains/customer/workspace-sidebar";
+import { authPath, businessStart, createBusinessPath, customerDashboard, domainsEnabled, safeReturnPath, usesDomainDashboard } from "@/features/vizo-domains/shared/purchase";
 import { useAuth } from "@/hooks/use-auth";
+import type { User } from "@/types/auth";
 
 const navigationGroups = [
   {
@@ -151,27 +154,6 @@ const navigationGroups = [
   },
 ];
 
-// Shown to people who only buy domains. Business tools appear once they create or join a business.
-const domainCustomerGroups: typeof navigationGroups = [
-  {
-    label: "Domains",
-    items: [
-      { href: "/dashboard/domains", label: "Find a domain", icon: SearchCheck },
-      { href: "/dashboard/domains/portfolio", label: "My domains", icon: Globe2 },
-      { href: "/dashboard/domains/orders", label: "Orders", icon: FileCheck2 },
-      { href: "/dashboard/domains/billing", label: "Billing", icon: CreditCard },
-      { href: "/dashboard/domains/activity", label: "Activity and support", icon: LifeBuoy },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { href: "/dashboard/profile", label: "My profile", icon: Users },
-      { href: "/dashboard/businesses/create", label: "Add a business (optional)", icon: Building2 },
-    ],
-  },
-];
-
 export default function DashboardLayout({
   children,
 }: {
@@ -184,26 +166,18 @@ export default function DashboardLayout({
     user,
     isLoading,
     isAuthenticated,
-    isAdmin,
     logout,
   } = useAuth();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
   const leaving = useRef(false);
-  const domainCustomer = isDomainCustomer(user);
-  const accountLabel = isAdmin ? "Admin" : domainCustomer ? "Domain customer" : "Business user";
-
   const isAdminRoute = pathname.startsWith("/admin");
 
   useEffect(() => {
     if (!isAdminRoute && !isLoading && !isAuthenticated) {
       // An expired session returns to the same Domains page. Signing out on purpose does not.
       router.replace(authPath("/login", leaving.current ? null : safeReturnPath(pathname + window.location.search)));
-    } else if (domainCustomer && pathname === "/dashboard") {
-      router.replace("/dashboard/domains");
     }
   }, [
-    domainCustomer,
     isAdminRoute,
     isAuthenticated,
     isLoading,
@@ -216,20 +190,7 @@ export default function DashboardLayout({
   }
 
   if (isLoading || !isAuthenticated || !user) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-[#f7f8fc]">
-        <div className="text-center text-slate-500">
-          <LoaderCircle
-            className="mx-auto animate-spin text-indigo-500"
-            size={28}
-          />
-
-          <p className="mt-3 text-sm">
-            Loading your workspace...
-          </p>
-        </div>
-      </div>
-    );
+    return <WorkspaceLoading />;
   }
 
   async function handleLogout() {
@@ -238,11 +199,55 @@ export default function DashboardLayout({
     router.replace("/login");
   }
 
+  return (
+    <BusinessWorkspaceProvider>
+      <DashboardShell user={user} onLogout={handleLogout}>{children}</DashboardShell>
+    </BusinessWorkspaceProvider>
+  );
+}
+
+function WorkspaceLoading() {
+  return (
+    <div className="grid min-h-screen place-items-center bg-[#f7f8fc]">
+      <div className="text-center text-slate-500">
+        <LoaderCircle
+          className="mx-auto animate-spin text-indigo-500"
+          size={28}
+        />
+
+        <p className="mt-3 text-sm">
+          Loading your workspace...
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function DashboardShell({ user, onLogout, children }: { user: User; onLogout: () => Promise<void>; children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isAdmin } = useAuth();
+  const { businesses, hasLoaded, error } = useBusinessWorkspace();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const domainCustomer = usesDomainDashboard(user, hasLoaded && !error ? businesses.length : null);
+  // Domains have their own menu. People without a business see it everywhere, except while they add one.
+  const startingBusiness = pathname === createBusinessPath && user.roles.includes("business_owner");
+  const workspace = !startingBusiness && (domainCustomer || (domainsEnabled && isWorkspace(pathname)));
+  const accountLabel = isAdmin ? "Admin" : domainCustomer && !startingBusiness ? "Domain customer" : "Business user";
+  // Never show the wrong dashboard first: wait for the first answer about businesses.
+  const leavingHome = hasLoaded && domainCustomer && pathname === "/dashboard";
+
+  useEffect(() => {
+    if (leavingHome) router.replace(pathname + window.location.search === businessStart ? createBusinessPath : customerDashboard);
+  }, [leavingHome, pathname, router]);
+
+  if (leavingHome || (domainsEnabled && !hasLoaded)) return <WorkspaceLoading />;
+
   const sidebar = (
     <aside className="flex h-full flex-col border-r border-[#e6e8f0] bg-[#fafbfe] text-slate-700">
       <div className="flex h-[92px] items-center justify-between border-b border-[#e6e8f0] px-5">
         <Link
-          href={domainCustomer ? "/dashboard/domains" : "/dashboard"}
+          href={workspace ? "/dashboard/domains" : "/dashboard"}
           className="flex items-center gap-3"
         >
           <div className="grid size-9 place-items-center rounded-full bg-indigo-500 text-sm font-bold text-white shadow-sm">
@@ -255,7 +260,7 @@ export default function DashboardLayout({
             </p>
 
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-              {domainCustomer ? "Domains" : "Business Visibility"}
+              {workspace ? "Domains" : "Business Visibility"}
             </p>
           </div>
         </Link>
@@ -270,8 +275,8 @@ export default function DashboardLayout({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-4 py-5">
-        {(domainCustomer ? domainCustomerGroups : navigationGroups).map((group) => (
+      <nav aria-label={workspace ? "Vizo Domains" : "Dashboard"} className="flex-1 overflow-y-auto px-4 py-5">
+        {workspace ? <WorkspaceSidebar pathname={pathname} domainCustomer={domainCustomer} onNavigate={() => setMobileOpen(false)} /> : navigationGroups.map((group) => (
           <div
             key={group.label}
             className="mb-6 last:mb-0"
@@ -284,10 +289,7 @@ export default function DashboardLayout({
               {group.items.map((item) => {
                 const active =
                   pathname === item.href ||
-                  (item.href === "/dashboard/domains/portfolio" &&
-                    pathname.startsWith("/dashboard/domains/manage/")) ||
                   (item.href !== "/dashboard" &&
-                    !(domainCustomer && item.href === "/dashboard/domains") &&
                     pathname.startsWith(
                       `${item.href}/`,
                     ));
@@ -371,7 +373,7 @@ export default function DashboardLayout({
 
           <button
             type="button"
-            onClick={() => void handleLogout()}
+            onClick={() => void onLogout()}
             className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
           >
             <LogOut size={14} />
@@ -383,7 +385,6 @@ export default function DashboardLayout({
   );
 
   return (
-    <BusinessWorkspaceProvider>
       <div className="min-h-screen bg-[#f7f8fc] font-sans lg:flex">
         <div className="fixed inset-y-0 left-0 z-40 hidden w-[252px] lg:block">
           {sidebar}
@@ -420,7 +421,7 @@ export default function DashboardLayout({
                 <Menu size={19} />
               </button>
 
-              {domainCustomer ? <span className="font-semibold text-slate-800">Vizo Domains</span> : <BusinessSelector />}
+              {workspace ? <span className="font-semibold text-slate-800">Vizo Domains</span> : <BusinessSelector />}
             </div>
 
             <div className="flex shrink-0 items-center gap-5">
@@ -452,6 +453,5 @@ export default function DashboardLayout({
           </main>
         </div>
       </div>
-    </BusinessWorkspaceProvider>
   );
 }

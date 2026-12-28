@@ -5,14 +5,16 @@ import test from "node:test";
 
 import { parseAdminPath } from "../src/features/vizo-domains/admin/sections.ts";
 import { contactPayload, contactSchema, emptyContact } from "../src/features/vizo-domains/customer/contact.ts";
-import { emptyRecord, recordBody, recordInput, recordProblem, recordValue } from "../src/features/vizo-domains/customer/dns-record.ts";
+import { emptyRecord, filterRecords, recordBody, recordInput, recordProblem, recordValue } from "../src/features/vizo-domains/customer/dns-record.ts";
+import { emptyFilters, filterQuery, readFilters } from "../src/features/vizo-domains/customer/portfolio-filters.ts";
+import { allowedSections, breadcrumbs, domainGroups, isActive, openDomain, workspaceGroups } from "../src/features/vizo-domains/customer/workspace-nav.ts";
 import { byPopularity, normalizeSearch, searchLimit } from "../src/features/vizo-domains/customer/search.ts";
 import { countryCodes, countryOptions } from "../src/features/vizo-domains/shared/countries.ts";
 import { daysUntil, parseTime } from "../src/features/vizo-domains/shared/format.ts";
 import { paymentPage } from "../src/features/vizo-domains/shared/payment.ts";
 import { authPath, purchasePath, safeReturnPath } from "../src/features/vizo-domains/shared/purchase.ts";
 import { addMarker, readMarkers, removeMarker } from "../src/features/vizo-domains/shared/recovery.ts";
-import { connectionState, orderStage, orderSteps, shouldPoll } from "../src/features/vizo-domains/shared/status.ts";
+import { connectionState, eventText, messageText, orderStage, orderSteps, shouldPoll } from "../src/features/vizo-domains/shared/status.ts";
 
 const root = new URL("../", import.meta.url);
 const feature = new URL("src/features/vizo-domains/", root);
@@ -182,11 +184,14 @@ test("domain source contains no unsafe rendering, stored contact data or provide
 
 test("sign-in only returns to known Domains pages and carries nothing but the name", () => {
   const id = "11111111-1111-4111-8111-111111111111";
-  for (const path of ["/dashboard/domains", "/dashboard/domains/portfolio", `/dashboard/domains/orders/${id}`, "/dashboard/domains/manage/12"]) assert.equal(safeReturnPath(path), path);
+  for (const path of ["/dashboard/domains", "/dashboard/domains/search", "/dashboard/domains/renewals", "/dashboard/domains/12", "/dashboard/domains/12/dns", "/dashboard/domains/portfolio", `/dashboard/domains/orders/${id}`, "/dashboard/domains/manage/12"]) assert.equal(safeReturnPath(path), path);
   assert.equal(safeReturnPath("/dashboard/domains?name=My-Shop.com&evil=1&contact=x"), purchasePath("my-shop.com"));
+  assert.equal(purchasePath("a.com"), "/dashboard/domains/search?name=a.com");
+  assert.equal(safeReturnPath("/dashboard/domains/search?name=My-Shop.com&evil=1"), purchasePath("my-shop.com"));
   assert.equal(safeReturnPath("/dashboard/domains?name=%3Cscript%3E"), "/dashboard/domains");
-  for (const bad of [null, "", "https://evil.test", "//evil.test", "/\\evil.test", "/dashboard/domains/../../admin", "/dashboard/domains//evil.test", "/dashboard/domains.evil.test", "/admin", "javascript:alert(1)", "/dashboard/domains\n//evil", " /dashboard/domains", `/dashboard/domains?name=${"a".repeat(300)}.com`]) assert.equal(safeReturnPath(bad), null, String(bad));
-  assert.equal(authPath("/login", purchasePath("a.com")), "/login?next=%2Fdashboard%2Fdomains%3Fname%3Da.com");
+  assert.equal(safeReturnPath("/dashboard/domains/portfolio?expiry=30"), "/dashboard/domains/portfolio");
+  for (const bad of [null, "", "https://evil.test", "//evil.test", "/\\evil.test", "/dashboard/domains/../../admin", "/dashboard/domains//evil.test", "/dashboard/domains.evil.test", "/admin", "/dashboard/domains/0", "/dashboard/domains/12/evil", "/dashboard/domains/12/dns/x", "/dashboard/domains/unknown?name=a.com", "javascript:alert(1)", "/dashboard/domains\n//evil", " /dashboard/domains", `/dashboard/domains?name=${"a".repeat(300)}.com`]) assert.equal(safeReturnPath(bad), null, String(bad));
+  assert.equal(authPath("/login", purchasePath("a.com")), "/login?next=%2Fdashboard%2Fdomains%2Fsearch%3Fname%3Da.com");
   assert.equal(authPath("/register", null), "/register");
 });
 
@@ -197,4 +202,62 @@ test("popular extensions are listed first", () => {
 test("customers are sent only to the payment provider's own secure pages", () => {
   assert.equal(paymentPage("https://checkout.pawapay.io/code?x=1"), "https://checkout.pawapay.io/code?x=1");
   for (const value of [undefined, "", "not a url", "http://checkout.pawapay.io/", "https://pawapay.io.evil.example/", "https://evilpawapay.io/", "https://user@checkout.pawapay.io/", "https://checkout.pawapay.io:8443/", "javascript:alert(1)"]) assert.equal(paymentPage(value), null, String(value));
+});
+
+test("workspace navigation points to real pages and marks one item", async () => {
+  const { access } = await import("node:fs/promises");
+  const routes = new URL("src/app/(dashboard)/dashboard/domains/", root);
+  const items = workspaceGroups.flatMap((group) => group.items);
+  assert.equal(new Set(items.map((item) => item.href)).size, items.length);
+  for (const item of items) {
+    await access(new URL(`${item.href.replace(/^\/dashboard\/domains\/?/, "").replace(/(.)$/, "$1/")}page.tsx`, routes));
+    assert.deepEqual(items.filter((entry) => isActive(entry.href, item.href)), [item]);
+    assert.equal(safeReturnPath(item.href), item.href);
+  }
+  const sections = allowedSections(false, []);
+  for (const item of domainGroups(12, sections).flatMap((group) => group.items)) {
+    await access(new URL(`[domainId]/${item.href.replace("/dashboard/domains/12", "").replace("/", "").replace(/(.)$/, "$1/")}page.tsx`, routes));
+    assert.equal(openDomain(item.href).asset, 12);
+    assert.equal(safeReturnPath(item.href), item.href);
+    assert.deepEqual(items.filter((entry) => isActive(entry.href, item.href)).map((entry) => entry.label), ["My domains"]);
+  }
+  for (const path of ["/dashboard/domains/0", "/dashboard/domains/12/evil", "/dashboard/domains/orders", "/dashboard"]) assert.equal(openDomain(path), null, path);
+  assert.deepEqual(breadcrumbs("/dashboard/domains/12/dns", "shop.com").map((crumb) => crumb.label), ["Domains", "My domains", "shop.com", "DNS records"]);
+  assert.deepEqual(breadcrumbs("/dashboard/domains", null), []);
+});
+
+test("the business dashboard needs a business, everyone else gets Domains", async () => {
+  process.env.NEXT_PUBLIC_VIZO_DOMAINS_ENABLED = "true";
+  const { usesDomainDashboard } = await import("../src/features/vizo-domains/shared/purchase.ts?enabled");
+  delete process.env.NEXT_PUBLIC_VIZO_DOMAINS_ENABLED;
+  const owner = { roles: ["business_owner"] }, customer = { roles: ["customer"] };
+  assert.deepEqual([usesDomainDashboard(owner, 0), usesDomainDashboard(owner, 1), usesDomainDashboard(customer, 0), usesDomainDashboard({ roles: ["customer", "business_owner"] }, 2), usesDomainDashboard({ roles: ["super_admin"] }, 0), usesDomainDashboard(null, 0)], [true, false, true, false, false, false]);
+  assert.deepEqual([usesDomainDashboard(owner, null), usesDomainDashboard(customer, null)], [false, true], "the role decides when the list is not available");
+});
+
+test("shared access shows only the sections the owner allowed", () => {
+  assert.deepEqual(allowedSections(true, []), [""]);
+  assert.deepEqual(allowedSections(true, ["overview", "dns", "website", "ssl"]), ["", "dns", "nameservers", "security"]);
+  assert.equal(allowedSections(false, []).length, 11);
+});
+
+test("portfolio filters accept only known values", () => {
+  assert.deepEqual(readFilters({ status: "active", expiry: "30", website: "none" }), { status: "active", expiry: "30", website: "none" });
+  assert.deepEqual(readFilters({ status: "x", expiry: ["30"], website: "<b>" }), emptyFilters);
+  assert.deepEqual(filterQuery({ status: "active", expiry: "60", website: "pending" }), { status: "active", connection: "pending", expiring: 60 });
+  assert.deepEqual(filterQuery({ ...emptyFilters, expiry: "expired" }), { expired: 1 });
+});
+
+test("DNS records can be searched by name, value and type", () => {
+  const records = [{ record_id: 1, name: "shop.com", type: "A", ttl: 300, content: "203.0.113.5" }, { record_id: 2, name: "shop.com", type: "MX", ttl: 300, content: "mail.host.com", priority: 5 }, { record_id: 3, name: "www.shop.com", type: "CNAME", ttl: 300, content: "shop.com" }];
+  const ids = (text, type = "") => filterRecords(records, text, type).map((record) => record.record_id);
+  assert.deepEqual([ids(""), ids("WWW"), ids("mail"), ids("", "A"), ids("mail", "A")], [[1, 2, 3], [3], [2], [1], []]);
+});
+
+test("history uses plain words", () => {
+  assert.equal(eventText("dns.delete.12"), "DNS record deleted");
+  assert.equal(eventText("website.verify"), "Website connection");
+  assert.equal(eventText("something_new"), "Something new");
+  assert.equal(messageText("a.com — checkout — awaiting_payment"), "Checkout for a.com: awaiting payment.");
+  assert.equal(messageText("Payment confirmed for a.com."), "Payment confirmed for a.com.");
 });

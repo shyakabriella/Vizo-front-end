@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { DomainMarketplace } from "@/features/vizo-domains/customer/marketplace";
-import { purchasePath, safeReturnPath } from "@/features/vizo-domains/shared/purchase";
+import { DomainOverviewPage } from "@/features/vizo-domains/customer/overview";
+import { customerDashboard, purchasePath, safeReturnPath } from "@/features/vizo-domains/shared/purchase";
 
-export const metadata: Metadata = {
-  title: "Domains",
-  description: "Find and manage your domains.",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = { title: "Overview | Vizo Domains" };
 
-export default async function DomainsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { name } = await searchParams;
-  // The same strict check as the sign-in return path. An invalid name simply opens an empty search.
-  const path = typeof name === "string" ? safeReturnPath(purchasePath(name)) : null;
-  const initial = path?.includes("?") ? decodeURIComponent(path.split("name=")[1]) : null;
-
-  return <DomainMarketplace key={initial} initial={initial} />;
+  // Older links carried the chosen name on this address.
+  const target = typeof name === "string" ? safeReturnPath(purchasePath(name)) : null;
+  if (target && target !== customerDashboard) redirect(target);
+  return <DomainOverviewPage />;
 }
