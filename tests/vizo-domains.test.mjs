@@ -9,6 +9,7 @@ import { emptyRecord, recordBody, recordInput, recordProblem, recordValue } from
 import { byPopularity, normalizeSearch, searchLimit } from "../src/features/vizo-domains/customer/search.ts";
 import { countryCodes, countryOptions } from "../src/features/vizo-domains/shared/countries.ts";
 import { daysUntil, parseTime } from "../src/features/vizo-domains/shared/format.ts";
+import { paymentPage } from "../src/features/vizo-domains/shared/payment.ts";
 import { authPath, purchasePath, safeReturnPath } from "../src/features/vizo-domains/shared/purchase.ts";
 import { addMarker, readMarkers, removeMarker } from "../src/features/vizo-domains/shared/recovery.ts";
 import { connectionState, orderStage, orderSteps, shouldPoll } from "../src/features/vizo-domains/shared/status.ts";
@@ -191,4 +192,9 @@ test("sign-in only returns to known Domains pages and carries nothing but the na
 
 test("popular extensions are listed first", () => {
   assert.deepEqual(["app", "rw", "org", "co", "com"].map((extension) => ({ extension })).sort(byPopularity).map((item) => item.extension), ["com", "rw", "org", "app", "co"]);
+});
+
+test("customers are sent only to the payment provider's own secure pages", () => {
+  assert.equal(paymentPage("https://checkout.pawapay.io/code?x=1"), "https://checkout.pawapay.io/code?x=1");
+  for (const value of [undefined, "", "not a url", "http://checkout.pawapay.io/", "https://pawapay.io.evil.example/", "https://evilpawapay.io/", "https://user@checkout.pawapay.io/", "https://checkout.pawapay.io:8443/", "javascript:alert(1)"]) assert.equal(paymentPage(value), null, String(value));
 });

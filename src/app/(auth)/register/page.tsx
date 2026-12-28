@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { VizoLogo } from "@/components/public/vizo-logo";
-import { authPath, homeFor } from "@/features/vizo-domains/shared/purchase";
+import { authPath, domainsEnabled, homeFor } from "@/features/vizo-domains/shared/purchase";
 import { useReturnPath } from "@/features/vizo-domains/shared/use-return-path";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getValidationErrors } from "@/lib/api";
@@ -94,7 +94,7 @@ export default function RegisterPage() {
       const user = await register({
         ...form,
         // People who come to buy a domain do not need a business account.
-        ...(next ? { account_type: "customer" as const } : {}),
+        ...(domainsEnabled && next ? { account_type: "customer" as const } : {}),
         phone: form.phone || undefined,
         language: "en",
         timezone: "Africa/Kigali",
@@ -176,7 +176,7 @@ export default function RegisterPage() {
           </p>
 
           <GoogleSignIn
-            customer={Boolean(next)}
+            customer={domainsEnabled && Boolean(next)}
             onDone={(user) => router.replace(homeFor(user, next))}
           />
 

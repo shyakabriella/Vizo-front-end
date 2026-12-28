@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
-import { authPath, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { authPath, domainsEnabled, domainSearchPath, domainSearchEnabled } from "@/features/vizo-domains/shared/purchase";
 
 const footerGroups = [
   ...(domainsEnabled
@@ -9,10 +9,10 @@ const footerGroups = [
         {
           title: "Domains",
           links: [
-            { label: "Domain search", href: "/domains" },
-            { label: "Domain registration", href: "/domains#domain-information" },
+            { label: "Domain search", href: domainSearchPath },
+            { label: "Domain registration", href: domainSearchEnabled ? "/domains#domain-information" : domainSearchPath },
             { label: "Domain management", href: authPath("/login", "/dashboard/domains/portfolio") },
-            { label: "Domain questions", href: "/domains#domain-faq" },
+            { label: "Domain questions", href: domainSearchEnabled ? "/domains#domain-faq" : domainSearchPath },
           ],
         },
       ]

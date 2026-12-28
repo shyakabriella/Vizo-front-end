@@ -7,7 +7,7 @@ import { type FormEvent, useEffect, useState } from "react";
 
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { VizoLogo } from "@/components/public/vizo-logo";
-import { authPath, homeFor } from "@/features/vizo-domains/shared/purchase";
+import { authPath, domainsEnabled, homeFor } from "@/features/vizo-domains/shared/purchase";
 import { useReturnPath } from "@/features/vizo-domains/shared/use-return-path";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getFieldErrors } from "@/services/auth.service";
@@ -170,7 +170,7 @@ export default function LoginPage() {
           ) : null}
 
           <GoogleSignIn
-            customer={Boolean(next)}
+            customer={domainsEnabled && Boolean(next)}
             onDone={(user) => router.replace(homeFor(user, next))}
           />
 

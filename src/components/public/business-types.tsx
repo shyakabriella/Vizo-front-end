@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { domainsEnabled, domainSearchPath } from "@/features/vizo-domains/shared/purchase";
 
 const audiences = [
   ...(domainsEnabled
@@ -132,7 +132,7 @@ export function BusinessTypes() {
           {domainsEnabled ? (
             <li>
               <Link
-                href="/domains"
+                href={domainSearchPath}
                 className="font-semibold text-teal-700 underline underline-offset-4"
               >
                 Buy a domain without a business

@@ -9,6 +9,7 @@ import { domainErrorMessage } from "../errors";
 import { countryName, countryOptions } from "../shared/countries";
 import { parseTime } from "../shared/format";
 import { errorCode, mutationOutcome } from "../shared/outcome";
+import { removeFromCart } from "@/lib/domain-cart";
 import { addMarker, removeMarker } from "../shared/recovery";
 import { capabilitySchema, catalogSchema, createdOrder, recoverySchema, termsSchema, type Extension, type Quote } from "../shared/schemas";
 import { Facts, Notice, Panel, QueryState, styles, TextLink } from "../shared/ui";
@@ -88,6 +89,7 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
 
   const open = (order: string) => {
     if (user) removeMarker(user.id, quote.id);
+    removeFromCart(quote.name);
     router.push(`/dashboard/domains/orders/${order}`);
   };
 

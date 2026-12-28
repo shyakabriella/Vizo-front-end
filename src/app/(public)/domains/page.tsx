@@ -1,11 +1,11 @@
 import { Globe2, KeyRound, ServerCog, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { domainFaq } from "@/features/vizo-domains/public/content";
 import { PublicDomainMarketplace } from "@/features/vizo-domains/public/public-marketplace";
-import { authPath, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { authPath, domainsEnabled, domainSearchEnabled, domainSearchPath } from "@/features/vizo-domains/shared/purchase";
 
 const url = "https://www.vizomap.com/domains";
 const title = "Search and register a domain name";
@@ -36,6 +36,7 @@ const structuredData = {
 
 export default function PublicDomainsPage() {
   if (!domainsEnabled) notFound();
+  if (!domainSearchEnabled) redirect(domainSearchPath);
 
   return <main className="bg-white">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />

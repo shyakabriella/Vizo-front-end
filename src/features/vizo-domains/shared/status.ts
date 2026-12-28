@@ -130,6 +130,7 @@ const reasons: Record<string, string> = {
   reconfirm_renewal: "The renewal quotation expired before payment was verified.",
   renewal_pending: "Waiting for the registrar to confirm the new expiry date.",
   registrar_rejected: "The registrar rejected the registration.",
+  registrar_no_record: "The registrar did not receive the registration. You can request a refund.",
   registrar_action_required: "The registrar needs more information.",
   ownership_unconfirmed: "The registrar has not confirmed the owner yet.",
   registration_timeout: "The registrar did not confirm in time.",

@@ -9,7 +9,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { domainsEnabled, domainSearchPath } from "@/features/vizo-domains/shared/purchase";
 
 const url = "https://www.vizomap.com/websites";
 const title = "Business websites with Vizo Sites";
@@ -178,7 +178,7 @@ export default function WebsitesPage() {
               See Website Connect
             </Link>
             {domainsEnabled ? (
-              <Link href="/domains" className={secondary}>
+              <Link href={domainSearchPath} className={secondary}>
                 Find a domain
               </Link>
             ) : null}

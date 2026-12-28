@@ -7,6 +7,7 @@ import { getApiErrorMessage } from "@/services/auth.service";
 import type { User } from "@/types/auth";
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+export const googleEnabled = Boolean(clientId);
 const script = "https://accounts.google.com/gsi/client?hl=en";
 
 type Google = { accounts: { id: { initialize: (options: { client_id: string; callback: (answer: { credential: string }) => void }) => void; renderButton: (element: HTMLElement, options: Record<string, unknown>) => void } } };
@@ -38,7 +39,7 @@ export function GoogleSignIn({ customer, onDone }: { customer: boolean; onDone: 
             .catch((cause) => setError(getApiErrorMessage(cause, "Google sign-in did not work. Please try again.")));
         },
       });
-      api.accounts.id.renderButton(element, { theme: "outline", size: "large", text: "continue_with", locale: "en", width: 360 });
+      api.accounts.id.renderButton(element, { theme: "outline", size: "large", text: "continue_with", locale: "en", width: Math.min(360, element.clientWidth || 360) });
     };
     let tag = document.querySelector<HTMLScriptElement>(`script[src="${script}"]`);
     if (!tag) {
@@ -58,7 +59,7 @@ export function GoogleSignIn({ customer, onDone }: { customer: boolean; onDone: 
   if (!clientId) return null;
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 min-w-0">
       <div ref={box} className="flex min-h-11 justify-center" />
       {error ? <p role="alert" className="mt-3 text-sm text-red-700">{error}</p> : null}
       <p className="mt-5 text-center text-sm text-slate-600">or use your email</p>

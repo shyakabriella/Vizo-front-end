@@ -44603,6 +44603,10 @@ export const endpointContracts = {
                     },
                     "reference": {
                       "type": "string"
+                    },
+                    "redirect_url": {
+                      "type": "string",
+                      "format": "uri"
                     }
                   },
                   "required": [
@@ -45558,10 +45562,16 @@ export const endpointContracts = {
                     },
                     "reference": {
                       "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "redirect_url": {
+                      "type": "string",
+                      "format": "uri"
                     }
                   },
                   "required": [
-                    "client_secret",
                     "reference"
                   ],
                   "type": "object"

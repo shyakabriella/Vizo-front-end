@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
-import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { domainsEnabled, domainSearchPath, homeFor } from "@/features/vizo-domains/shared/purchase";
+import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/lib/domain-cart";
 
 const solutionLinks = [
@@ -28,7 +29,7 @@ const solutionLinks = [
 ];
 
 const navigationLinks = [
-  ...(domainsEnabled ? [{ label: "Domains", href: "/domains" }] : []),
+  ...(domainsEnabled ? [{ label: "Domains", href: domainSearchPath }] : []),
   { label: "Websites", href: "/websites" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Pricing", href: "/pricing" },
@@ -38,6 +39,7 @@ const navigationLinks = [
 export function PublicHeader() {
   const pathname = usePathname();
   const cart = useCart();
+  const { user } = useAuth();
   // pages that start with a dark banner need a white logo
   const darkBanner = ["/", "/solutions", "/how-it-works", "/pricing", "/contact", "/solutions/retail", "/solutions/hotels", "/solutions/restaurants", "/solutions/salons", "/domains", "/websites"].includes(pathname);
 
@@ -156,19 +158,27 @@ export function PublicHeader() {
             </Link>
           ) : null}
 
-          <Link
-            href="/login"
-            className="flex h-11 items-center rounded-md px-3 text-sm xl:px-5 font-medium transition hover:bg-white/10"
-          >
-            Sign in
-          </Link>
+          {user ? (
+            <Link href={homeFor(user)} className="flex h-11 items-center rounded-md bg-white px-3 text-sm xl:px-5 font-semibold text-[#0b0a32] transition hover:bg-slate-200">
+              My dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="flex h-11 items-center rounded-md px-3 text-sm xl:px-5 font-medium transition hover:bg-white/10"
+              >
+                Sign in
+              </Link>
 
-          <Link
-            href="/register"
-            className="flex h-11 items-center rounded-md bg-white px-3 text-sm xl:px-5 font-semibold text-[#0b0a32] transition hover:bg-slate-200"
-          >
-            Get started
-          </Link>
+              <Link
+                href="/register"
+                className="flex h-11 items-center rounded-md bg-white px-3 text-sm xl:px-5 font-semibold text-[#0b0a32] transition hover:bg-slate-200"
+              >
+                Get started
+              </Link>
+            </>
+          )}
         </nav>
 
         {cart.length > 0 ? (
@@ -250,19 +260,27 @@ export function PublicHeader() {
 
           <div className="my-2 border-t border-white/10" />
 
-          <Link
-            href="/login"
-            className="block rounded-md px-4 py-3 text-sm font-semibold transition hover:bg-white/10"
-          >
-            Sign in
-          </Link>
+          {user ? (
+            <Link href={homeFor(user)} className="mt-2 flex h-12 items-center justify-center rounded-md bg-white text-sm font-bold text-[#0b0a32] transition hover:bg-slate-200">
+              My dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="block rounded-md px-4 py-3 text-sm font-semibold transition hover:bg-white/10"
+              >
+                Sign in
+              </Link>
 
-          <Link
-            href="/register"
-            className="mt-2 flex h-12 items-center justify-center rounded-md bg-white text-sm font-bold text-[#0b0a32] transition hover:bg-slate-200"
-          >
-            Get started
-          </Link>
+              <Link
+                href="/register"
+                className="mt-2 flex h-12 items-center justify-center rounded-md bg-white text-sm font-bold text-[#0b0a32] transition hover:bg-slate-200"
+              >
+                Get started
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

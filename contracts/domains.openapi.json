@@ -12941,6 +12941,10 @@
                         },
                         "reference": {
                           "type": "string"
+                        },
+                        "redirect_url": {
+                          "type": "string",
+                          "format": "uri"
                         }
                       },
                       "required": [
@@ -13160,10 +13164,16 @@
                         },
                         "reference": {
                           "type": "string"
+                        },
+                        "method": {
+                          "type": "string"
+                        },
+                        "redirect_url": {
+                          "type": "string",
+                          "format": "uri"
                         }
                       },
                       "required": [
-                        "client_secret",
                         "reference"
                       ],
                       "type": "object"

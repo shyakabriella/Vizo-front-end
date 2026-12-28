@@ -2,9 +2,9 @@
 
 import { Globe, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { authPath, domainsEnabled, purchasePath } from "@/features/vizo-domains/shared/purchase";
+import { customerDashboard, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 import { useAuth } from "@/hooks/use-auth";
 import { removeFromCart, usd, useCart } from "@/lib/domain-cart";
 import { type DomainResult, type DomainStatus, splitDomain } from "@/lib/domain-names";
@@ -12,11 +12,14 @@ import type { DomainPrice } from "@/lib/domain-prices";
 
 const primary = "inline-flex h-12 w-full items-center justify-center rounded-lg bg-teal-700 px-6 text-base font-semibold text-white transition hover:bg-teal-800";
 
+const still = () => () => {};
+
 export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) {
   const names = useCart();
   const { user } = useAuth();
   const [found, setFound] = useState<Record<string, DomainStatus>>({});
   const [checkout, setCheckout] = useState(false);
+  const returned = useSyncExternalStore(still, () => window.location.search === "?checkout=1", () => false);
   const labels = [...new Set(names.map((name) => splitDomain(name).label))].sort().join(" ");
 
   // Names can be sold while they wait in the cart, so every visit checks them again.
@@ -77,17 +80,16 @@ export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) 
               </dl>
               <p className="mt-2 text-xs leading-5 text-slate-600">The final price and any tax are confirmed before you pay. A name in the cart is not reserved.</p>
 
-              {ready.length === 0 ? null : !checkout ? (
+              {ready.length === 0 ? null : domainsEnabled ? (
+                <Link href={user ? customerDashboard : "/checkout"} className={`${primary} mt-5`}>Checkout</Link>
+              ) : !user ? (
+                <Link href="/checkout" className={`${primary} mt-5`}>Checkout</Link>
+              ) : !checkout && !returned ? (
                 <button type="button" onClick={() => setCheckout(true)} className={`${primary} mt-5`}>Checkout</button>
-              ) : domainsEnabled ? (
-                <div className="mt-5 space-y-3" role="status">
-                  <p className="text-sm text-slate-700">{user ? "Choose the domain to pay for now." : "Sign in or create an account to continue. Your domains are managed there."}</p>
-                  {ready.map(({ name }) => <Link key={name} href={user ? purchasePath(name) : authPath("/login", purchasePath(name))} className={`${primary} text-sm`}>Continue with {name}</Link>)}
-                </div>
               ) : (
                 <div className="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status">
                   <p className="font-semibold">Online payment is opening soon</p>
-                  <p className="mt-1">Your cart is saved on this device. Nothing has been charged. To buy today, send your cart to our team.</p>
+                  <p className="mt-1">You are signed in as <strong className="break-all">{user.email}</strong>. Your cart is saved on this device. Nothing has been charged. To buy today, send your cart to our team.</p>
                   <a href={`https://wa.me/250782667888?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className={`${primary} mt-4`}>Send cart on WhatsApp</a>
                 </div>
               )}

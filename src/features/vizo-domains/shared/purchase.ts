@@ -1,8 +1,15 @@
 import { normalizeSearch } from "../customer/search.ts";
 
 export const domainsEnabled = process.env.NEXT_PUBLIC_VIZO_DOMAINS_ENABLED === "true";
+/** The public search page needs the registrar connection. Until then visitors use the homepage search. */
+export const domainSearchEnabled = domainsEnabled && process.env.NEXT_PUBLIC_VIZO_DOMAIN_SEARCH_ENABLED === "true";
+export const domainSearchPath = domainSearchEnabled ? "/domains" : "/#find-a-domain";
 
 const base = "/dashboard/domains";
+export const customerDashboard = base;
+/** Until the domain dashboard is open, customers come back to their cart after signing in. */
+export const cartCheckout = "/cart?checkout=1";
+export const afterCheckoutSignIn = domainsEnabled ? customerDashboard : cartCheckout;
 const pages = /^\/dashboard\/domains(?:\/(?:portfolio|billing|activity|orders(?:\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?|manage\/[1-9]\d{0,15}))?$/;
 
 /** The only thing carried through sign-in is the public domain name. */

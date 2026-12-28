@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { domainsEnabled } from "@/features/vizo-domains/shared/purchase";
+import { domainsEnabled, domainSearchPath } from "@/features/vizo-domains/shared/purchase";
 
 const groups = [
   {
@@ -13,7 +13,7 @@ const groups = [
         ? [
             {
               name: "Vizo Domains",
-              href: "/domains",
+              href: domainSearchPath,
               description:
                 "Search, register and manage a domain name. You do not need a business on Vizo.",
             },
