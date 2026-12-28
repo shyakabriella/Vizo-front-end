@@ -9,10 +9,12 @@ const base = "/dashboard/domains";
 export const customerDashboard = base;
 /** Search, cart and quotation inside the customer dashboard. */
 export const dashboardSearch = `${base}/search`;
+/** Checks every name in the cart again, then takes the customer through the order. */
+export const dashboardCheckout = `${base}/checkout`;
 /** Until the domain dashboard is open, customers come back to their cart after signing in. */
 export const cartCheckout = "/cart?checkout=1";
-export const afterCheckoutSignIn = domainsEnabled ? dashboardSearch : cartCheckout;
-const pages = /^\/dashboard\/domains(?:\/(?:search|portfolio|transfers|websites|connections|billing|payments|renewals|notifications|activity|security|support|orders(?:\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?|manage\/[1-9]\d{0,15}|[1-9]\d{0,15}(?:\/(?:dns|nameservers|website|redirects|security|access|renewal|contacts|activity|traffic))?))?$/;
+export const afterCheckoutSignIn = domainsEnabled ? dashboardCheckout : cartCheckout;
+const pages = /^\/dashboard\/domains(?:\/(?:search|checkout|portfolio|transfers|websites|connections|billing|payments|renewals|notifications|activity|security|support|orders(?:\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?|manage\/[1-9]\d{0,15}|[1-9]\d{0,15}(?:\/(?:dns|nameservers|website|redirects|security|access|renewal|contacts|activity|traffic))?))?$/;
 
 /** The only thing carried through sign-in is the public domain name. */
 export function purchasePath(name: string): string {

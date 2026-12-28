@@ -1,5 +1,8 @@
 /** Name rules shared by the browser and the server. No registry access here. */
 export const domainExtensions = ["com", "rw", "co.rw", "net", "org", "online", "store", "site", "xyz", "app", "dev", "info"];
+/** Endings that Vizo can sell but that the homepage does not list. */
+export const moreExtensions = ["co", "io"];
+export const allExtensions = [...domainExtensions, ...moreExtensions];
 export type DomainStatus = "available" | "taken" | "unknown";
 export type DomainResult = { name: string; status: DomainStatus };
 

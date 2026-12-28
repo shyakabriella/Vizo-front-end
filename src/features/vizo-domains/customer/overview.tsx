@@ -60,7 +60,7 @@ export function DomainOverviewPage() {
     </PageHeader>
 
     {capabilities.data && !capabilities.data.checkout && <Notice tone="warning">Online payment for domains is not open yet. You can keep names in your cart, and nothing is charged. <TextLink href={dashboardSearch}>Open your cart</TextLink></Notice>}
-    {capabilities.data?.lookup_enabled && <QuickSearch />}
+    <QuickSearch />
     {user?.roles.includes("business_owner") && hasLoaded && !error && businesses.length === 0 && <Notice>Do you also want a business page on Vizo? <TextLink href={createBusinessPath}>Add your business</TextLink></Notice>}
 
     <QueryState query={totals}>{data && <dl aria-label="Domain totals" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-4">

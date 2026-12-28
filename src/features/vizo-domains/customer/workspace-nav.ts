@@ -78,6 +78,7 @@ export function openDomain(pathname: string): { asset: number; section: SectionK
 export function isActive(href: string, pathname: string): boolean {
   if (pathname === href) return true;
   if (href === `${workspaceBase}/portfolio`) return openDomain(pathname) !== null;
+  if (href === `${workspaceBase}/search`) return pathname === `${workspaceBase}/checkout`;
   return href === `${workspaceBase}/orders` && pathname.startsWith(`${href}/`);
 }
 
@@ -92,6 +93,7 @@ export function breadcrumbs(pathname: string, domain: string | null): Crumb[] {
     return [root, { label: "My domains", href: `${workspaceBase}/portfolio` }, ...(open.section ? [{ label: name, href: sectionPath(open.asset) }, { label: section.label }] : [{ label: name }])];
   }
   if (pathname.startsWith(`${workspaceBase}/orders/`)) return [root, { label: "Domain orders", href: `${workspaceBase}/orders` }, { label: "Order" }];
+  if (pathname === `${workspaceBase}/checkout`) return [root, { label: "Search and buy", href: `${workspaceBase}/search` }, { label: "Checkout" }];
   const item = workspaceGroups.flatMap((group) => group.items).find((entry) => entry.href === pathname);
   return item && item.href !== workspaceBase ? [root, { label: item.label }] : [];
 }

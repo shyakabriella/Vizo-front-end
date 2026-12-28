@@ -243,9 +243,12 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
 
   if (leavingHome || (domainsEnabled && !hasLoaded)) return <WorkspaceLoading />;
 
+  // The domain menu is longer, so its bars are lower and every entry stays in view.
+  const barHeight = workspace ? "h-[72px]" : "h-[92px]";
+
   const sidebar = (
     <aside className="flex h-full flex-col border-r border-[#e6e8f0] bg-[#fafbfe] text-slate-700">
-      <div className="flex h-[92px] items-center justify-between border-b border-[#e6e8f0] px-5">
+      <div className={`flex shrink-0 items-center justify-between border-b border-[#e6e8f0] px-5 ${barHeight}`}>
         <Link
           href={workspace ? "/dashboard/domains" : "/dashboard"}
           className="flex items-center gap-3"
@@ -255,11 +258,11 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
           </div>
 
           <div>
-            <p className="text-[15px] font-bold leading-none text-indigo-500">
+            <p className="text-[15px] font-bold leading-none text-indigo-600">
               VIZO
             </p>
 
-            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
               {workspace ? "Domains" : "Business Visibility"}
             </p>
           </div>
@@ -275,7 +278,7 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
         </button>
       </div>
 
-      <nav aria-label={workspace ? "Vizo Domains" : "Dashboard"} className="flex-1 overflow-y-auto px-4 py-5">
+      <nav aria-label={workspace ? "Vizo Domains" : "Dashboard"} className={`min-h-0 flex-1 overflow-y-auto px-4 ${workspace ? "py-3" : "py-5"}`}>
         {workspace ? <WorkspaceSidebar pathname={pathname} domainCustomer={domainCustomer} onNavigate={() => setMobileOpen(false)} /> : navigationGroups.map((group) => (
           <div
             key={group.label}
@@ -350,11 +353,11 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
         ) : null}
       </nav>
 
-      <div className="border-t border-[#e6e8f0] p-4">
-        <div className="rounded-xl border border-[#e6e8f0] bg-white p-3">
+      <div className={`shrink-0 border-t border-[#e6e8f0] ${workspace ? "p-2" : "p-4"}`}>
+        <div className={workspace ? "flex items-center justify-between gap-2 px-2" : "rounded-xl border border-[#e6e8f0] bg-white p-3"}>
           <Link
             href="/dashboard/profile"
-            className="flex items-center gap-3"
+            className="flex min-w-0 items-center gap-3"
           >
             <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#fff1d8] text-xs font-bold text-[#b97820]">
               {user.name.charAt(0).toUpperCase()}
@@ -365,7 +368,7 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
                 {user.name}
               </p>
 
-              <p className="mt-0.5 truncate text-[11px] text-slate-400">
+              <p className="mt-0.5 truncate text-[11px] text-slate-500">
                 {accountLabel}
               </p>
             </div>
@@ -374,7 +377,7 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
           <button
             type="button"
             onClick={() => void onLogout()}
-            className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+            className={`flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 ${workspace ? "shrink-0 px-3" : "mt-3 w-full"}`}
           >
             <LogOut size={14} />
             Logout
@@ -408,7 +411,7 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
         ) : null}
 
         <div className="min-w-0 flex-1 lg:ml-[252px]">
-          <header className="sticky top-0 z-30 flex h-[92px] items-center justify-between gap-5 border-b border-[#e6e8f0] bg-white px-5 sm:px-8">
+          <header className={`sticky top-0 z-30 flex items-center justify-between gap-5 border-b border-[#e6e8f0] bg-white px-5 sm:px-8 ${barHeight}`}>
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button
                 type="button"
@@ -440,7 +443,7 @@ function DashboardShell({ user, onLogout, children }: { user: User; onLogout: ()
                     {user.name}
                   </p>
 
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-slate-500">
                     {accountLabel}
                   </p>
                 </div>

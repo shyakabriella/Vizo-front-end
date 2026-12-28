@@ -2,15 +2,17 @@ import type { DomainResult, DomainStatus } from "./domain-names";
 import type { DomainPrice, DomainPrices } from "./domain-prices";
 
 /** One name in the answer of the Vizo search, which asks the registrar. */
-export type RegistrarOffer = { available: boolean; price: { registration_rwf: number; renewal_rwf: number | null } | null };
-export type Answer = { status: DomainStatus; price?: DomainPrice | null };
+export type RegistrarOffer = { available: boolean; tier?: string | null; price: { registration_rwf: number; renewal_rwf: number | null } | null };
+/** `premium` names are free, but cost more than the normal price. Vizo does not sell them. */
+export type Answer = { status: DomainStatus; price?: DomainPrice | null; premium?: true };
 export type Answers = Record<string, Answer>;
 
 /** The registrar's answer wins, because it decides what Vizo can really sell. Other names keep the public registry answer. */
 export function mergeAnswers(registry: DomainResult[], registrar: Record<string, RegistrarOffer> | null): Answers {
   const answers: Answers = Object.fromEntries(registry.map((item) => [item.name, { status: item.status }]));
   for (const [name, offer] of Object.entries(registrar ?? {})) {
-    answers[name] = offer.available
+    answers[name] = offer.available && offer.tier && offer.tier !== "standard" ? { status: "available", price: null, premium: true }
+      : offer.available
       ? { status: "available", price: offer.price && { first: offer.price.registration_rwf, renewal: offer.price.renewal_rwf } }
       : { status: "taken", price: null };
   }

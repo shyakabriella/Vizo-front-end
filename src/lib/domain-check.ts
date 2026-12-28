@@ -17,6 +17,8 @@ const registries: Record<string, string> = {
   app: "https://pubapi.registry.google/rdap/domain/",
   dev: "https://pubapi.registry.google/rdap/domain/",
   info: "https://rdap.identitydigital.services/rdap/domain/",
+  io: "https://rdap.identitydigital.services/rdap/domain/",
+  co: "https://rdap.registry.co/co/domain/",
 };
 
 /** The .rw registry offers WHOIS; its RDAP address has no valid certificate. */

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { domainExtensions, splitDomain } from "./domain-names.ts";
+import { allExtensions, splitDomain } from "./domain-names.ts";
 
 const key = "vizo_domain_cart";
 export const cartLimit = 10;
@@ -19,7 +19,7 @@ export function parseCart(value: string | null): string[] {
     const valid = list.filter((name): name is string => {
       if (typeof name !== "string") return false;
       const { label, ending, valid } = splitDomain(name);
-      return valid && ending !== null && domainExtensions.includes(ending) && `${label}.${ending}` === name;
+      return valid && ending !== null && allExtensions.includes(ending) && `${label}.${ending}` === name;
     });
     return [...new Set(valid)].slice(0, cartLimit);
   } catch {

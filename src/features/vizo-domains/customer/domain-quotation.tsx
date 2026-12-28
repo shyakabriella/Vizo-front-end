@@ -90,7 +90,7 @@ export function DomainQuotation({ name, extension, auto = false, onClose }: { na
         : <Notice tone="warning">This quotation has expired. Request a new one to continue.</Notice>}
       <p className="text-sm text-slate-600">Renewal is priced separately when the domain is close to expiry.</p>
     </>}
-    {quote && usable ? <button type="button" className={`${styles.primary} w-full`} onClick={() => setCheckout(true)}>Continue to checkout</button>
+    {quote && usable ? <button type="button" className={`${styles.primary} w-full`} onClick={() => setCheckout(true)}>Continue to owner details</button>
       : <button type="button" className={styles.primary} disabled={loading} onClick={() => void requestQuote()}>{loading ? "Preparing quotation…" : quote ? "Request new quotation" : "Get official price"}</button>}
     <p className="text-xs text-slate-600">A quotation does not reserve or register a name. Availability is checked again after payment.</p>
   </Panel>;
