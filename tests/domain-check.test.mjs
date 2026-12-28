@@ -3,7 +3,8 @@ import test from "node:test";
 
 import { createLimiter, lookup, whoisStatus } from "../src/lib/domain-check.ts";
 import { parseCart } from "../src/lib/domain-cart.ts";
-import { sellingPrices } from "../src/lib/domain-prices.ts";
+import { mergeAnswers, priceOf } from "../src/lib/domain-answers.ts";
+import { approvedPrices } from "../src/lib/domain-prices.ts";
 import { completion, domainExtensions, knownEnding, matchingExtensions, similarNames, splitDomain } from "../src/lib/domain-names.ts";
 
 test("unfinished typing is understood", () => {
@@ -47,12 +48,26 @@ test("an unclear .rw answer is never shown as available", () => {
   assert.equal(whoisStatus("shop.rw", "Domain Name: shop.rw\r\nRate limit exceeded"), "unknown");
 });
 
-test("prices are the registrar cost plus five dollars, and only for endings it sells", () => {
-  const prices = sellingPrices();
-  assert.deepEqual(prices.com, { first: 1617, renewal: 1617 });
-  assert.deepEqual(prices.store, { first: 999, renewal: 4720 });
-  assert.equal("rw" in prices || "co.rw" in prices, false);
-  for (const ending of Object.keys(prices)) assert.ok(domainExtensions.includes(ending));
+test("only approved prices from the Vizo API are shown, and never a guess", async () => {
+  const reply = (body, status = 200) => async () => new Response(JSON.stringify(body), { status });
+  const row = { extension: "com", registration_rwf: 21700, regular_rwf: 21700, renewal_rwf: 23000, transfer_rwf: null, promotion_until: null };
+  const list = (prices, currency = "RWF") => ({ data: { currency, prices } });
+  assert.deepEqual(await approvedPrices(reply(list([row])), "https://api.example.test/api/"), { com: { first: 21700, renewal: 23000 } });
+  assert.deepEqual(await approvedPrices(reply(list([{ ...row, registration_rwf: 0 }, { ...row, renewal_rwf: "1" }])), "https://api.example.test"), {});
+  for (const bad of [reply(list([row], "USD")), reply({}, 503), reply(null), async () => { throw new Error("offline"); }]) assert.deepEqual(await approvedPrices(bad, "https://api.example.test"), {});
+  assert.deepEqual(await approvedPrices(reply(list([row])), ""), {});
+});
+
+test("the registrar's answer wins over the public registries", () => {
+  const registry = [{ name: "a.com", status: "available" }, { name: "a.net", status: "available" }, { name: "a.store", status: "taken" }];
+  const found = mergeAnswers(registry, { "a.com": { available: false, price: null }, "a.net": { available: true, price: { registration_rwf: 5, renewal_rwf: 6 } }, "a.io": { available: true, price: null } });
+  const list = { com: { first: 1, renewal: 1 }, net: { first: 2, renewal: 2 }, io: { first: 3, renewal: 3 } };
+  assert.equal(found["a.com"].status, "taken");
+  assert.deepEqual(priceOf("a.net", list, found["a.net"]), { first: 5, renewal: 6 });
+  assert.equal(priceOf("a.io", list, found["a.io"]), null, "no price for this name means ask, not the list price");
+  assert.equal(found["a.store"].status, "taken");
+  assert.deepEqual(priceOf("a.com", list, mergeAnswers(registry, null)["a.com"]), { first: 1, renewal: 1 });
+  assert.equal(priceOf("a.rw", list), null);
 });
 
 test("a changed cart in the browser cannot add anything but real names", () => {

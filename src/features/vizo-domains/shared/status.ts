@@ -35,8 +35,17 @@ const stages: Record<string, StageInfo> = {
   "refunded/refunded/held": stage("refunded", "Refunded", "This payment was refunded.", "neutral", true),
 };
 
+/** A transfer uses the same states as a registration, in other words. */
+const transferStages: Record<string, Pick<StageInfo, "label" | "detail">> = {
+  payment_verified: { label: "Payment verified", detail: "Your payment is confirmed. The transfer has not been requested yet." },
+  registration_processing: { label: "Transfer in progress", detail: "The transfer was requested. It normally takes five to seven days. Your website and email keep working. If your current registrar sends you an email, approve the transfer." },
+  registration_failed: { label: "Transfer failed", detail: "The transfer was refused. Your domain stays at your current registrar. You can request a refund, check the transfer code and unlock the domain, then try again." },
+  registered: { label: "Transfer confirmed", detail: "The domain is now managed at Vizo." },
+};
+
 export function orderStage(order: OrderState): StageInfo {
   const found = stages[`${order.status}/${order.payment}/${order.registration}`];
+  if (found && order.purpose === "transfer" && transferStages[found.key]) return { ...found, ...transferStages[found.key] };
   if (!found) return stage("unknown", "Status needs review", "This status is not recognised. Contact Vizo support before paying again.", "warning", true);
   if (found.key === "manual_review" && order.reason === "registrar_action_required") {
     return { ...found, key: "registrar_action", label: "Registrar action required", detail: "The registrar needs more information before completing this registration." };
@@ -76,11 +85,11 @@ export function orderSteps(order: OrderState, ssl?: string | null): Step[] {
     { label: "Order created", state: "done" },
     { label: "Payment verified", state: paid ? "done" : ["payment_failed", "expired"].includes(key) ? "failed" : "current" },
     {
-      label: order.purpose === "renewal" ? "Renewal confirmed" : "Registration confirmed",
+      label: order.purpose === "renewal" ? "Renewal confirmed" : order.purpose === "transfer" ? "Transfer confirmed" : "Registration confirmed",
       state: registered ? "done" : failed ? "failed" : paid ? "current" : "waiting",
     },
   ];
-  if (order.purpose === "registration" && order.connection !== "none") {
+  if (order.purpose !== "renewal" && order.connection !== "none") {
     const rank = ["requested", "verification_required", "dns_required", "tls_required", "connected"].indexOf(order.connection);
     const progress = (needed: number): Step["state"] => !registered || rank < 0 ? "waiting" : rank > needed ? "done" : rank === needed ? "current" : "waiting";
     steps.push(
@@ -96,9 +105,9 @@ export function orderSteps(order: OrderState, ssl?: string | null): Step[] {
 
 export function toneFor(value: string | null | undefined): Tone {
   if (!value) return "neutral";
-  if (["active", "completed", "paid", "succeeded", "registered", "renewed", "connected", "confirmed", "delivered", "stored", "zone_active", "verified", "enabled", "resolved"].includes(value)) return "success";
-  if (["failed", "expired", "refund_failed", "suspended", "declined", "blocked", "unavailable"].includes(value)) return "danger";
-  if (["manual_review", "action_required", "verification_required", "expiry_risk", "unverified", "held", "information_required", "escalated", "unknown", "redemption_period", "pending_delete"].includes(value)) return "warning";
+  if (["active", "completed", "paid", "succeeded", "registered", "renewed", "connected", "confirmed", "delivered", "stored", "zone_active", "verified", "enabled", "automatic", "resolved", "ok", "opened"].includes(value)) return "success";
+  if (["failed", "expired", "refund_failed", "suspended", "declined", "blocked", "unavailable", "error", "refused", "offline", "empty"].includes(value)) return "danger";
+  if (["manual_review", "action_required", "verification_required", "expiry_risk", "unverified", "held", "information_required", "escalated", "unknown", "redemption_period", "pending_delete", "low", "alert", "paused", "busy", "delegation_pending"].includes(value)) return "warning";
   if (["processing", "pending", "awaiting_payment", "submitted", "reviewing", "refunding", "scheduled", "sending", "open", "requested"].includes(value)) return "info";
   return "neutral";
 }
@@ -128,7 +137,7 @@ export const actionLabel = (value: string) => actionLabels[value] ?? value.repla
 const events: Record<string, string> = {
   order: "Order", checkout: "Checkout", payment: "Payment", preflight: "Final availability check", submission: "Sent to the registrar", registration: "Registration", refund: "Refund", refund_failed: "Refund",
   renewal: "Renewal", renewal_quote: "Renewal price", renewal_reminder: "Renewal reminder", renew: "Renewal request", transfer: "Transfer request", contacts: "Owner correction", lock: "Transfer lock", privacy: "Registration privacy",
-  auto_renew: "Automatic renewal", address: "Owner address", access: "Shared access", expiration: "Expiry", sync_error: "Provider status", ssl: "SSL certificate", dns: "DNS", zone: "DNS zone", support: "Support message", website: "Website connection",
+  auto_renew: "Automatic renewal", nameservers: "Nameservers", contact: "Contact details", transfer_code: "Transfer code", address: "Owner address", access: "Shared access", expiration: "Expiry", sync_error: "Provider status", ssl: "SSL certificate", dns: "DNS", zone: "DNS zone", support: "Support message", website: "Website connection",
 };
 
 /** Plain words for a history entry. Record numbers stay out of the text. */
@@ -149,8 +158,8 @@ const reasons: Record<string, string> = {
   reconfirm_availability_or_price: "Availability or price changed before registration.",
   reconfirm_renewal: "The renewal quotation expired before payment was verified.",
   renewal_pending: "Waiting for the registrar to confirm the new expiry date.",
-  registrar_rejected: "The registrar rejected the registration.",
-  registrar_no_record: "The registrar did not receive the registration. You can request a refund.",
+  registrar_rejected: "The registrar rejected this order.",
+  registrar_no_record: "The registrar did not receive this order. You can request a refund.",
   registrar_action_required: "The registrar needs more information.",
   ownership_unconfirmed: "The registrar has not confirmed the owner yet.",
   registration_timeout: "The registrar did not confirm in time.",

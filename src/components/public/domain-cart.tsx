@@ -6,18 +6,20 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { dashboardSearch, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 import { useAuth } from "@/hooks/use-auth";
-import { removeFromCart, usd, useCart } from "@/lib/domain-cart";
-import { type DomainResult, type DomainStatus, splitDomain } from "@/lib/domain-names";
-import type { DomainPrice } from "@/lib/domain-prices";
+import { type Answers, priceOf } from "@/lib/domain-answers";
+import { removeFromCart, rwf, useCart } from "@/lib/domain-cart";
+import { lookupNames } from "@/lib/domain-lookup";
+import { splitDomain } from "@/lib/domain-names";
+import type { DomainPrices } from "@/lib/domain-prices";
 
 const primary = "inline-flex h-12 w-full items-center justify-center rounded-lg bg-teal-700 px-6 text-base font-semibold text-white transition hover:bg-teal-800";
 
 const still = () => () => {};
 
-export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) {
+export function DomainCart({ prices }: { prices: DomainPrices }) {
   const names = useCart();
   const { user } = useAuth();
-  const [found, setFound] = useState<Record<string, DomainStatus>>({});
+  const [found, setFound] = useState<Answers>({});
   const [checkout, setCheckout] = useState(false);
   const returned = useSyncExternalStore(still, () => window.location.search === "?checkout=1", () => false);
   const labels = [...new Set(names.map((name) => splitDomain(name).label))].sort().join(" ");
@@ -27,21 +29,17 @@ export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) 
     if (!labels) return;
     const controller = new AbortController();
     for (const label of labels.split(" ")) {
-      fetch(`/api/domain-check?name=${encodeURIComponent(label)}`, { signal: controller.signal })
-        .then((response) => (response.ok ? response.json() : { results: [] }))
-        .then((body: { results: DomainResult[] }) => setFound((previous) => ({ ...previous, ...Object.fromEntries(body.results.map((item) => [item.name, item.status])) })))
-        .catch(() => undefined);
+      void lookupNames(label, controller.signal).then((result) => {
+        if ("answers" in result && !controller.signal.aborted) setFound((previous) => ({ ...previous, ...result.answers }));
+      });
     }
     return () => controller.abort();
   }, [labels]);
 
-  const items = names.flatMap((name) => {
-    const price = prices[name.slice(name.indexOf(".") + 1)];
-    return price ? [{ name, price, taken: found[name] === "taken" }] : [];
-  });
-  const ready = items.filter((item) => !item.taken);
+  const items = names.map((name) => ({ name, price: priceOf(name, prices, found[name]), taken: found[name]?.status === "taken" }));
+  const ready = items.flatMap(({ name, price, taken }) => price && !taken ? [{ name, price }] : []);
   const total = ready.reduce((sum, item) => sum + item.price.first, 0);
-  const message = `Hello Vizo, I would like to buy: ${ready.map((item) => `${item.name} (${usd(item.price.first)})`).join(", ")}. Total: ${usd(total)}.`;
+  const message = `Hello Vizo, I would like to buy: ${ready.map((item) => `${item.name} (${rwf(item.price.first)})`).join(", ")}. Total: ${rwf(total)}.`;
 
   return (
     <main className="min-h-[70vh] bg-[#f6f8fb] px-5 pb-20 pt-32 sm:px-8 lg:px-12">
@@ -62,9 +60,9 @@ export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) 
                     <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-700"><Globe className="size-5" /></span>
                     <div className="min-w-0 flex-1 basis-40">
                       <h2 className="break-all text-lg font-bold text-slate-950">{name}</h2>
-                      <p className={`mt-0.5 text-sm ${taken ? "font-semibold text-red-700" : "text-slate-600"}`}>{taken ? "No longer available. Please remove it." : `Registration for 1 year. Renews at ${usd(price.renewal)} a year.`}</p>
+                      <p className={`mt-0.5 text-sm ${taken ? "font-semibold text-red-700" : "text-slate-600"}`}>{taken ? "No longer available. Please remove it." : !price ? "No price right now. It is not in the total." : `Registration for 1 year.${price.renewal === null ? "" : ` Renews at ${rwf(price.renewal)} a year.`}`}</p>
                     </div>
-                    <p className={`text-lg font-bold ${taken ? "text-slate-500 line-through" : "text-slate-950"}`}>{usd(price.first)}</p>
+                    <p className={`text-lg font-bold ${taken ? "text-slate-500 line-through" : "text-slate-950"}`}>{price ? rwf(price.first) : "Ask Vizo"}</p>
                     <button type="button" onClick={() => removeFromCart(name)} aria-label={`Remove ${name}`} className="grid size-10 place-items-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-700"><Trash2 aria-hidden="true" className="size-5" /></button>
                   </li>
                 ))}
@@ -76,9 +74,9 @@ export function DomainCart({ prices }: { prices: Record<string, DomainPrice> }) 
               <h2 id="cart-summary" className="text-lg font-bold text-slate-950">Summary</h2>
               <dl className="mt-4 space-y-2 text-sm text-slate-700">
                 <div className="flex justify-between"><dt>Domains</dt><dd>{ready.length}</dd></div>
-                <div className="flex items-baseline justify-between border-t border-slate-200 pt-4 text-slate-950"><dt className="font-semibold">Estimated total</dt><dd className="text-2xl font-bold">{usd(total)}</dd></div>
+                <div className="flex items-baseline justify-between border-t border-slate-200 pt-4 text-slate-950"><dt className="font-semibold">Estimated total</dt><dd className="text-2xl font-bold">{rwf(total)}</dd></div>
               </dl>
-              <p className="mt-2 text-xs leading-5 text-slate-600">The final price and any tax are confirmed before you pay. A name in the cart is not reserved.</p>
+              <p className="mt-2 text-xs leading-5 text-slate-600">Tax is included. The final price is confirmed before you pay. A name in the cart is not reserved.</p>
 
               {ready.length === 0 ? null : domainsEnabled ? (
                 <Link href={user ? dashboardSearch : "/checkout"} className={`${primary} mt-5`}>Checkout</Link>

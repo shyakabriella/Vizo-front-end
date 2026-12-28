@@ -8,19 +8,17 @@ import { useEffect } from "react";
 import { GoogleSignIn, googleEnabled } from "@/components/auth/google-sign-in";
 import { afterCheckoutSignIn, authPath, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 import { useAuth } from "@/hooks/use-auth";
-import { usd, useCart } from "@/lib/domain-cart";
-import type { DomainPrice } from "@/lib/domain-prices";
+import { priceOf } from "@/lib/domain-answers";
+import { rwf, useCart } from "@/lib/domain-cart";
+import type { DomainPrices } from "@/lib/domain-prices";
 
 const steps = ["Cart", "Sign in", "Details and payment"];
 
 /** The step between the cart and the customer dashboard. Signed-in customers never see it. */
-export function DomainCheckoutSignIn({ prices }: { prices: Record<string, DomainPrice> }) {
+export function DomainCheckoutSignIn({ prices }: { prices: DomainPrices }) {
   const router = useRouter();
   const { user, isLoading } = useAuth();
-  const items = useCart().flatMap((name) => {
-    const price = prices[name.slice(name.indexOf(".") + 1)];
-    return price ? [{ name, price }] : [];
-  });
+  const items = useCart().map((name) => ({ name, price: priceOf(name, prices) }));
 
   useEffect(() => {
     if (!isLoading && user) router.replace(afterCheckoutSignIn);
@@ -70,8 +68,8 @@ export function DomainCheckoutSignIn({ prices }: { prices: Record<string, Domain
             </div>
             {items.length === 0 ? <p className="mt-4 text-sm text-slate-600">Your cart is empty.</p> : (
               <dl className="mt-5 space-y-3 text-sm">
-                {items.map(({ name, price }) => <div key={name} className="flex justify-between gap-4"><dt className="min-w-0 break-all text-slate-800">{name}</dt><dd className="font-semibold text-slate-950">{usd(price.first)}</dd></div>)}
-                <div className="flex justify-between border-t border-slate-200 pt-4 text-base font-bold text-slate-950"><dt>Estimated total</dt><dd>{usd(items.reduce((sum, item) => sum + item.price.first, 0))}</dd></div>
+                {items.map(({ name, price }) => <div key={name} className="flex justify-between gap-4"><dt className="min-w-0 break-all text-slate-800">{name}</dt><dd className="font-semibold text-slate-950">{price ? rwf(price.first) : "Ask Vizo"}</dd></div>)}
+                <div className="flex justify-between border-t border-slate-200 pt-4 text-base font-bold text-slate-950"><dt>Estimated total</dt><dd>{rwf(items.reduce((sum, item) => sum + (item.price?.first ?? 0), 0))}</dd></div>
               </dl>
             )}
           </section>

@@ -3,6 +3,7 @@ export const adminSections = {
   portfolio: "Domains",
   orders: "Orders and payments",
   customers: "Customers",
+  registrar: "Registrar and margin",
   pricing: "Pricing",
   extensions: "Extensions",
   providers: "Providers",

@@ -45,7 +45,7 @@ export const termsSchema = z.object({ version: text.min(1).max(60), digest: z.st
 export const capabilitySchema = z.object({
   mode: text, checkout: z.boolean(), settlement: z.boolean(), reason: nullable, payment_methods: z.array(text), payments: text,
   registration: text, auto_renew: text, renew: text.optional(), transfer_in: text.optional(), transfer_out: text.optional(), privacy: text.optional(), contacts: text,
-  lock: text.optional(), dns_writes: text, ssl_read: z.boolean(), ssl_issue: text, status_sync: z.boolean(), lookup_enabled: z.boolean(), live_purchases: z.boolean(),
+  lock: text.optional(), nameservers: text.optional(), dns_writes: text, ssl_read: z.boolean(), ssl_issue: text, status_sync: z.boolean(), lookup_enabled: z.boolean(), live_purchases: z.boolean(),
   notifications: z.boolean(), channels: z.record(z.string(), text), last_probe: z.record(z.string(), z.unknown()).nullable(),
 });
 export const extensionSchema = z.object({

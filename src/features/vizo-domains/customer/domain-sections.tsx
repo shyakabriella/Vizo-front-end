@@ -11,6 +11,7 @@ import { EventHistory } from "./activity";
 import { DnsPanel, zoneSchema } from "./dns-panel";
 import { useDomain, type DomainView } from "./domain-workspace";
 import { AddressPanel, AutoRenewPanel, ServiceRequests } from "./registration-requests";
+import { ContactPanel, LockPanel, NameserverForm, TransferCodePanel } from "./registrar-controls";
 import { renewalSchema, RenewalPanel } from "./renewal-panel";
 import { RenewalHistory } from "./renewals";
 import { SupportThread } from "./support-thread";
@@ -70,11 +71,19 @@ function DnsOff() {
 
 export function DnsSection() {
   const { asset, detail, linked, active, delegated, rights, capabilities } = useDomain();
+  if (detail.domain.nameserver_mode === "custom") return <Panel title="DNS is managed somewhere else"><p className="text-sm text-slate-700">This domain uses the nameservers of another provider. Change its DNS records there. Records added at Vizo would have no effect.</p>
+    {!delegated && <p className="text-sm">To manage the records here, <TextLink href={sectionPath(asset, "nameservers")}>switch to Vizo DNS</TextLink>.</p>}</Panel>;
   if (capabilities.mode === "disabled") return <DnsOff />;
   return <DnsPanel asset={asset} domain={detail.domain.name} connected={linked} writable={active && !detail.domain.sync_error && (!delegated || rights.includes("dns_write"))} capabilities={capabilities} />;
 }
 
 export function NameserversSection() {
+  const { controls, detail } = useDomain();
+  return controls.includes("nameservers") || detail.domain.nameserver_mode === "custom" ? <NameserverForm /> : <FixedNameservers />;
+}
+
+/** Domains whose registrar requires its own nameservers. */
+function FixedNameservers() {
   const { asset, detail, delegated, capabilities } = useDomain();
   const off = capabilities.mode === "disabled";
   const zone = useDomainQuery("get_api_my_domains_asset_feature", zoneSchema, { path: { asset, feature: "dns" }, query: { page: 1 } }, { enabled: !off });
@@ -108,12 +117,14 @@ function SslPanel() {
 }
 
 export function SecuritySection() {
-  const { detail, delegated } = useDomain();
+  const { detail, delegated, controls } = useDomain();
   if (delegated) return <SslPanel />;
   const { lock, privacy } = detail;
   return <><Panel title="Registration protection"><Facts items={[["Transfer lock", lock === null || lock === undefined ? "Not reported by the registrar" : lock ? "Locked" : "Unlocked"], ["Registration privacy", privacy ? humanize(privacy) : "Not reported by the registrar"]]} /></Panel>
     <SslPanel />
-    <ServiceRequests operations={["lock", "privacy", "transfer"]} />
+    {controls.includes("lock") && <LockPanel />}
+    {controls.includes("transfer_code") && <TransferCodePanel />}
+    <ServiceRequests operations={[...(controls.includes("lock") ? [] : ["lock"] as const), "privacy", ...(controls.includes("transfer_code") ? [] : ["transfer"] as const)]} />
     <Unavailable title="DNSSEC"><p>Vizo cannot switch DNSSEC on or off, or show its status, for a customer domain yet.</p></Unavailable></>;
 }
 
@@ -122,14 +133,14 @@ export function AccessSection() {
 }
 
 export function RenewalSection() {
-  const { asset, detail, active } = useDomain();
-  return <><RenewalPanel asset={asset} expires={detail.domain.expires_at} active={active} /><AutoRenewPanel /><RenewalHistory asset={asset} />
+  const { asset, detail, active, capabilities, controls } = useDomain();
+  return <><RenewalPanel asset={asset} expires={detail.domain.expires_at} active={active} />{capabilities.auto_renew !== "unavailable" && !controls.length && <AutoRenewPanel />}<RenewalHistory asset={asset} />
     <p className="text-sm text-slate-600">Reminders are sent before the expiry date when notifications are on. <TextLink href="/dashboard/domains/notifications">Notification settings</TextLink></p></>;
 }
 
 export function ContactsSection() {
-  const { detail } = useDomain();
-  return <><Panel title="Registered owner" description="The legal owner recorded for this domain."><Facts items={[["Name", detail.holder?.name || "Not available"], ["Company", detail.holder?.company ?? "None"]]} /></Panel><AddressPanel /><ServiceRequests operations={["contacts"]} /></>;
+  const { detail, controls } = useDomain();
+  return <><Panel title="Registered owner" description="The legal owner recorded for this domain."><Facts items={[["Name", detail.holder?.name || "Not available"], ["Company", detail.holder?.company ?? "None"]]} /></Panel>{controls.includes("contact") && <ContactPanel />}<AddressPanel /><ServiceRequests operations={["contacts"]} /></>;
 }
 
 export function ActivitySection() {

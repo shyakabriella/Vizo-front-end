@@ -17,8 +17,8 @@ export function quoteIsUsable(quote: Quote, expectedName: string, now: number): 
     Number.isSafeInteger(quote.price.rwf) && quote.price.rwf > 0 && Number.isFinite(expiry) && expiry > now;
 }
 
-export function PriceBreakdown({ price }: { price: Quote["price"] }) {
-  const rows: [string, number][] = [["Registration, 1 year", price.registration]];
+export function PriceBreakdown({ price, label = "Registration, 1 year" }: { price: Quote["price"]; label?: string }) {
+  const rows: [string, number][] = [[label, price.registration]];
   if (price.fee) rows.push(["Service fee", price.fee]);
   if (price.discount) rows.push(["Discount", -price.discount]);
   rows.push(["Taxes", price.tax]);

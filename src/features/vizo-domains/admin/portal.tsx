@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import { PageHeader } from "../shared/ui";
 import { Extensions, Pricing, Providers } from "./commercial";
+import { ApprovedPrices } from "./prices";
 import { AdminAsset, AdminOrder } from "./details";
 import { Customer, Customers, Orders, Overview, Portfolio } from "./lists";
 import { Audit, Notifications, Operations } from "./operations";
+import { RegistrarDashboard } from "./registrar";
 import type { AdminSection } from "./sections";
 import { adminSections } from "./sections";
 
@@ -20,7 +22,8 @@ export function DomainAdminPortal({ section, id }: { section: AdminSection; id?:
     {section === "portfolio" && (id ? <AdminAsset key={id} id={Number(id)} /> : <Portfolio />)}
     {section === "orders" && (id ? <AdminOrder key={id} id={id} /> : <Orders />)}
     {section === "customers" && (id ? <Customer key={id} id={Number(id)} /> : <Customers />)}
-    {section === "pricing" && <Pricing />}
+    {section === "registrar" && <RegistrarDashboard />}
+    {section === "pricing" && <><ApprovedPrices /><Pricing /></>}
     {section === "extensions" && <Extensions />}
     {section === "providers" && <Providers />}
     {section === "operations" && <Operations />}

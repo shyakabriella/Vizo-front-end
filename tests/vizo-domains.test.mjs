@@ -33,8 +33,8 @@ function memory() {
 
 test("contract and registry contain every browser operation exactly once", () => {
   const ids = Object.values(contract.paths).flatMap((item) => Object.values(item).map((operation) => operation.operationId));
-  assert.equal(ids.length, 87);
-  assert.equal(new Set(ids).size, 87);
+  assert.equal(ids.length, 105);
+  assert.equal(new Set(ids).size, 105);
   assert.deepEqual(Object.keys(registry).sort(), ids.filter((id) => id !== "post_api_domains_webhook").sort());
 });
 

@@ -13,14 +13,16 @@ import { allowedSections, domainSections, openDomain, sectionPath } from "./work
 
 const nullable = z.string().nullable();
 const detailSchema = z.object({
-  delegated: z.boolean().optional(), actions: z.array(z.string()).optional(), connection: z.string().optional(), business: businessSchema.nullable().optional(),
+  delegated: z.boolean().optional(), controls: z.array(z.string()).optional(), actions: z.array(z.string()).optional(), connection: z.string().optional(), business: businessSchema.nullable().optional(),
   holder: z.object({ name: z.string(), company: nullable }).optional(), lock: z.boolean().nullable().optional(), privacy: nullable.optional(),
-  domain: z.object({ id: z.number(), name: z.string(), lifecycle: z.string(), expires_at: nullable, order_id: z.string().optional(), registered_at: z.string().optional(), dns: z.string().optional(), ssl: z.string().optional(), certificate_expiry: nullable.optional(), checked_at: nullable.optional(), sync_error: nullable.optional(), registrar_state: z.record(z.string(), z.unknown()).nullable().optional() }),
+  domain: z.object({ id: z.number(), name: z.string(), lifecycle: z.string(), expires_at: nullable, order_id: z.string().optional(), registered_at: z.string().optional(), dns: z.string().optional(), ssl: z.string().optional(), certificate_expiry: nullable.optional(), checked_at: nullable.optional(), sync_error: nullable.optional(), nameserver_mode: z.string().optional(), transfer_out_at: nullable.optional(), registrar_state: z.record(z.string(), z.unknown()).nullable().optional() }),
 });
 const grantRow = z.object({ asset_id: z.number(), rights: z.array(z.string()) });
 
 export type DomainView = {
   asset: number; detail: z.infer<typeof detailSchema>; capabilities: Capabilities; delegated: boolean; rights: string[]; active: boolean;
+  /** Settings that the registrar of this domain lets the owner change here. */
+  controls: string[];
   /** A Vizo website uses this domain or is being connected to it. */
   linked: boolean; connection: string; reload: () => void;
 };
@@ -57,7 +59,7 @@ export function DomainWorkspace({ asset, children }: { asset: number; children: 
   const { domain } = detail;
   const section = openDomain(pathname)?.section ?? "";
   const connection = detail.connection ?? "none";
-  const value: DomainView = { asset, detail, capabilities: capabilities.data, delegated, rights, active: domain.lifecycle === "active", connection, linked: Boolean(detail.business) && !["none", "disconnected"].includes(connection), reload: query.reload };
+  const value: DomainView = { asset, detail, capabilities: capabilities.data, delegated, rights, controls: detail.controls ?? [], active: domain.lifecycle === "active", connection, linked: Boolean(detail.business) && !["none", "disconnected"].includes(connection), reload: query.reload };
   const title = domainSections.find((item) => item.key === section)!.label;
 
   return <Current.Provider value={value}><div className="space-y-6">

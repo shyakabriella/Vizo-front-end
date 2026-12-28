@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 
 import { DomainCart } from "@/components/public/domain-cart";
-import { sellingPrices } from "@/lib/domain-prices";
+import { approvedPrices } from "@/lib/domain-prices";
 
 export const metadata: Metadata = { title: "Your cart | Vizo", robots: { index: false } };
 
-export default function CartPage() {
-  return <DomainCart prices={sellingPrices()} />;
+/** Approved prices are read again at most once a minute. */
+export const revalidate = 60;
+
+export default async function CartPage() {
+  return <DomainCart prices={await approvedPrices()} />;
 }

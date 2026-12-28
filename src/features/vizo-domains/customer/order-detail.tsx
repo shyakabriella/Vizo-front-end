@@ -49,7 +49,7 @@ export function DomainOrder({ id }: { id: string }) {
     <HeldOrder detail={detail} onChange={query.reload} />
     <PaymentPanel detail={detail} onChange={query.reload} />
 
-    <Panel title="Order details" actions={asset && order.purpose === "registration" ? <TextLink href={`/dashboard/domains/${asset.id}`}>Manage domain</TextLink> : undefined}>
+    <Panel title="Order details" actions={asset && order.purpose !== "renewal" ? <TextLink href={`/dashboard/domains/${asset.id}`}>Manage domain</TextLink> : undefined}>
       <Facts items={[
         ["Order reference", order.id], ["Created", formatDate(order.created_at, true)], ["Amount", formatMoney(order.rwf)], ["Terms accepted", `${order.terms}, ${formatDate(order.accepted_at)}`],
         ["Registration status", <Badge key="r" value={order.registration} />], ["Website", business ? `${business.name}: ${connectionState(order.connection).label}` : connectionState(order.connection).label],

@@ -33,7 +33,7 @@ export function ServiceRequests({ operations }: { operations: (keyof typeof serv
 }
 
 /** One key per form, so sending the same form twice can never create two changes. */
-function useChangeKey() {
+export function useChangeKey() {
   const [key, setKey] = useState(() => crypto.randomUUID());
   return [key, () => setKey(crypto.randomUUID())] as const;
 }
@@ -57,7 +57,7 @@ export function AddressPanel() {
   const [address, setAddress] = useState(blank);
   const [key, rotate] = useChangeKey();
   const complete = Object.values(address).every((value) => value.trim());
-  return <Panel title="Update the owner's postal address" description="The owner's name, email and phone cannot be changed here.">
+  return <Panel title="Update the owner's postal address" description="Vizo checks this change before it goes to the registrar. The owner's name cannot be changed here.">
     <Feedback error={action.error} notice={action.notice} />
     <div className="grid gap-4 sm:grid-cols-2">{([["address", "Street address"], ["city", "City"], ["state", "State or province"], ["postal", "Postal code"]] as const).map(([field, label]) => <Field key={field} label={label}>{(id) => <input id={id} maxLength={120} className={styles.input} value={address[field]} onChange={(event) => { const value = event.target.value; setAddress((current) => ({ ...current, [field]: value })); }} />}</Field>)}</div>
     <Confirm tone="primary" label="Request address change" confirmLabel="Send address change" phrase={domain.name} disabled={!complete || !active || action.busy} message="Registration records must be accurate. Confirm this is the legal owner's address."

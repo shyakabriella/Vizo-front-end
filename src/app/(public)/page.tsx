@@ -6,13 +6,16 @@ import { HowVizoWorks } from "@/components/public/how-vizo-works";
 import { PricingSection } from "@/components/public/pricing-section";
 import { VisibilityAudit } from "@/components/public/visibility-audit";
 import { VizoSolutions } from "@/components/public/vizo-solutions";
-import { sellingPrices } from "@/lib/domain-prices";
+import { approvedPrices } from "@/lib/domain-prices";
 
-export default function HomePage() {
+/** Approved prices are read again at most once a minute. */
+export const revalidate = 60;
+
+export default async function HomePage() {
   return (
     <main className="overflow-hidden bg-white">
       <HomeHero />
-      <HomeDomainRequest prices={sellingPrices()} />
+      <HomeDomainRequest prices={await approvedPrices()} />
       <HowVizoWorks />
       <HomeSitesSection />
       <VizoSolutions />

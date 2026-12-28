@@ -31,6 +31,8 @@ const fields: { key: keyof ContactInput; label: string; type?: string; complete:
   { key: "address", label: "Street address", complete: "street-address", max: 120 },
 ];
 
+const codePattern = /^[\x21-\x7E]{4,255}$/;
+
 function rejection(cause: unknown): string {
   switch (errorCode(cause)) {
     case "already_claimed": return "An order for this name is already open. Check your orders before requesting a new quotation.";
@@ -44,7 +46,8 @@ function rejection(cause: unknown): string {
   }
 }
 
-export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; extension: Extension | null; onBack: () => void }) {
+/** Checkout of a new domain or, with `transfer`, of a domain that comes from another registrar. */
+export function DomainCheckout({ quote, extension, transfer = false, onBack }: { quote: Quote; extension: Extension | null; transfer?: boolean; onBack: () => void }) {
   const router = useRouter();
   const { user } = useAuth();
   const now = useNow();
@@ -55,6 +58,7 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
   const [issues, setIssues] = useState<Partial<Record<keyof ContactInput, string>>>({});
   const [destination, setDestination] = useState<Destination>(null);
   const [accepted, setAccepted] = useState(false);
+  const [code, setCode] = useState("");
   const [review, setReview] = useState<Contact | null>(null);
   const [phase, setPhase] = useState<"form" | "sending" | "checking" | "unknown" | "absent">("form");
   const [error, setError] = useState("");
@@ -79,7 +83,12 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
       document.getElementById(`contact-${Object.keys(problems)[0]}`)?.focus();
       return;
     }
-    if (!destination || (destination.kind === "business" && !destination.business)) {
+    if (transfer && !codePattern.test(code.trim())) {
+      setError("Enter the transfer code exactly as your current registrar gave it to you.");
+      document.getElementById("transfer-code")?.focus();
+      return;
+    }
+    if (!transfer && (!destination || (destination.kind === "business" && !destination.business))) {
       setError("Choose whether this domain is standalone or connects to one of your businesses.");
       return;
     }
@@ -113,7 +122,7 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
     addMarker(user.id, { quote: quote.id, name: quote.name, expires: parseTime(quote.expires), at: Date.now() });
     try {
       const { data } = await domainRequest("post_api_domains_orders", createdOrder, { body: {
-        quote: quote.id, terms: terms.data.version, terms_digest: terms.data.digest, accepted: true, contact: contactPayload(review),
+        quote: quote.id, terms: terms.data.version, terms_digest: terms.data.digest, accepted: true, contact: contactPayload(review), ...(transfer ? { auth_code: code.trim() } : {}),
         ...(destination?.kind === "business" && destination.business ? { business_id: destination.business.id } : {}),
       } });
       open(data.id);
@@ -132,7 +141,7 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
   }
 
   const summary = <aside className="space-y-4 rounded-xl bg-slate-50 p-4">
-    <p className="break-all font-semibold">{quote.name}</p><PriceBreakdown price={quote.price} />
+    <p className="break-all font-semibold">{quote.name}</p><PriceBreakdown price={quote.price} label={transfer ? "Transfer to Vizo" : undefined} />
     {usable ? <p className="text-xs text-slate-600">Price valid for <Countdown expires={quote.expires} now={now} /></p>
       : <Notice tone="warning">This quotation has expired. Go back and request a new one.</Notice>}
   </aside>;
@@ -140,8 +149,8 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
   if (review) return <Panel title="Review your order">
     {summary}
     <Facts columns="sm:grid-cols-2" items={[
-      ["Domain", quote.name], ["Registration period", "1 year"],
-      ["Website", destination?.kind === "business" ? `Connect to ${destination.business?.name}` : "Domain only"],
+      ["Domain", quote.name],
+      ...(transfer ? [["Order", "Transfer to Vizo"], ["Transfer code", "Entered"]] as [string, string][] : [["Registration period", "1 year"], ["Website", destination?.kind === "business" ? `Connect to ${destination.business?.name}` : "Domain only"]] as [string, string][]),
       ["Registered owner", `${review.first} ${review.last}${review.company ? `, ${review.company}` : ""}`],
       ["Email", review.email], ["Phone", contactPayload(review).phone],
       ["Address", `${review.address}, ${review.city}, ${review.state}, ${review.postal}, ${countryName(review.country)}`],
@@ -159,7 +168,7 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
     </div>
   </Panel>;
 
-  return <Panel title={`Register ${quote.name}`} actions={<button type="button" className={styles.secondary} onClick={onBack}>Back to quotation</button>}>
+  return <Panel title={`${transfer ? "Transfer" : "Register"} ${quote.name}`} actions={<button type="button" className={styles.secondary} onClick={onBack}>Back to quotation</button>}>
     {summary}
     {error && <Notice tone="danger">{error} {error.includes("orders") && <TextLink href="/dashboard/domains/orders">View orders</TextLink>}</Notice>}
     {capabilities.data && !capabilities.data.checkout && <Notice tone="warning">Domain registration is not open yet. You can search and view prices, but orders cannot be created.</Notice>}
@@ -168,8 +177,13 @@ export function DomainCheckout({ quote, extension, onBack }: { quote: Quote; ext
     {!extension && <QueryState query={catalog}>{null}</QueryState>}
 
     <form noValidate onSubmit={prepare} className="space-y-8">
-      <fieldset disabled={!ready} className="space-y-4 disabled:opacity-60"><legend className="text-base font-semibold">1. Use of this domain</legend>
-        <DestinationChoice value={destination} onChange={setDestination} /></fieldset>
+      {transfer ? <fieldset disabled={!ready} className="space-y-4 disabled:opacity-60"><legend className="text-base font-semibold">1. Transfer code</legend>
+        <div className="space-y-1"><label htmlFor="transfer-code" className="block text-sm font-medium">Transfer code</label>
+          <input id="transfer-code" aria-describedby="transfer-code-help" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={255} required value={code} className={styles.input} onChange={(event) => setCode(event.target.value)} />
+          <p id="transfer-code-help" className="text-xs text-slate-600">Also called authorization code or EPP code. Ask your current registrar for it, and ask them to unlock the domain.</p></div>
+        <Notice>Your nameservers stay as they are, so your website and email keep working. You can move the DNS to Vizo later.</Notice></fieldset>
+      : <fieldset disabled={!ready} className="space-y-4 disabled:opacity-60"><legend className="text-base font-semibold">1. Use of this domain</legend>
+        <DestinationChoice value={destination} onChange={setDestination} /></fieldset>}
 
       <fieldset disabled={!ready} className="space-y-4 disabled:opacity-60"><legend className="text-base font-semibold">2. Domain owner</legend>
         <p className="text-sm text-slate-600">Enter the legal owner&apos;s details. They go to the registrar and are stored encrypted. They are not saved in this browser.</p>

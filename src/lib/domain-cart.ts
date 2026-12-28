@@ -61,4 +61,4 @@ function subscribe(listener: () => void) {
 export const useCart = () => useSyncExternalStore(subscribe, read, () => none);
 export const addToCart = (name: string) => write([...new Set([...read(), name])].slice(0, cartLimit));
 export const removeFromCart = (name: string) => write(read().filter((item) => item !== name));
-export const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+export const rwf = (amount: number) => `${new Intl.NumberFormat("en-RW").format(amount)} RWF`;

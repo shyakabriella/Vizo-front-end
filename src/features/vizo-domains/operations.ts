@@ -431,6 +431,96 @@ export const domainOperations = {
     "method": "GET",
     "path": "/my/domains/{asset}/{feature}",
     "group": "customer"
+  },
+  "post_api_domains_transfers_quote": {
+    "method": "POST",
+    "path": "/domains/transfers/quote",
+    "group": "marketplace"
+  },
+  "post_api_my_domains_asset_renewal_price": {
+    "method": "POST",
+    "path": "/my/domains/{asset}/renewal-price",
+    "group": "customer"
+  },
+  "post_api_my_domains_asset_transfer_code": {
+    "method": "POST",
+    "path": "/my/domains/{asset}/transfer-code",
+    "group": "customer"
+  },
+  "post_api_admin_domains_orders_id_retry": {
+    "method": "POST",
+    "path": "/admin/domains/orders/{id}/retry",
+    "group": "admin"
+  },
+  "get_api_admin_domains_registrars": {
+    "method": "GET",
+    "path": "/admin/domains/registrars",
+    "group": "admin"
+  },
+  "get_api_admin_domains_registrars_events": {
+    "method": "GET",
+    "path": "/admin/domains/registrars/events",
+    "group": "admin"
+  },
+  "put_api_admin_domains_registrars_provider": {
+    "method": "PUT",
+    "path": "/admin/domains/registrars/{provider}",
+    "group": "admin"
+  },
+  "post_api_admin_domains_registrars_provider_refresh": {
+    "method": "POST",
+    "path": "/admin/domains/registrars/{provider}/refresh",
+    "group": "admin"
+  },
+  "post_api_admin_domains_registrars_provider_compare": {
+    "method": "POST",
+    "path": "/admin/domains/registrars/{provider}/compare",
+    "group": "admin"
+  },
+  "get_api_admin_domains_finance": {
+    "method": "GET",
+    "path": "/admin/domains/finance",
+    "group": "admin"
+  },
+  "get_api_admin_domains_finance_orders": {
+    "method": "GET",
+    "path": "/admin/domains/finance/orders",
+    "group": "admin"
+  },
+  "get_api_admin_domains_finance_reconciliation": {
+    "method": "GET",
+    "path": "/admin/domains/finance/reconciliation",
+    "group": "admin"
+  },
+  "get_api_domains_prices": {
+    "method": "GET",
+    "path": "/domains/prices",
+    "group": "marketplace"
+  },
+  "get_api_admin_domains_prices": {
+    "method": "GET",
+    "path": "/admin/domains/prices",
+    "group": "admin"
+  },
+  "post_api_admin_domains_prices": {
+    "method": "POST",
+    "path": "/admin/domains/prices",
+    "group": "admin"
+  },
+  "get_api_admin_domains_prices_events": {
+    "method": "GET",
+    "path": "/admin/domains/prices/events",
+    "group": "admin"
+  },
+  "post_api_admin_domains_prices_price_decision": {
+    "method": "POST",
+    "path": "/admin/domains/prices/{price}/decision",
+    "group": "admin"
+  },
+  "get_api_admin_domains_finance_expenses": {
+    "method": "GET",
+    "path": "/admin/domains/finance/expenses",
+    "group": "admin"
   }
 } as const;
 
