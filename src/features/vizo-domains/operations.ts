@@ -521,6 +521,21 @@ export const domainOperations = {
     "method": "GET",
     "path": "/admin/domains/finance/expenses",
     "group": "admin"
+  },
+  "post_api_admin_domains_orders_id_registered": {
+    "method": "POST",
+    "path": "/admin/domains/orders/{id}/registered",
+    "group": "admin"
+  },
+  "post_api_admin_domains_orders_id_refunded": {
+    "method": "POST",
+    "path": "/admin/domains/orders/{id}/refunded",
+    "group": "admin"
+  },
+  "get_api_admin_domains_orders_pending": {
+    "method": "GET",
+    "path": "/admin/domains/orders/pending",
+    "group": "admin"
   }
 } as const;
 

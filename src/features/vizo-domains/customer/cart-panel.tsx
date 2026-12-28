@@ -51,7 +51,7 @@ export function CartPanel({ offers }: { offers: Offers }) {
     {closed && <Notice tone="warning"><p className="font-semibold">Checkout is not open yet</p><p className="mt-1">You can search and keep names in your cart. Nothing is charged, and a name in the cart is not reserved.</p></Notice>}
     {offers.priceError && <Notice tone="warning">Prices could not be loaded. <button type="button" className="font-semibold underline" onClick={offers.reloadPrices}>Try again</button></Notice>}
     {names.length > 0 && <div className="grid gap-2">
-      <Link href={dashboardCheckout} className={closed ? styles.secondary : styles.primary}>{closed ? "Review my cart" : "Continue to checkout"}</Link>
+      <Link href={dashboardCheckout} className={closed ? styles.secondary : styles.primary}>{closed ? "Review my cart" : "Checkout"}</Link>
       <Link href={`${dashboardSearch}#domain-search`} className={styles.secondary} onClick={(event) => { const box = document.getElementById("domain-search"); if (box) { event.preventDefault(); box.scrollIntoView({ block: "center" }); box.focus({ preventScroll: true }); } }}>Continue searching</Link>
     </div>}
     <Assistance names={names} />

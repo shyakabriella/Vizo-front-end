@@ -7,6 +7,7 @@ import { Extensions, Pricing, Providers } from "./commercial";
 import { ApprovedPrices } from "./prices";
 import { AdminAsset, AdminOrder } from "./details";
 import { Customer, Customers, Orders, Overview, Portfolio } from "./lists";
+import { PendingOrders } from "./pending-orders";
 import { Audit, Notifications, Operations } from "./operations";
 import { RegistrarDashboard } from "./registrar";
 import type { AdminSection } from "./sections";
@@ -20,7 +21,7 @@ export function DomainAdminPortal({ section, id }: { section: AdminSection; id?:
       className={`shrink-0 border-b-2 px-3 py-3 text-sm font-medium ${section === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{label}</Link>)}</nav>
     {section === "overview" && <Overview />}
     {section === "portfolio" && (id ? <AdminAsset key={id} id={Number(id)} /> : <Portfolio />)}
-    {section === "orders" && (id ? <AdminOrder key={id} id={id} /> : <Orders />)}
+    {section === "orders" && (id === "pending" ? <PendingOrders /> : id ? <AdminOrder key={id} id={id} /> : <Orders />)}
     {section === "customers" && (id ? <Customer key={id} id={Number(id)} /> : <Customers />)}
     {section === "registrar" && <RegistrarDashboard />}
     {section === "pricing" && <><ApprovedPrices /><Pricing /></>}

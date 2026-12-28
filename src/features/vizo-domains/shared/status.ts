@@ -23,12 +23,12 @@ const stages: Record<string, StageInfo> = {
   "awaiting_payment/pending/pending": stage("payment_pending", "Payment pending", "We are waiting for the payment provider to confirm this payment.", "info", false),
   "expired/pending/pending": stage("expired", "Expired", "The quotation expired before payment. Nothing was charged for this order.", "neutral", true),
   "failed/failed/pending": stage("payment_failed", "Payment failed", "The payment was not completed. Request a new quotation to try again.", "danger", true),
-  "processing/paid/pending": stage("payment_verified", "Payment verified", "Your payment is confirmed. Registration has not been submitted yet.", "info", false),
+  "processing/paid/pending": stage("payment_verified", "Paid - waiting for registration", "Payment received. Your domain will be registered within 24 hours. Do not pay again.", "info", false),
   "processing/paid/submitted": stage("registration_processing", "Registration processing", "The registration was sent to the registrar and is not confirmed yet.", "info", false),
   "action_required/paid/held": stage("held", "Your decision is needed", "Payment is held because availability, price or eligibility changed before registration.", "warning", true),
   "manual_review/paid/unverified": stage("manual_review", "Manual review", "Vizo is checking the result with the registrar before confirming ownership.", "warning", true),
   "manual_review/paid/failed": stage("registration_failed", "Registration failed", "The registrar rejected this registration. You can request a refund.", "danger", true),
-  "completed/paid/registered": stage("registered", "Registration confirmed", "The registrar confirmed this domain in your name.", "success", true),
+  "completed/paid/registered": stage("registered", "Registration confirmed", "Your domain is active and registered in your name.", "success", true),
   "manual_review/paid/manual_renewal": stage("renewal_processing", "Renewal processing", "Payment is verified. The new expiry date is not confirmed yet.", "info", false),
   "completed/paid/renewed": stage("renewed", "Renewal confirmed", "The registrar confirmed the new expiry date.", "success", true),
   "refunded/refunded/failed": stage("refunded", "Refunded", "This payment was refunded.", "neutral", true),
@@ -156,6 +156,7 @@ export function messageText(body: string): string {
 
 const reasons: Record<string, string> = {
   reconfirm_availability_or_price: "Availability or price changed before registration.",
+  not_registered: "The domain could not be registered.",
   reconfirm_renewal: "The renewal quotation expired before payment was verified.",
   renewal_pending: "Waiting for the registrar to confirm the new expiry date.",
   registrar_rejected: "The registrar rejected this order.",

@@ -24,6 +24,7 @@ export function parseAdminPath(path: string[] = []): { section: AdminSection; id
   if (path.length === 0) return { section: "overview" };
   const [name, id] = path;
   if (path.length > 2 || name === "overview" || !Object.prototype.hasOwnProperty.call(adminSections, name)) return null;
+  if (name === "orders" && id === "pending") return { section: "orders", id };
   const section = name as AdminSection;
   if (id === undefined) return { section };
   return identifiers[section]?.test(id) ? { section, id } : null;

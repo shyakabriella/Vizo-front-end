@@ -92,6 +92,6 @@ export function DomainQuotation({ name, extension, auto = false, onClose }: { na
     </>}
     {quote && usable ? <button type="button" className={`${styles.primary} w-full`} onClick={() => setCheckout(true)}>Continue to owner details</button>
       : <button type="button" className={styles.primary} disabled={loading} onClick={() => void requestQuote()}>{loading ? "Preparing quotation…" : quote ? "Request new quotation" : "Get official price"}</button>}
-    <p className="text-xs text-slate-600">A quotation does not reserve or register a name. Availability is checked again after payment.</p>
+    <p className="text-xs text-slate-600">A quotation does not reserve or register a name. If we cannot register it after you paid, we send your money back.</p>
   </Panel>;
 }

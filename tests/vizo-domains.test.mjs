@@ -33,8 +33,8 @@ function memory() {
 
 test("contract and registry contain every browser operation exactly once", () => {
   const ids = Object.values(contract.paths).flatMap((item) => Object.values(item).map((operation) => operation.operationId));
-  assert.equal(ids.length, 105);
-  assert.equal(new Set(ids).size, 105);
+  assert.equal(ids.length, 108);
+  assert.equal(new Set(ids).size, 108);
   assert.deepEqual(Object.keys(registry).sort(), ids.filter((id) => id !== "post_api_domains_webhook").sort());
 });
 
@@ -82,6 +82,10 @@ test("contact rules cover extension requirements and registrar phone format", ()
   assert.equal(contactPayload(open.parse(input)).phone, "+250.788123456");
   assert.equal("company" in contactPayload(open.parse(input)), false);
   assert.equal("calling" in contactPayload(open.parse(input)), false);
+  assert.equal(contactPayload(open.parse({ ...input, phone: "0788 123 456", postal: "" })).phone, "+250.788123456");
+  assert.equal(emptyContact.country, "RW");
+  assert.equal(open.safeParse({ ...input, phone: "78812345" }).success, false);
+  assert.equal(contactPayload(open.parse({ ...input, calling: "254", phone: "712345678" })).phone, "+254.712345678");
   assert.equal(contactSchema({ countries: ["KE"], companyRequired: false }).safeParse(input).success, false);
   assert.equal(contactSchema({ countries: [], companyRequired: true }).safeParse(input).success, false);
   for (const change of [{ phone: "12" }, { phone: "78812x456" }, { calling: "0" }, { country: "rw" }, { email: "nope" }, { first: "  " }]) assert.equal(open.safeParse({ ...input, ...change }).success, false, JSON.stringify(change));
@@ -161,7 +165,8 @@ test("DNS form protects managed names and detects conflicts", () => {
 test("administrator routes accept only known sections and identifiers", () => {
   assert.deepEqual(parseAdminPath(), { section: "overview" });
   assert.deepEqual(parseAdminPath(["orders", quote]), { section: "orders", id: quote });
-  for (const path of [["constructor"], ["orders", "1"], ["portfolio", "0"], ["pricing", "1"], ["audit", "a", "b"], ["overview"]]) assert.equal(parseAdminPath(path), null, path.join("/"));
+  assert.deepEqual(parseAdminPath(["orders", "pending"]), { section: "orders", id: "pending" });
+  for (const path of [["portfolio", "pending"], ["constructor"], ["orders", "1"], ["portfolio", "0"], ["pricing", "1"], ["audit", "a", "b"], ["overview"]]) assert.equal(parseAdminPath(path), null, path.join("/"));
 });
 
 test("timestamps without a zone are read as UTC", () => {

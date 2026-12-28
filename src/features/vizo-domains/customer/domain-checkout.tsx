@@ -22,10 +22,10 @@ const fields: { key: keyof ContactInput; label: string; type?: string; complete:
   { key: "first", label: "First name", complete: "given-name", max: 120 },
   { key: "last", label: "Last name", complete: "family-name", max: 120 },
   { key: "email", label: "Email address", type: "email", complete: "email", max: 254, hint: "The registrar may send ownership notices here." },
-  { key: "company", label: "Company name", complete: "organization", max: 120 },
+  { key: "company", label: "Organisation", complete: "organization", max: 120 },
   { key: "calling", label: "Country calling code", type: "tel", complete: "tel-country-code", max: 4, hint: "For example 250 for Rwanda." },
-  { key: "phone", label: "Phone number", type: "tel", complete: "tel-national", max: 20, hint: "Without the calling code or a leading zero." },
-  { key: "state", label: "State or province", complete: "address-level1", max: 120 },
+  { key: "phone", label: "Phone number", type: "tel", complete: "tel-national", max: 20, hint: "For example 788 123 456." },
+  { key: "state", label: "Province or state", complete: "address-level1", max: 120 },
   { key: "city", label: "City", complete: "address-level2", max: 120 },
   { key: "postal", label: "Postal code", complete: "postal-code", max: 120 },
   { key: "address", label: "Street address", complete: "street-address", max: 120 },
@@ -92,7 +92,11 @@ export function DomainCheckout({ quote, extension, transfer = false, onBack }: {
       setError("Choose whether this domain is standalone or connects to one of your businesses.");
       return;
     }
-    if (!accepted) return;
+    if (!accepted) {
+      setError("Tick the box to accept the registration terms.");
+      document.getElementById("accept-terms")?.focus();
+      return;
+    }
     setReview(parsed.data);
   }
 
@@ -153,7 +157,7 @@ export function DomainCheckout({ quote, extension, transfer = false, onBack }: {
       ...(transfer ? [["Order", "Transfer to Vizo"], ["Transfer code", "Entered"]] as [string, string][] : [["Registration period", "1 year"], ["Website", destination?.kind === "business" ? `Connect to ${destination.business?.name}` : "Domain only"]] as [string, string][]),
       ["Registered owner", `${review.first} ${review.last}${review.company ? `, ${review.company}` : ""}`],
       ["Email", review.email], ["Phone", contactPayload(review).phone],
-      ["Address", `${review.address}, ${review.city}, ${review.state}, ${review.postal}, ${countryName(review.country)}`],
+      ["Address", `${review.address}, ${review.city}, ${review.state}, ${review.postal ? `${review.postal}, ` : ""}${countryName(review.country)}`],
       ["Terms accepted", quote.terms],
     ]} />
     {phase === "form" && <Notice>Creating the order opens an invoice. No payment is taken until you choose to pay.</Notice>}
@@ -189,7 +193,7 @@ export function DomainCheckout({ quote, extension, transfer = false, onBack }: {
         <p className="text-sm text-slate-600">Enter the legal owner&apos;s details. They go to the registrar and are stored encrypted. They are not saved in this browser.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.map((field) => {
-            const required = field.key !== "company" || rules?.company_required;
+            const required = field.key === "company" ? rules?.company_required : field.key !== "postal";
             const issue = issues[field.key];
             return <div key={field.key} className="space-y-1">
               <label htmlFor={`contact-${field.key}`} className="block text-sm font-medium">{field.label}{!required && " (optional)"}</label>
@@ -210,10 +214,11 @@ export function DomainCheckout({ quote, extension, transfer = false, onBack }: {
       <fieldset disabled={!ready} className="space-y-4 disabled:opacity-60"><legend className="text-base font-semibold">3. Registration terms</legend>
         <QueryState query={terms}><div tabIndex={0} role="region" aria-label="Registration terms" className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">{terms.data?.body}</div>
           <p className="text-xs text-slate-600">Version {terms.data?.version}</p></QueryState>
-        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-          <span>I accept these registration terms and confirm the owner details are accurate.</span></label></fieldset>
+        <label className="flex items-start gap-3 text-sm"><input id="accept-terms" type="checkbox" className="mt-1" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+          <span>I accept the <a href="/domains/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-700 underline">registration terms</a> and confirm the owner details are correct.</span></label>
+        <Notice>The name is not reserved until it is registered. We register it within 24 hours after payment. If we cannot register it, we send your money back.</Notice></fieldset>
 
-      <div className="space-y-2"><button type="submit" className={`${styles.primary} w-full`} disabled={!ready || !accepted}>Review order</button>
+      <div className="space-y-2"><button type="submit" className={`${styles.primary} w-full`} disabled={!ready}>Review order</button>
         <p className="text-xs text-slate-600">You can check everything once more before the order is created.</p></div>
     </form>
   </Panel>;

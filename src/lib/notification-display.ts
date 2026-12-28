@@ -111,6 +111,11 @@ export function notificationHref(
     return `/${workspace}/domains/orders/${domainOrder}`;
   }
 
+  const domainPage = stringValue(notification.data, "action_url");
+  if (notification.type === "domain.provider" && domainPage && /^\/admin\/domains\/[a-z0-9/-]{1,80}$/.test(domainPage)) {
+    return domainPage;
+  }
+
   if (
     dataType.includes("advertising_campaign") ||
     notification.data.campaign_id

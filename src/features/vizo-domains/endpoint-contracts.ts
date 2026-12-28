@@ -43703,7 +43703,6 @@ export const endpointContracts = {
                   "country",
                   "state",
                   "city",
-                  "postal",
                   "address"
                 ],
                 "type": "object"
@@ -52644,11 +52643,7 @@ export const endpointContracts = {
         "description": "Disabled, uncertain or unavailable"
       }
     },
-    "security": [
-      {
-        "sanctum": []
-      }
-    ]
+    "security": null
   },
   "get_api_my_domains": {
     "parameters": [
@@ -106018,6 +106013,2991 @@ export const endpointContracts = {
                       "id",
                       "order_id",
                       "subject"
+                    ]
+                  }
+                },
+                "error": {
+                  "type": "null"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Success"
+      }
+    },
+    "failureResponses": {
+      "401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Sign in"
+      },
+      "403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Denied"
+      },
+      "404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Absent or outside scope"
+      },
+      "406": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Unknown contract version"
+      },
+      "409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Conflict or evidence required"
+      },
+      "413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Payload too large"
+      },
+      "422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Invalid input"
+      },
+      "429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Local rate limit"
+      },
+      "500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Internal error"
+      },
+      "503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Disabled, uncertain or unavailable"
+      }
+    },
+    "security": [
+      {
+        "sanctum": []
+      }
+    ]
+  },
+  "post_api_admin_domains_orders_id_registered": {
+    "parameters": [
+      {
+        "in": "header",
+        "name": "X-Domains-Version",
+        "required": true,
+        "schema": {
+          "enum": [
+            "1"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "reference"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "successResponses": {
+      "200": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "error": {
+                  "type": "null"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Success"
+      }
+    },
+    "failureResponses": {
+      "401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Sign in"
+      },
+      "403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Denied"
+      },
+      "404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Absent or outside scope"
+      },
+      "406": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Unknown contract version"
+      },
+      "409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Conflict or evidence required"
+      },
+      "413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Payload too large"
+      },
+      "422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Invalid input"
+      },
+      "429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Local rate limit"
+      },
+      "500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Internal error"
+      },
+      "503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Disabled, uncertain or unavailable"
+      }
+    },
+    "security": [
+      {
+        "sanctum": []
+      }
+    ]
+  },
+  "post_api_admin_domains_orders_id_refunded": {
+    "parameters": [
+      {
+        "in": "header",
+        "name": "X-Domains-Version",
+        "required": true,
+        "schema": {
+          "enum": [
+            "1"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "reference"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "successResponses": {
+      "200": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "error": {
+                  "type": "null"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Success"
+      }
+    },
+    "failureResponses": {
+      "401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Sign in"
+      },
+      "403": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Denied"
+      },
+      "404": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Absent or outside scope"
+      },
+      "406": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Unknown contract version"
+      },
+      "409": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Conflict or evidence required"
+      },
+      "413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Payload too large"
+      },
+      "422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Invalid input"
+      },
+      "429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Local rate limit"
+      },
+      "500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Internal error"
+      },
+      "503": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "null"
+                },
+                "error": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": [
+                        "array",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                },
+                "meta": {
+                  "properties": {
+                    "pagination": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "last_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "current_page",
+                            "per_page",
+                            "last_page"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "version": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "request_id",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data",
+                "error",
+                "meta"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "Disabled, uncertain or unavailable"
+      }
+    },
+    "security": [
+      {
+        "sanctum": []
+      }
+    ]
+  },
+  "get_api_admin_domains_orders_pending": {
+    "parameters": [
+      {
+        "in": "header",
+        "name": "X-Domains-Version",
+        "required": true,
+        "schema": {
+          "enum": [
+            "1"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        }
+      }
+    ],
+    "requestBody": null,
+    "successResponses": {
+      "200": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "account_name": {
+                        "type": "string"
+                      },
+                      "account_email": {
+                        "type": "string"
+                      },
+                      "receipt": {
+                        "type": "string"
+                      },
+                      "paid_at": {
+                        "type": "string"
+                      },
+                      "rwf": {
+                        "type": "integer"
+                      },
+                      "user_id": {
+                        "type": "integer"
+                      },
+                      "years": {
+                        "type": "integer"
+                      },
+                      "business": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "contact": {
+                        "type": "object",
+                        "properties": {
+                          "first": {
+                            "type": "string"
+                          },
+                          "last": {
+                            "type": "string"
+                          },
+                          "company": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "phone": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "postal": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "first",
+                          "last",
+                          "company",
+                          "email",
+                          "phone",
+                          "address",
+                          "city",
+                          "state",
+                          "postal",
+                          "country"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "account_name",
+                      "account_email",
+                      "receipt",
+                      "paid_at",
+                      "rwf",
+                      "user_id",
+                      "years",
+                      "business",
+                      "contact"
                     ]
                   }
                 },
