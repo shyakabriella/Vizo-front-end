@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { MullaPaymentForm } from "@/components/billing-mulla-payment";
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import { getApiErrorMessage } from "@/lib/api";
 import {
@@ -155,11 +156,13 @@ export default function BillingPage() {
     useState<PaymentMethod>("mobile_money");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
+  // null while checking whether Mobile Money can be collected directly.
+  const [mullaAvailable, setMullaAvailable] = useState<boolean | null>(null);
 
   const [cancelImmediately, setCancelImmediately] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
 
-  const loadBilling = useCallback(async () => {
+  const loadBilling = useCallback(async (quiet = false) => {
     if (!selectedBusinessId) {
       setSummary(null);
       setPlans([]);
@@ -170,7 +173,8 @@ export default function BillingPage() {
     }
 
     try {
-      setLoading(true);
+      // A quiet reload keeps the open payment window on screen.
+      setLoading(!quiet);
       setError("");
 
       const [summaryResult, planResult, invoiceResult, transactionResult] =
@@ -211,6 +215,10 @@ export default function BillingPage() {
     };
   }, [loadBilling]);
 
+  const reloadQuietly = useCallback(() => {
+    void loadBilling(true);
+  }, [loadBilling]);
+
   const currentPlanId = summary?.subscription?.plan?.id ?? null;
 
   const outstandingInvoice = useMemo(
@@ -232,6 +240,7 @@ export default function BillingPage() {
   function openPayment(invoice: BillingInvoice) {
     setSelectedInvoice(invoice);
     setPaymentMethod("mobile_money");
+    setMullaAvailable(null);
     setCustomerPhone("");
     setCustomerEmail("");
     setError("");
@@ -702,6 +711,12 @@ export default function BillingPage() {
                     {statusLabel(transaction.payment_method)} ·{" "}
                     {date(transaction.created_at)}
                   </p>
+                  {transaction.status === "failed" &&
+                  transaction.failure_message ? (
+                    <p className="mt-0.5 break-words text-[12px] text-red-600">
+                      {transaction.failure_message}
+                    </p>
+                  ) : null}
                 </div>
 
                 <p className="shrink-0 font-black text-slate-950">
@@ -850,6 +865,28 @@ export default function BillingPage() {
                     </select>
                   </label>
 
+                  {paymentMethod === "mobile_money" &&
+                  mullaAvailable !== false ? (
+                    <>
+                      {mullaAvailable === null ? (
+                        <p className="flex items-center gap-2 text-sm text-slate-500">
+                          <LoaderCircle className="animate-spin" size={16} />
+                          Loading payment options...
+                        </p>
+                      ) : null}
+                      <div hidden={mullaAvailable === null}>
+                        <MullaPaymentForm
+                          key={selectedInvoice.public_id}
+                          businessId={selectedBusinessId}
+                          invoice={selectedInvoice}
+                          onAvailable={setMullaAvailable}
+                          onSettled={reloadQuietly}
+                          onClose={() => setModal(null)}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
                   {paymentMethod === "mobile_money" ? (
                     <label className="block">
                       <span className="text-sm font-black text-slate-700">
@@ -892,6 +929,8 @@ export default function BillingPage() {
                     )}
                     Continue to payment
                   </button>
+                    </>
+                  )}
                 </div>
               ) : null}
 

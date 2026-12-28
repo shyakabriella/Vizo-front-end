@@ -1,5 +1,10 @@
 import { api } from "@/lib/api";
 import type {
+  MullaOptions,
+  MullaPayment,
+  MullaProvider,
+} from "@/lib/mulla-payment";
+import type {
   ApiMessageResponse,
   BillingInvoice,
   BillingPlan,
@@ -210,4 +215,52 @@ export async function submitManualPayment(
     message: response.data.message,
     payment: response.data.data.payment,
   };
+}
+
+export async function getMullaPayment(
+  businessPublicId: string,
+  invoicePublicId: string,
+): Promise<MullaOptions> {
+  const response = await api.get<ApiMessageResponse<MullaOptions>>(
+    businessUrl(businessPublicId, `/billing/invoices/${invoicePublicId}/mulla`),
+  );
+
+  return response.data.data;
+}
+
+export async function startMullaPayment(
+  businessPublicId: string,
+  invoicePublicId: string,
+  payload: { provider: MullaProvider; phone_number: string; amount: number },
+): Promise<MullaPayment> {
+  const response = await api.post<
+    ApiMessageResponse<{ payment: MullaPayment }>
+  >(
+    businessUrl(businessPublicId, `/billing/invoices/${invoicePublicId}/mulla`),
+    payload,
+    // Longer than the server waits for the gateway.
+    { timeout: 60000 },
+  );
+
+  return response.data.data.payment;
+}
+
+export async function downloadPaymentReceipt(
+  businessPublicId: string,
+  transactionPublicId: string,
+  reference: string,
+): Promise<void> {
+  const response = await api.get<Blob>(
+    businessUrl(
+      businessPublicId,
+      `/billing/transactions/${transactionPublicId}/receipt`,
+    ),
+    { responseType: "blob" },
+  );
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `vizo-receipt-${reference}.pdf`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
