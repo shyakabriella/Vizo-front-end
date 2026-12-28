@@ -3,6 +3,9 @@ import { z } from "zod";
 import { DomainValidationError } from "./validation";
 
 const known: Record<string, string> = {
+  expired_quote: "The price of this order has expired or is about to. You were not charged. Search again to get a new price.",
+  amount_changed: "The amount changed. Reload the page and check it again. You were not charged.",
+  refund_reference_required: "Send the money back first, then enter the reference of that transfer.",
   record_conflict: "This record conflicts with one that already exists for the same name.",
   protected_name: "This name is reserved by Vizo or is not a valid record name.",
   root_cname: "The root of a domain cannot be a CNAME. Use the A or AAAA address from your hosting provider.",

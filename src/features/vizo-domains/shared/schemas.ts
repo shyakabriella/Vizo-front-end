@@ -17,7 +17,10 @@ export const orderRow = z.object({
   id: z.uuid(), name: text, purpose: text, status: text, payment: text, registration: text, connection: text,
   reason: nullable, rwf: int.nonnegative(), created_at: text, user_id: int,
 });
+export const mobileMoneySchema = z.object({ status: text, confirming: z.boolean(), provider: text, reference: nullable, message: nullable, can_retry: z.boolean() });
+export type MobileMoney = z.infer<typeof mobileMoneySchema>;
 export const paymentSchema = z.object({
+  mobile_money: mobileMoneySchema.nullable().optional(),
   order_id: text, payment_status: text,
   invoice: z.object({ invoice_number: text, status: text, total: int, amount_paid: int, amount_due: int, currency: text, due_at: text }),
   transaction: z.object({ public_id: text, status: text, amount: int, currency: text, paid_at: nullable, failed_at: nullable, refunded_at: nullable }).nullable(),

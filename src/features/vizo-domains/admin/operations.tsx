@@ -17,6 +17,7 @@ const alert = z.object({ id: z.number(), order_id: z.string(), name: z.string(),
 function RequestActions({ row, onDone }: { row: z.infer<typeof request>; onDone: () => void }) {
   const [status, setStatus] = useState("reviewing");
   const [evidence, setEvidence] = useState("");
+  const [sent, setSent] = useState("");
   const action = useDomainAction();
   const refund = row.operation === "refund";
   const closed = !row.slot;
@@ -28,7 +29,8 @@ function RequestActions({ row, onDone }: { row: z.infer<typeof request>; onDone:
     <div className="flex flex-wrap items-end gap-2"><select aria-label={`New status for request ${row.id}`} className={`${styles.input} w-48`} value={status} onChange={(event) => setStatus(event.target.value)}>{["reviewing", "information_required", "escalated", "declined", ...(completable ? ["completed"] : [])].map((item) => <option key={item} value={item}>{humanize(item)}</option>)}</select>
       {status === "completed" && <input aria-label="Evidence reference" placeholder="Evidence reference" maxLength={100} className={`${styles.input} w-48`} value={evidence} onChange={(event) => setEvidence(event.target.value)} />}
       <Confirm tone="primary" label="Update" confirmLabel="Update request" disabled={action.busy || (status === "completed" && !/^[A-Za-z0-9_-]+$/.test(evidence))} message={`Set this ${row.operation.replaceAll("_", " ")} request to ${humanize(status).toLowerCase()}?`} onConfirm={() => void action.run("patch_api_admin_domains_requests_requestId", statusSchema, { path: { requestId: row.id }, body: { status, ...(status === "completed" ? { evidence } : {}) } }, after)} />
-      {refund && row.status === "reviewing" && <Confirm label="Approve refund" confirmLabel="Send refund" phrase="REFUND" disabled={action.busy} message="This sends the full amount back through the payment provider. You cannot approve a refund for your own order." onConfirm={() => void action.run("post_api_admin_domains_refunds_requestId", statusSchema, { path: { requestId: row.id } }, after)} />}</div></div>;
+      {refund && row.status === "reviewing" && <input aria-label="Reference of the money sent back" placeholder="Mobile Money refund reference" title="Mulla payments: send the money back first, then enter its reference." maxLength={100} className={`${styles.input} w-60`} value={sent} onChange={(event) => setSent(event.target.value.trim())} />}
+      {refund && row.status === "reviewing" && <Confirm label="Approve refund" confirmLabel="Approve refund" phrase="REFUND" disabled={action.busy || (sent !== "" && !/^[A-Za-z0-9._/-]{4,100}$/.test(sent))} message="For a Mulla payment, this only records that you already sent the full amount back. Other providers send the money now. You cannot approve a refund for your own order." onConfirm={() => void action.run("post_api_admin_domains_refunds_requestId", statusSchema, { path: { requestId: row.id }, ...(sent ? { body: { reference: sent } } : {}) }, after)} />}</div></div>;
 }
 
 export function Operations() {

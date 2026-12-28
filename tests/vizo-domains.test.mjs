@@ -261,3 +261,10 @@ test("history uses plain words", () => {
   assert.equal(messageText("a.com — checkout — awaiting_payment"), "Checkout for a.com: awaiting payment.");
   assert.equal(messageText("Payment confirmed for a.com."), "Payment confirmed for a.com.");
 });
+
+test("a Mulla payment sends network, number and amount, and nothing else", () => {
+  const valid = validators[registry.post_api_domains_orders_id_payment.body.schema];
+  const body = { provider: "MTN_RW", phone_number: "0781234567", amount: 27200 };
+  assert.equal(valid(body), true);
+  for (const change of [{ provider: "MPESA" }, { phone_number: "12" }, { amount: "27200" }, { amount: 0 }, { pin: "1234" }]) assert.equal(valid({ ...body, ...change }), false, JSON.stringify(change));
+});

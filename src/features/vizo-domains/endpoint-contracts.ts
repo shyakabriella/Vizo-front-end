@@ -24594,6 +24594,46 @@ export const endpointContracts = {
                             "object",
                             "null"
                           ]
+                        },
+                        "mobile_money": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "confirming": {
+                              "type": "boolean"
+                            },
+                            "provider": {
+                              "type": "string"
+                            },
+                            "reference": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "message": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "can_retry": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "confirming",
+                            "provider",
+                            "reference",
+                            "message",
+                            "can_retry"
+                          ]
                         }
                       },
                       "required": [
@@ -29723,6 +29763,46 @@ export const endpointContracts = {
                       "type": [
                         "object",
                         "null"
+                      ]
+                    },
+                    "mobile_money": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "confirming": {
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "message": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "can_retry": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "confirming",
+                        "provider",
+                        "reference",
+                        "message",
+                        "can_retry"
                       ]
                     }
                   },
@@ -36662,7 +36742,24 @@ export const endpointContracts = {
         }
       }
     ],
-    "requestBody": null,
+    "requestBody": {
+      "required": false,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 100
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
     "successResponses": {
       "200": {
         "content": {
@@ -44599,7 +44696,40 @@ export const endpointContracts = {
         }
       }
     ],
-    "requestBody": null,
+    "requestBody": {
+      "required": false,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "MTN_RW",
+                  "AIRTEL_RW"
+                ]
+              },
+              "phone_number": {
+                "type": "string",
+                "minLength": 9,
+                "maxLength": 30
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "provider",
+              "phone_number",
+              "amount"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
     "successResponses": {
       "200": {
         "content": {
@@ -63979,6 +64109,46 @@ export const endpointContracts = {
                             "object",
                             "null"
                           ]
+                        },
+                        "mobile_money": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "confirming": {
+                              "type": "boolean"
+                            },
+                            "provider": {
+                              "type": "string"
+                            },
+                            "reference": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "message": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "can_retry": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "confirming",
+                            "provider",
+                            "reference",
+                            "message",
+                            "can_retry"
+                          ]
                         }
                       },
                       "required": [
@@ -67172,6 +67342,46 @@ export const endpointContracts = {
                       "type": [
                         "object",
                         "null"
+                      ]
+                    },
+                    "mobile_money": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "confirming": {
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "message": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "can_retry": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "confirming",
+                        "provider",
+                        "reference",
+                        "message",
+                        "can_retry"
                       ]
                     }
                   },
@@ -100576,7 +100786,11 @@ export const endpointContracts = {
             "app",
             "info",
             "rw",
-            "africa"
+            "africa",
+            "xyz",
+            "online",
+            "store",
+            "tech"
           ],
           "type": "string"
         }
@@ -101924,7 +102138,11 @@ export const endpointContracts = {
                   "app",
                   "info",
                   "rw",
-                  "africa"
+                  "africa",
+                  "xyz",
+                  "online",
+                  "store",
+                  "tech"
                 ],
                 "type": "string"
               },
@@ -103413,7 +103631,11 @@ export const endpointContracts = {
             "app",
             "info",
             "rw",
-            "africa"
+            "africa",
+            "xyz",
+            "online",
+            "store",
+            "tech"
           ],
           "type": "string"
         }
