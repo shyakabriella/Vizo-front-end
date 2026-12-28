@@ -7,9 +7,12 @@ export type RegistrarOffer = { available: boolean; tier?: string | null; price: 
 export type Answer = { status: DomainStatus; price?: DomainPrice | null; premium?: true };
 export type Answers = Record<string, Answer>;
 
-/** The registrar's answer wins, because it decides what Vizo can really sell. Other names keep the public registry answer. */
-export function mergeAnswers(registry: DomainResult[], registrar: Record<string, RegistrarOffer> | null): Answers {
-  const answers: Answers = Object.fromEntries(registry.map((item) => [item.name, { status: item.status }]));
+/**
+ * The registrar's answer wins, because it decides what Vizo can really sell.
+ * With `registrarDecides`, only the registrar can call a name available. A name that it did not confirm becomes unknown, also when it did not answer at all.
+ */
+export function mergeAnswers(registry: DomainResult[], registrar: Record<string, RegistrarOffer> | null, registrarDecides = registrar !== null): Answers {
+  const answers: Answers = Object.fromEntries(registry.map((item) => [item.name, registrarDecides && item.status === "available" ? { status: "unknown", price: null } : { status: item.status }]));
   for (const [name, offer] of Object.entries(registrar ?? {})) {
     answers[name] = offer.available && offer.tier && offer.tier !== "standard" ? { status: "available", price: null, premium: true }
       : offer.available

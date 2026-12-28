@@ -90,7 +90,7 @@ export function DomainFinder({ initial, offers }: { initial: string | null; offe
   const [chosen, setChosen] = useState<string[]>([]);
   const [onlyFree, setOnlyFree] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const { settled, check, checkOf, extensions, sold, line } = offers;
+  const { settled, registrar, check, checkOf, extensions, sold, line } = offers;
 
   const search = useCallback((value: string) => {
     const { label, ending, valid } = splitDomain(value.trim().replace(/ +/g, "-"));
@@ -180,7 +180,7 @@ export function DomainFinder({ initial, offers }: { initial: string | null; offe
             : <p className="px-5 py-6 text-sm text-slate-600">{onlyFree ? "No other available names. Show all names or try another word." : "Choose more endings above to see more names."}</p>}
         </section>
         {ideas.length > 0 && main.state !== "taken" && <Ideas ideas={ideas} rule={rule} />}
-        <p className="text-xs text-slate-600">{status.confirmed ? "Availability was checked with the domain registrar." : "Availability was checked with the public domain registries. The registrar confirms it again before you pay."}{" "}
+        <p className="text-xs text-slate-600">{status.confirmed ? "Availability was checked with the domain registrar." : registrar ? "The domain registrar did not answer, so no name can be confirmed as available. Please search again in a minute." : "Availability was checked with the public domain registries. The registrar confirms it again before you pay."}{" "}
           Prices are for one year in Rwandan francs, tax included.{sold?.length ? "" : " The list of endings that Vizo sells could not be loaded."}</p>
       </>}
       {!label && !error && <Beginner />}

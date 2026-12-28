@@ -70,6 +70,19 @@ test("the registrar's answer wins over the public registries", () => {
   assert.equal(priceOf("a.rw", list), null);
 });
 
+test("while the registrar search is open, only the registrar can call a name available", () => {
+  const registry = [{ name: "a.com", status: "available" }, { name: "geta.com", status: "available" }, { name: "a.net", status: "taken" }, { name: "a.org", status: "unknown" }];
+  const silent = mergeAnswers(registry, null, true);
+  assert.deepEqual(silent["a.com"], { status: "unknown", price: null });
+  assert.equal(silent["a.net"].status, "taken");
+  assert.equal(silent["a.org"].status, "unknown");
+  assert.ok(Object.values(silent).every((item) => item.status !== "available"));
+  const answered = mergeAnswers(registry, { "a.com": { available: true, tier: "standard", price: null } });
+  assert.equal(answered["a.com"].status, "available");
+  assert.equal(answered["geta.com"].status, "unknown", "the registrar was not asked about this name");
+  assert.equal(mergeAnswers(registry, null)["a.com"].status, "available", "the public registries still answer while the registrar search is closed");
+});
+
 test("a changed cart in the browser cannot add anything but real names", () => {
   assert.deepEqual(parseCart('["ruship.net","ruship.net","x","<b>.com","a.b.com",5,"RUSHIP.com"]'), ["ruship.net"]);
   for (const bad of [null, "", "{", "{}", "7"]) assert.deepEqual(parseCart(bad), []);

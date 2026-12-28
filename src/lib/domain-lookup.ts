@@ -15,7 +15,8 @@ const offers = z.object({ results: z.record(z.string(), z.object({ available: z.
 export type Lookup = { answers: Answers; confirmed: boolean } | { message: string };
 
 /**
- * Asks the public registries and, when Vizo's registrar search is open, the registrar. One of the two is enough for an answer.
+ * Asks the public registries and, when Vizo's registrar search is open, the registrar.
+ * While that search is open, the public registries can only say that a name is taken, never that it is available.
  * `registrar` says whether that search is open, `all` also asks for the endings that the homepage does not list.
  */
 export async function lookupNames(label: string, signal: AbortSignal, { registrar: open = domainSearchEnabled, all = false }: { registrar?: boolean; all?: boolean } = {}): Promise<Lookup> {
@@ -33,5 +34,5 @@ export async function lookupNames(label: string, signal: AbortSignal, { registra
   if (refused) return { message: "This name is reserved and cannot be registered through Vizo. Try another name." };
   const results = "results" in registry ? registry.results : null;
   if (!results && !registrar) return { message: ("message" in registry && registry.message) || "The search did not work. Please try again." };
-  return { answers: mergeAnswers(results ?? [], registrar), confirmed: registrar !== null };
+  return { answers: mergeAnswers(results ?? [], registrar, open), confirmed: registrar !== null };
 }

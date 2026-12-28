@@ -7,6 +7,7 @@ import type { Answers } from "@/lib/domain-answers";
 import { lookupNames } from "@/lib/domain-lookup";
 import { splitDomain } from "@/lib/domain-names";
 import type { DomainPrices } from "@/lib/domain-prices";
+import { domainSearchEnabled } from "../shared/purchase";
 import { capabilitySchema, catalogSchema } from "../shared/schemas";
 import { useDomainQuery } from "../shared/use-domain";
 import { abilitiesOf, lineOf } from "./cart-lines";
@@ -23,9 +24,9 @@ export function useOffers() {
   const running = useRef(new Map<string, AbortController>());
 
   const abilities = useMemo(() => capabilities.data && abilitiesOf(capabilities.data), [capabilities.data]);
-  // Without an answer about the switches, the public registries still work. The server refuses what is closed.
+  // Without an answer about the switches, this build's own setting counts. The server refuses what is closed.
   const settled = Boolean(capabilities.data || capabilities.error);
-  const registrar = abilities?.registrarSearch ?? false;
+  const registrar = abilities?.registrarSearch ?? domainSearchEnabled;
 
   useEffect(() => {
     const map = running.current;
@@ -61,7 +62,7 @@ export function useOffers() {
     return lineOf(name, { answers: found?.state === "done" ? found.answers : undefined, checked: found !== undefined && found.state !== "checking", prices, sold });
   };
 
-  return { settled, abilities, extensions, sold, line, check, checkOf, priceError: list.error, reloadPrices: list.reload };
+  return { settled, registrar, abilities, extensions, sold, line, check, checkOf, priceError: list.error, reloadPrices: list.reload };
 }
 
 export type Offers = ReturnType<typeof useOffers>;
