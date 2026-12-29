@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 
+import { vizo } from "@/config/vizo";
 import { AuthProvider } from "@/contexts/auth-context";
 
 export const metadata: Metadata = {
@@ -10,8 +11,7 @@ export const metadata: Metadata = {
     default: "Vizo",
     template: "%s | Vizo",
   },
-  description:
-    "Organize, publish and improve your business visibility across AI platforms.",
+  description: vizo.description,
 };
 
 export default function RootLayout({

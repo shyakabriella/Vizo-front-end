@@ -4,6 +4,7 @@ import { Globe, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { whatsappLink } from "@/config/vizo";
 import { dashboardCheckout, domainsEnabled } from "@/features/vizo-domains/shared/purchase";
 import { useAuth } from "@/hooks/use-auth";
 import { type Answers, priceOf } from "@/lib/domain-answers";
@@ -88,7 +89,7 @@ export function DomainCart({ prices }: { prices: DomainPrices }) {
                 <div className="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status">
                   <p className="font-semibold">Online payment is opening soon</p>
                   <p className="mt-1">You are signed in as <strong className="break-all">{user.email}</strong>. Your cart is saved on this device. Nothing has been charged. To buy today, send your cart to our team.</p>
-                  <a href={`https://wa.me/250782667888?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className={`${primary} mt-4`}>Send cart on WhatsApp</a>
+                  <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className={`${primary} mt-4`}>Send cart on WhatsApp</a>
                 </div>
               )}
             </section>

@@ -1,12 +1,23 @@
 import { BusinessTypes } from "@/components/public/business-types";
+import { HomeAbout } from "@/components/public/home-about";
 import { HomeDomainRequest } from "@/components/public/home-domain-request";
+import { HomeFaq } from "@/components/public/home-faq";
 import { HomeHero } from "@/components/public/home-hero";
 import { HomeSitesSection } from "@/components/public/home-sites-section";
 import { HowVizoWorks } from "@/components/public/how-vizo-works";
+import { PageJsonLd } from "@/components/public/json-ld";
 import { PricingSection } from "@/components/public/pricing-section";
 import { VisibilityAudit } from "@/components/public/visibility-audit";
 import { VizoSolutions } from "@/components/public/vizo-solutions";
+import { homeFaq } from "@/config/home-faq";
+import { domainSearchEnabled } from "@/features/vizo-domains/shared/purchase";
 import { approvedPrices } from "@/lib/domain-prices";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { faqSchema } from "@/lib/seo/schema";
+
+export const metadata = pageMetadata("/");
+
+const questions = homeFaq(domainSearchEnabled);
 
 /** Approved prices are read again at most once a minute. */
 export const revalidate = 60;
@@ -14,6 +25,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/" extra={[faqSchema("/", questions)]} />
       <HomeHero />
       <HomeDomainRequest prices={await approvedPrices()} />
       <HowVizoWorks />
@@ -22,6 +34,8 @@ export default async function HomePage() {
       <BusinessTypes />
       <VisibilityAudit />
       <PricingSection />
+      <HomeAbout />
+      <HomeFaq items={questions} />
     </main>
   );
 }

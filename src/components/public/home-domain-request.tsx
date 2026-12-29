@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { whatsappLink } from "@/config/vizo";
 import { type Answers, priceOf } from "@/lib/domain-answers";
 import { addToCart, cartLimit, rwf, useCart } from "@/lib/domain-cart";
 import { lookupNames } from "@/lib/domain-lookup";
@@ -14,7 +15,7 @@ import type { DomainPrice, DomainPrices } from "@/lib/domain-prices";
 import motion from "./home-domain-request.module.css";
 
 const ask = (name: string) =>
-  `https://wa.me/250782667888?text=${encodeURIComponent(`Hello Vizo, I would like to register ${name}. Please send me the price.`)}`;
+  whatsappLink(`Hello Vizo, I would like to register ${name}. Please send me the price.`);
 
 const examples = ["mybusiness.com", "kigalicoffee.rw", "mysalon.co.rw", "myshop.store", "mybrand.online"];
 const endings = [".com", ".rw", ".net", ".org", ".online", ".store"];

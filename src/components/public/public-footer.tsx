@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { VizoLogo } from "@/components/public/vizo-logo";
+import { emailLink, phoneLink, place, vizo, whatsappLink } from "@/config/vizo";
 import { authPath, domainsEnabled, domainSearchPath, domainSearchEnabled } from "@/features/vizo-domains/shared/purchase";
 
 const footerGroups = [
@@ -23,6 +24,7 @@ const footerGroups = [
       { label: "How it works", href: "/how-it-works" },
       { label: "Pricing", href: "/pricing" },
       { label: "Vizo Sites", href: "/websites" },
+      { label: "Business directory", href: "/business" },
       { label: "Business audit", href: "/audit" },
       { label: "Website Connect", href: "/solutions#website-connect" },
     ],
@@ -75,7 +77,33 @@ export function PublicFooter() {
               published, so AI assistants and search engines can recommend them.
             </p>
 
-            <p className="mt-4 text-sm text-slate-400">Kigali, Rwanda</p>
+            <address className="mt-4 space-y-2 text-sm not-italic text-slate-400">
+              <p>{place}</p>
+              <p>
+                Phone:{" "}
+                <a href={phoneLink} className="hover:text-white">{vizo.phone.label}</a>
+              </p>
+              <p>
+                WhatsApp:{" "}
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="Message Vizo on WhatsApp" className="hover:text-white">
+                  {vizo.whatsapp.label}
+                </a>
+              </p>
+              <p>
+                Email:{" "}
+                <a href={emailLink()} className="break-all hover:text-white">{vizo.email}</a>
+              </p>
+            </address>
+
+            {vizo.socialProfiles.length > 0 ? (
+              <ul aria-label="Vizo on social media" className="mt-4 flex flex-wrap gap-4 text-sm">
+                {vizo.socialProfiles.map((profile) => (
+                  <li key={profile.url}>
+                    <a href={profile.url} target="_blank" rel="me noopener noreferrer" className="hover:text-white">{profile.name}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">

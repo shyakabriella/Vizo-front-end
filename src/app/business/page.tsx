@@ -1,28 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
 import { getPublicBusinesses } from "@/lib/public-directory";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Businesses on Vizo",
-  description:
-    "Discover businesses, services and local providers published on Vizo.",
-  alternates: {
-    canonical: "https://www.vizomap.com/business",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+export const metadata = pageMetadata("/business");
 
 export default async function BusinessesPage() {
   const businesses = await getPublicBusinesses();
 
   return (
     <main className="min-h-screen bg-slate-50">
+      <PageJsonLd path="/business" />
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">

@@ -8,6 +8,11 @@ import {
   directoryOfferingUrl,
   getPublicBusiness,
 } from "@/lib/public-directory";
+import { JsonLd } from "@/components/public/json-ld";
+import { businessSchema, displayPlace, offerCatalogSchema } from "@/lib/seo/business-schema";
+import { businessImage, socialMetadata } from "@/lib/seo/metadata";
+import { breadcrumbSchema } from "@/lib/seo/schema";
+import { absoluteUrl } from "@/config/vizo";
 
 export const revalidate = 300;
 
@@ -26,22 +31,6 @@ const dayNames = [
   "Friday",
   "Saturday",
 ];
-
-function displayPlace(value: string | null | undefined): string {
-  if (!value) {
-    return "";
-  }
-
-  const trimmed = value.trim();
-
-  if (trimmed && trimmed === trimmed.toUpperCase()) {
-    return trimmed
-      .toLowerCase()
-      .replace(/\b[a-z]/g, (character) => character.toUpperCase());
-  }
-
-  return trimmed;
-}
 
 function locationLabel(business: DirectoryBusiness): string {
   const location = business.locations[0];
@@ -111,24 +100,6 @@ function descriptionFor(business: DirectoryBusiness): string {
   }${serviceText}.`.slice(0, 160);
 }
 
-function schemaBusinessType(business: DirectoryBusiness): string {
-  const type = business.business_type?.toLowerCase().trim() || "";
-
-  if (type.includes("salon")) {
-    return "BeautySalon";
-  }
-
-  if (type.includes("restaurant")) {
-    return "Restaurant";
-  }
-
-  if (type.includes("hotel")) {
-    return "Hotel";
-  }
-
-  return "LocalBusiness";
-}
-
 function withDiscoveryAttribution(value: string | null): string | null {
   if (!value) {
     return null;
@@ -167,161 +138,6 @@ function priceLabel(offering: DirectoryOffering): string | null {
   return null;
 }
 
-function buildStructuredData(business: DirectoryBusiness) {
-  const location = business.locations[0];
-
-  const place = locationLabel(business);
-
-  const sameAs = [
-    business.website,
-    location?.google_maps_url,
-    ...Object.values(business.social_links ?? {}),
-  ]
-    .filter((value): value is string => Boolean(value))
-    .filter((value, index, values) => values.indexOf(value) === index);
-
-  const openingHoursSpecification =
-    location?.opening_hours
-      .filter((hours) => !hours.is_closed && hours.opens_at && hours.closes_at)
-      .map((hours) => ({
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: `https://schema.org/${dayNames[hours.day_of_week]}`,
-        opens: hours.opens_at?.slice(0, 5),
-        closes: hours.closes_at?.slice(0, 5),
-      })) ?? [];
-
-  const offers = business.offerings.map((offering) => {
-    const isProduct = offering.type === "product";
-
-    const itemOffered: Record<string, unknown> = {
-      "@type": isProduct ? "Product" : "Service",
-
-      name: offering.name,
-
-      description:
-        offering.short_description || offering.description || undefined,
-
-      url: directoryOfferingUrl(business, offering),
-    };
-
-    if (!isProduct) {
-      itemOffered.provider = {
-        "@id": `${business.public_url}#business`,
-      };
-
-      if (place) {
-        itemOffered.areaServed = {
-          "@type": "Place",
-          name: place,
-        };
-      }
-    }
-
-    const offer: Record<string, unknown> = {
-      "@type": "Offer",
-      itemOffered,
-    };
-
-    if (offering.price) {
-      offer.price = offering.price;
-    }
-
-    if (offering.currency) {
-      offer.priceCurrency = offering.currency;
-    }
-
-    return offer;
-  });
-
-  const streetAddress = location
-    ? [location.street_address, displayPlace(location.sector)]
-        .filter(Boolean)
-        .join(", ")
-    : "";
-
-  return {
-    "@context": "https://schema.org",
-
-    "@type": schemaBusinessType(business),
-
-    "@id": `${business.public_url}#business`,
-
-    name: business.name,
-
-    legalName: business.legal_name || undefined,
-
-    description: business.description || descriptionFor(business),
-
-    url: business.website || business.public_url,
-
-    mainEntityOfPage: business.public_url,
-
-    telephone: business.phone || location?.phone || undefined,
-
-    email: business.email || location?.email || undefined,
-
-    image: business.cover_image || business.logo || undefined,
-
-    address: location
-      ? {
-          "@type": "PostalAddress",
-
-          streetAddress: streetAddress || undefined,
-
-          addressLocality:
-            displayPlace(location.city) ||
-            displayPlace(location.sector) ||
-            undefined,
-
-          addressRegion:
-            displayPlace(location.province) ||
-            displayPlace(location.district) ||
-            undefined,
-
-          addressCountry: displayPlace(location.country) || undefined,
-        }
-      : undefined,
-
-    geo:
-      location?.latitude && location?.longitude
-        ? {
-            "@type": "GeoCoordinates",
-
-            latitude: location.latitude,
-
-            longitude: location.longitude,
-          }
-        : undefined,
-
-    areaServed: place
-      ? {
-          "@type": "Place",
-          name: place,
-        }
-      : undefined,
-
-    openingHoursSpecification:
-      openingHoursSpecification.length > 0
-        ? openingHoursSpecification
-        : undefined,
-
-    sameAs: sameAs.length > 0 ? sameAs : undefined,
-
-    hasOfferCatalog:
-      offers.length > 0
-        ? {
-            "@type": "OfferCatalog",
-
-            name: `${business.name} services and offerings`,
-
-            itemListElement: offers,
-          }
-        : undefined,
-
-    makesOffer: offers.length > 0 ? offers : undefined,
-  };
-}
-
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -331,7 +147,7 @@ export async function generateMetadata({
 
   if (!business) {
     return {
-      title: "Business not found | Vizo",
+      title: "Business not found",
       robots: {
         index: false,
         follow: false,
@@ -361,16 +177,12 @@ export async function generateMetadata({
         follow: true,
       },
     },
-    openGraph: {
-      type: "website",
+    ...socialMetadata({
       title,
       description,
       url: business.public_url,
-      images:
-        business.cover_image || business.logo
-          ? [business.cover_image || business.logo!]
-          : undefined,
-    },
+      image: businessImage(business, business.cover_image, business.logo),
+    }),
   };
 }
 
@@ -387,16 +199,20 @@ export default async function BusinessPage({ params }: PageProps) {
 
   const website = withDiscoveryAttribution(business.website);
 
-  const structuredData = buildStructuredData(business);
+  const structuredData = [
+    {
+      ...businessSchema(business, descriptionFor(business)),
+      hasOfferCatalog: offerCatalogSchema(business),
+    },
+    breadcrumbSchema(`${business.public_url}#breadcrumb`, [
+      { name: "Vizo Business Directory", url: absoluteUrl("/business") },
+      { name: business.name, url: business.public_url },
+    ]),
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd nodes={structuredData} />
 
       <main className="min-h-screen bg-slate-50">
         <section className="border-b border-slate-200 bg-white">

@@ -20,6 +20,11 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata("/solutions/restaurants");
+
 const restaurantInformation = [
   {
     icon: Store,
@@ -134,6 +139,7 @@ const steps = [
 export default function RestaurantsSolutionPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/solutions/restaurants" />
       <section className="relative flex min-h-[76svh] items-center overflow-hidden bg-[#07152b] pt-24 text-white">
         <Image
           src="/restaurant-hero.png"

@@ -3,6 +3,7 @@
 import { Check, CircleHelp, Search, X } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { whatsappLink } from "@/config/vizo";
 import { useAuth } from "@/hooks/use-auth";
 import { addToCart, cartLimit, removeFromCart, rwf, useCart } from "@/lib/domain-cart";
 import { allExtensions, similarNames, splitDomain } from "@/lib/domain-names";
@@ -18,7 +19,7 @@ const badges: Record<LineState, [string, "success" | "neutral" | "info" | "warni
   checking: ["Checking…", "neutral"], ready: ["Available", "success"], no_price: ["Available", "success"], not_sold: ["Not sold online", "neutral"],
   premium: ["Premium name", "neutral"], taken: ["Taken", "neutral"], unknown: ["Could not check", "warning"],
 };
-export const askVizo = (text: string) => `https://wa.me/250782667888?text=${encodeURIComponent(text)}`;
+export const askVizo = (text: string) => whatsappLink(text);
 
 function explain(line: Line, rule: Extension | undefined): string {
   switch (line.state) {

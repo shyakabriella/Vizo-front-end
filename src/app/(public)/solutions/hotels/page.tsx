@@ -25,6 +25,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata("/solutions/hotels");
+
 const hotelInformation = [
   {
     icon: Building2,
@@ -155,6 +160,7 @@ const hotelBenefits = [
 export default function HotelsSolutionPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/solutions/hotels" />
       <section className="relative overflow-hidden bg-[#07152b] px-5 pb-16 pt-36 text-white sm:px-8 lg:px-12 lg:pb-20 lg:pt-40">
         <div className="absolute -left-32 top-24 size-80 rounded-full bg-blue-600/20 blur-3xl" />
         <div className="absolute -right-32 bottom-0 size-[430px] rounded-full bg-cyan-500/10 blur-3xl" />

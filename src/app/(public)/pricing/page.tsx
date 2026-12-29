@@ -2,6 +2,11 @@ import Link from "next/link";
 
 import { PricingSection } from "@/components/public/pricing-section";
 
+import { PageJsonLd } from "@/components/public/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata("/pricing");
+
 const includedServices = [
   {
     title: "Search visibility",
@@ -106,6 +111,7 @@ const focusPoints = [
 export default function PricingPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/pricing" />
       {/* banner */}
       <section className="bg-[#10104b] pt-24 text-white">
         <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.3fr_0.7fr] lg:px-12 lg:py-12">

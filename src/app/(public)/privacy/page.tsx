@@ -14,6 +14,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
+import { emailLink, vizo } from "@/config/vizo";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata("/privacy");
+
 const policySections = [
   { number: "01", label: "Who we are", href: "#who-we-are" },
   { number: "02", label: "Information we collect", href: "#information" },
@@ -108,6 +114,7 @@ const userRights = [
 export default function PrivacyPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/privacy" />
       <section className="relative overflow-hidden bg-[#07152b] px-5 pb-16 pt-36 text-white sm:px-8 lg:px-12 lg:pb-20 lg:pt-40">
         <div className="absolute -left-32 top-28 size-80 rounded-full bg-blue-600/20 blur-3xl" />
         <div className="absolute -right-36 bottom-0 size-[440px] rounded-full bg-indigo-500/15 blur-3xl" />
@@ -534,11 +541,11 @@ export default function PrivacyPage() {
 
               <div className="mt-7 grid gap-4 sm:grid-cols-2">
                 <a
-                  href="mailto:shyakas83@gmail.com?subject=Vizo%20privacy%20request"
+                  href={emailLink("Vizo privacy request")}
                   className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:bg-white/10"
                 >
                   <p className="text-xs font-bold text-white/45">Email</p>
-                  <p className="mt-2 font-black">shyakas83@gmail.com</p>
+                  <p className="mt-2 font-black">{vizo.email}</p>
                 </a>
 
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-5">

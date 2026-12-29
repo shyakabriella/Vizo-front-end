@@ -19,6 +19,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata("/about");
+
 const values = [
   {
     icon: ShieldCheck,
@@ -112,6 +117,7 @@ const businessTypes = [
 export default function AboutPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/about" />
       <section className="relative flex min-h-[72svh] items-center overflow-hidden bg-[#07152b] pt-24 text-white">
         <video
           autoPlay

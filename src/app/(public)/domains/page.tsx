@@ -1,22 +1,15 @@
 import { Globe2, KeyRound, ServerCog, ShieldCheck } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { PageJsonLd } from "@/components/public/json-ld";
 import { domainFaq } from "@/features/vizo-domains/public/content";
 import { PublicDomainMarketplace } from "@/features/vizo-domains/public/public-marketplace";
 import { authPath, domainsEnabled, domainSearchEnabled, domainSearchPath } from "@/features/vizo-domains/shared/purchase";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { faqSchema, serviceSchema } from "@/lib/seo/schema";
 
-const url = "https://www.vizomap.com/domains";
-const title = "Search and register a domain name";
-const description = "Search, register and manage your domain with Vizo. Prices in Rwandan francs. No registered business or Vizo website needed.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: url },
-  openGraph: { title: `${title} | Vizo`, description, url, siteName: "Vizo", type: "website" },
-};
+export const metadata = pageMetadata("/domains");
 
 const information = [
   { icon: Globe2, title: "Registration", text: "Choose a name, confirm the final price, give the owner's contact details and pay. You can follow every step from your account." },
@@ -25,21 +18,14 @@ const information = [
   { icon: ShieldCheck, title: "Safe checkout", text: "A search is free and never charges you. Availability is checked again before the domain is registered." },
 ];
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "WebPage", "@id": url, url, name: title, description },
-    { "@type": "Service", name: "Domain name registration", serviceType: "Domain name registration", url, provider: { "@type": "Organization", name: "Vizo", url: "https://www.vizomap.com" } },
-    { "@type": "FAQPage", mainEntity: domainFaq.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) },
-  ],
-};
+const structuredData = [serviceSchema("/domains", "Domain name registration"), faqSchema("/domains", domainFaq)];
 
 export default function PublicDomainsPage() {
   if (!domainsEnabled) notFound();
   if (!domainSearchEnabled) redirect(domainSearchPath);
 
   return <main className="bg-white">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+    <PageJsonLd path="/domains" extra={structuredData} />
     <section className="bg-[#07152b] px-5 pb-28 pt-36 text-white sm:px-8 lg:px-12">
       <div className="mx-auto max-w-4xl text-center">
         <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Find the perfect domain for your business or idea.</h1>

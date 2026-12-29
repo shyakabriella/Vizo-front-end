@@ -6,22 +6,14 @@ import {
   SearchCheck,
   ShoppingBag,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
 import { domainsEnabled, domainSearchPath } from "@/features/vizo-domains/shared/purchase";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { serviceSchema } from "@/lib/seo/schema";
 
-const url = "https://www.vizomap.com/websites";
-const title = "Business websites with Vizo Sites";
-const description =
-  "Create a business website from your Vizo profile, with designs for your type of business, your own domain and search-ready information.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: url },
-  openGraph: { title: `${title} | Vizo`, description, url, siteName: "Vizo", type: "website" },
-};
+export const metadata = pageMetadata("/websites");
 
 const features = [
   {
@@ -90,6 +82,7 @@ const secondary =
 export default function WebsitesPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/websites" extra={[serviceSchema("/websites", "Business website creation")]} />
       <section className="bg-[#07152b] px-5 pb-20 pt-36 text-white sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[1400px]">
           <p className="text-sm font-semibold text-teal-300">Vizo Sites</p>

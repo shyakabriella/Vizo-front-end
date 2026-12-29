@@ -8,6 +8,11 @@ import {
   directoryOfferingUrl,
   getPublicOfferingPage,
 } from "@/lib/public-directory";
+import { JsonLd } from "@/components/public/json-ld";
+import { absoluteUrl } from "@/config/vizo";
+import { businessSchema, mainLocation } from "@/lib/seo/business-schema";
+import { businessImage, socialMetadata } from "@/lib/seo/metadata";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 
 export const revalidate = 300;
 
@@ -17,14 +22,6 @@ interface PageProps {
     kind: string;
     offeringSlug: string;
   }>;
-}
-
-function mainLocation(business: DirectoryBusiness) {
-  return (
-    business.locations.find((location) => location.is_main) ??
-    business.locations[0] ??
-    null
-  );
 }
 
 function placeLabel(business: DirectoryBusiness): string {
@@ -110,7 +107,6 @@ function structuredData(
   const offer: Record<string, unknown> = {
     "@type": "Offer",
     url: pageUrl,
-    availability: "https://schema.org/InStock",
   };
 
   if (offering.price) {
@@ -130,23 +126,7 @@ function structuredData(
     };
   }
 
-  const provider = {
-    "@type": "LocalBusiness",
-    "@id": `${business.public_url}#business`,
-    name: business.name,
-    url: business.public_url,
-    telephone: business.phone || undefined,
-    image: business.logo || business.cover_image || undefined,
-    address: location
-      ? {
-          "@type": "PostalAddress",
-          streetAddress: location.street_address || undefined,
-          addressLocality: location.sector || location.city || undefined,
-          addressRegion: location.district || location.province || undefined,
-          addressCountry: location.country || undefined,
-        }
-      : undefined,
-  };
+  const provider = businessSchema(business);
 
   const service = {
     "@type": offering.type === "product" ? "Product" : "Service",
@@ -176,35 +156,14 @@ function structuredData(
       : undefined,
   };
 
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      service,
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Vizo Business Directory",
-            item: "https://www.vizomap.com/business",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: business.name,
-            item: business.public_url,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: offering.name,
-            item: pageUrl,
-          },
-        ],
-      },
-    ],
-  };
+  return [
+    service,
+    breadcrumbSchema(`${pageUrl}#breadcrumb`, [
+      { name: "Vizo Business Directory", url: absoluteUrl("/business") },
+      { name: business.name, url: business.public_url },
+      { name: offering.name, url: pageUrl },
+    ]),
+  ];
 }
 
 export async function generateMetadata({
@@ -216,7 +175,7 @@ export async function generateMetadata({
 
   if (!result) {
     return {
-      title: "Offering not found | Vizo",
+      title: "Offering not found",
       robots: {
         index: false,
         follow: false,
@@ -258,17 +217,12 @@ export async function generateMetadata({
       },
     },
 
-    openGraph: {
-      type: "website",
+    ...socialMetadata({
       title,
       description,
       url: canonical,
-
-      images:
-        offering.image_url || business.cover_image || business.logo
-          ? [offering.image_url || business.cover_image || business.logo!]
-          : undefined,
-    },
+      image: businessImage(business, offering.image_url, business.cover_image, business.logo),
+    }),
   };
 }
 
@@ -300,12 +254,7 @@ export default async function OfferingPage({ params }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd nodes={schema} />
 
       <main className="min-h-screen bg-slate-50">
         <section className="border-b border-slate-200 bg-white">

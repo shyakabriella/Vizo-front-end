@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const PUBLIC_URL = "https://www.vizomap.com";
+import { vizo } from "@/config/vizo";
 
 const privatePaths = [
   "/admin/",
@@ -29,7 +29,7 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
 
-    sitemap: `${PUBLIC_URL}/sitemap.xml`,
-    host: PUBLIC_URL,
+    sitemap: `${vizo.url}/sitemap.xml`,
+    host: vizo.url,
   };
 }

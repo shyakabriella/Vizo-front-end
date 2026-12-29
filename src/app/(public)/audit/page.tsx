@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { PageJsonLd } from "@/components/public/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata("/audit");
+
 const auditChecks = [
   {
     icon: FileCheck2,
@@ -150,6 +155,7 @@ function ScoreRing({ score }: { score: number }) {
 export default function AuditPage() {
   return (
     <main className="overflow-hidden bg-white">
+      <PageJsonLd path="/audit" />
       <section className="relative overflow-hidden bg-[#07152b] px-5 pb-16 pt-36 text-white sm:px-8 lg:px-12 lg:pb-20 lg:pt-40">
         <div className="absolute -left-32 top-28 size-80 rounded-full bg-blue-600/20 blur-3xl" />
         <div className="absolute -right-40 bottom-0 size-[460px] rounded-full bg-indigo-500/15 blur-3xl" />
