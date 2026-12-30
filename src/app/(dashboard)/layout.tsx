@@ -17,6 +17,7 @@ import {
   Megaphone,
   Menu,
   SearchCheck,
+  Server,
   ShieldCheck,
   Users,
   UtensilsCrossed,
@@ -95,6 +96,11 @@ const navigationGroups = [
         label: "Domains",
         icon: Globe2,
       }] : []),
+      {
+        href: "/dashboard/cloud",
+        label: "Cloud servers",
+        icon: Server,
+      },
       {
         href: "/dashboard/website-connect",
         label: "Website Connect",

@@ -215,7 +215,7 @@ test("workspace navigation points to real pages and marks one item", async () =>
   const items = workspaceGroups.flatMap((group) => group.items);
   assert.equal(new Set(items.map((item) => item.href)).size, items.length);
   for (const item of items) {
-    await access(new URL(`${item.href.replace(/^\/dashboard\/domains\/?/, "").replace(/(.)$/, "$1/")}page.tsx`, routes));
+    await access(new URL(`src/app/(dashboard)${item.href}/page.tsx`, root));
     assert.deepEqual(items.filter((entry) => isActive(entry.href, item.href)), [item]);
     assert.equal(safeReturnPath(item.href), item.href);
   }

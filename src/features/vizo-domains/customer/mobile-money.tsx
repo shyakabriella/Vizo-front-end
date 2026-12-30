@@ -9,7 +9,7 @@ import { Field, Notice, styles } from "../shared/ui";
 const networks = Object.entries(providerNames) as [MullaProvider, string][];
 
 /** The customer chooses a network and a number, then approves on that phone. */
-export function MobileMoneyForm({ name, amount, busy, retry, onPay }: { name: string; amount: string; busy: boolean; retry: boolean; onPay: (provider: MullaProvider, phone: string) => void }) {
+export function MobileMoneyForm({ name, amount, busy, retry, note = "We register it within 24 hours after payment. The name is not reserved until it is registered. If we cannot register it, we send your money back.", onPay }: { name: string; amount: string; busy: boolean; retry: boolean; note?: string; onPay: (provider: MullaProvider, phone: string) => void }) {
   const [provider, setProvider] = useState<MullaProvider>("MTN_RW");
   const [phone, setPhone] = useState("");
   const [problem, setProblem] = useState("");
@@ -29,7 +29,7 @@ export function MobileMoneyForm({ name, amount, busy, retry, onPay }: { name: st
     <Field label="Mobile Money number" hint="This phone receives the payment request.">{(id, hint) => <input id={id} aria-describedby={hint} aria-invalid={Boolean(problem)} type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder={provider === "MTN_RW" ? "078 000 0000" : "073 000 0000"} className={styles.input} value={phone} onChange={(event) => setPhone(event.target.value)} />}</Field>
     {problem && <p role="alert" className="text-sm font-semibold text-red-700">{problem}</p>}
     <button type="submit" className={styles.primary} disabled={busy}>{busy ? "Sending request…" : `${retry ? "Try again: pay" : "Pay"} ${amount}`}</button>
-    <p className="text-xs text-slate-600">You pay {amount} for <strong className="break-all">{name}</strong>. We register it within 24 hours after payment. The name is not reserved until it is registered. If we cannot register it, we send your money back.</p>
+    <p className="text-xs text-slate-600">You pay {amount} for <strong className="break-all">{name}</strong>. {note}</p>
   </form>;
 }
 

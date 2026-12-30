@@ -15,6 +15,7 @@ export const workspaceGroups: NavGroup[] = [
   { label: "Website services", items: [
     { href: `${workspaceBase}/websites`, label: "My websites", icon: "website" },
     { href: `${workspaceBase}/connections`, label: "Domain connections", icon: "link" },
+    { href: "/dashboard/cloud", label: "Cloud servers", icon: "server" },
   ] },
   { label: "Billing", items: [
     { href: `${workspaceBase}/billing`, label: "Invoices", icon: "invoice" },

@@ -5,7 +5,7 @@ const link = (path: PublicPath) => `- [${publicPages[path].name}](${absoluteUrl(
 
 /** The text of /llms.txt. Keep it in step with the homepage answers in config/home-faq.ts. */
 export function llmsText(domainSales: boolean): string {
-  const legal: PublicPath[] = ["/privacy", "/terms", "/cookies", "/domains/terms"];
+  const legal: PublicPath[] = ["/privacy", "/terms", "/cookies", "/domains/terms", "/cloud/terms"];
   const pages = indexablePaths(domainSales).filter((path) => path !== "/" && !legal.includes(path));
 
   return `# ${vizo.name}
