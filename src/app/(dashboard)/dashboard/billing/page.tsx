@@ -540,6 +540,13 @@ export default function BillingPage() {
               `repeat(${Math.max(plans.length, 1)}, minmax(0, 1fr))`,
           }}
         >
+          {plans.length === 0 ? (
+            <p className="px-5 py-6 text-[13px] text-slate-500">
+              No plans are available to choose right now. Your current
+              subscription and invoices are not affected.
+            </p>
+          ) : null}
+
           {plans.map((plan, index) => {
             const isCurrent =
               plan.id === currentPlanId;

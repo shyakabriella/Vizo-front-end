@@ -185,6 +185,7 @@ export default async function PricingPage() {
       </section>
 
       {/* which plan */}
+      {plans.length > 0 ? (
       <section className="px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
         <div className="mx-auto grid max-w-[1350px] gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
           <div>
@@ -224,6 +225,7 @@ export default async function PricingPage() {
           </div>
         </div>
       </section>
+      ) : null}
 
       {/* questions */}
       <section className="bg-[#f3f6f8] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">

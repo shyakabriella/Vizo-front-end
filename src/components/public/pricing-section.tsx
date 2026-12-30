@@ -107,8 +107,7 @@ export function PricingSection({ plans }: { plans: PublicPlan[] }) {
         <div className={`mt-10 grid gap-4 sm:grid-cols-2 ${plans.length === 3 ? "lg:grid-cols-3" : "xl:grid-cols-4"}`}>
           {plans.length === 0 ? (
             <p className="text-sm text-slate-600 sm:col-span-2">
-              Our prices could not be loaded right now. Please refresh the page
-              or{" "}
+              We are updating our plans. For current prices, please{" "}
               <Link
                 href="/contact"
                 className="font-medium text-teal-800 underline underline-offset-4"

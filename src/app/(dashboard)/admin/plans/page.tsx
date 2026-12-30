@@ -276,7 +276,9 @@ export default function AdminPlansPage() {
 
     if (
       !window.confirm(
-        customers > 0
+        plan.slug === "free"
+          ? `Delete ${plan.name}? Nobody can choose it any more. Businesses without a paid plan keep its basic limits.`
+          : customers > 0
           ? `Delete ${plan.name}? ${customers} existing subscription(s) keep this plan, price and invoices. New customers can no longer choose it.`
           : `Delete ${plan.name}?`,
       )
@@ -532,16 +534,10 @@ export default function AdminPlansPage() {
 
                   <button
                     type="button"
-                    disabled={
-                      actionId === plan.id || plan.slug === "free"
-                    }
+                    disabled={actionId === plan.id}
                     onClick={() => void removePlan(plan)}
                     aria-label={`Delete ${plan.name}`}
-                    title={
-                      plan.slug === "free"
-                        ? "The Free plan is needed for businesses without a paid plan. You can edit it."
-                        : "Delete plan"
-                    }
+                    title="Delete plan"
                     className="grid size-10 place-items-center rounded-xl bg-rose-50 text-rose-700 disabled:opacity-30"
                   >
                     <Trash2 className="size-4" />
