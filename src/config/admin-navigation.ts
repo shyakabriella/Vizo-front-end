@@ -87,7 +87,7 @@ export const adminNavigation: AdminNavigationGroup[] = [
       },
       {
         label: "Cloud servers",
-        description: "Server costs and prices",
+        description: "Server prices and orders",
         href: "/admin/cloud",
         icon: Server,
       },

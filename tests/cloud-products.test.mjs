@@ -8,7 +8,7 @@ const small = { code: "small", name: "Small", region: "EU", cpu: 4, ram_gb: 8, d
 const answer = (products, extra = {}) => ({ data: { currency: "RWF", vat_included: false, products, ...extra } });
 
 test("the page shows the price from the site", () => {
-  assert.deepEqual(readCloudPrices(answer([small])), { vatIncluded: false, products: [{ code: "small", name: "Small", region: "EU", cpu: 4, ramGb: 8, diskGb: 100, monthly: 14000 }] });
+  assert.deepEqual(readCloudPrices(answer([small])), { open: false, vatIncluded: false, products: [{ code: "small", name: "Small", region: "EU", cpu: 4, ramGb: 8, diskGb: 100, monthly: 14000 }] });
   assert.equal(readCloudPrices(answer([small], { vat_included: true })).vatIncluded, true);
 });
 
@@ -20,7 +20,12 @@ test("a broken answer never becomes a price", async () => {
   assert.deepEqual((await cloudPrices(async () => new Response("", { status: 500 }), "https://api.test")).products, []);
 });
 
-test("nothing can be ordered from the cloud page yet", () => {
-  const page = readFileSync(new URL("../src/app/(public)/cloud/page.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(page, /<button|<form|checkout|\/cart|order now|buy now/i);
+test("ordering is offered only when the site says that it is open", () => {
+  for (const open of [undefined, null, "true", 1, false]) assert.equal(readCloudPrices(answer([small], { open })).open, false);
+  assert.equal(readCloudPrices(answer([small], { open: true })).open, true);
+});
+
+test("customers accept the terms version that the page shows", () => {
+  const page = readFileSync(new URL("../src/app/(public)/cloud/terms/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /const version = "2026-12-30\.2"/);
 });

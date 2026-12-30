@@ -19,7 +19,7 @@ const facts = [
 ];
 
 export default async function CloudPage() {
-  const { products, vatIncluded } = await cloudPrices();
+  const { open, products, vatIncluded } = await cloudPrices();
 
   return (
     <main className="overflow-hidden bg-white">
@@ -28,7 +28,7 @@ export default async function CloudPage() {
         <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8 lg:px-12 lg:py-12">
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Cloud servers with prices in Rwandan francs</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-slate-200">
-            Run your website, application or business system on your own server. Ordering is not open yet. These are the sizes and prices we are preparing.
+            Run your website, application or business system on your own server. {open ? "Choose a size, pay with Mobile Money and get your server, usually in less than 1 hour." : "Ordering is not open yet. These are the sizes and prices we are preparing."}
           </p>
         </div>
       </section>
@@ -58,14 +58,15 @@ export default async function CloudPage() {
                       </div>
                     ))}
                   </dl>
-                  <p className="mt-5 text-sm font-medium text-teal-700">Not on sale yet</p>
+                  {open ? <Link href="/dashboard/cloud" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800">Order this server</Link>
+                    : <p className="mt-5 text-sm font-medium text-teal-700">Not on sale yet</p>}
                 </li>
               ))}
             </ul>
           ) : (
             <p className="mt-6 text-slate-600">Prices are not available right now. Please try again later.</p>
           )}
-          <p className="mt-6 text-sm text-slate-600">Prices may change before ordering opens.</p>
+          <p className="mt-6 text-sm text-slate-600">{open ? <>Read the <Link href="/cloud/terms" className="font-semibold text-teal-700 underline">Vizo Cloud terms</Link> before you order.</> : "Prices may change before ordering opens."}</p>
         </div>
       </section>
 

@@ -11,7 +11,7 @@ export type PublicPage = {
 };
 
 export type PublicPath =
-  | "/" | "/business" | "/websites" | "/domains" | "/domains/terms" | "/cloud" | "/solutions" | "/solutions/salons"
+  | "/" | "/business" | "/websites" | "/domains" | "/domains/terms" | "/cloud" | "/cloud/terms" | "/solutions" | "/solutions/salons"
   | "/solutions/restaurants" | "/solutions/hotels" | "/solutions/retail" | "/how-it-works" | "/pricing"
   | "/audit" | "/about" | "/contact" | "/help" | "/privacy" | "/terms" | "/cookies";
 
@@ -54,8 +54,14 @@ export const publicPages: Record<PublicPath, PublicPage> = {
     name: "Cloud servers",
     title: "Cloud servers and monthly prices",
     description:
-      "See the sizes and monthly prices of Vizo cloud servers in Rwandan francs. Ordering is not open yet.",
+      "See the sizes and monthly prices of Vizo cloud servers in Rwandan francs.",
     frequency: "weekly", priority: 0.6,
+  },
+  "/cloud/terms": {
+    name: "Vizo Cloud terms",
+    title: "Vizo Cloud terms",
+    description: "The terms for renting a cloud server from Vizo.",
+    parent: "/cloud", frequency: "yearly", priority: 0.2,
   },
   "/solutions": {
     name: "Solutions",

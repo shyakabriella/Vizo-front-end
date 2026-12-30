@@ -9,16 +9,17 @@ export type CloudProduct = {
   monthly: number;
 };
 
-export type CloudPrices = { vatIncluded: boolean; products: CloudProduct[] };
+export type CloudPrices = { open: boolean; vatIncluded: boolean; products: CloudProduct[] };
 
-const none: CloudPrices = { vatIncluded: false, products: [] };
+const none: CloudPrices = { open: false, vatIncluded: false, products: [] };
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value > 0;
 
 export function readCloudPrices(body: unknown): CloudPrices {
-  const data = (body as { data?: { currency?: string; vat_included?: boolean; products?: Record<string, unknown>[] } } | null)?.data;
+  const data = (body as { data?: { currency?: string; open?: boolean; vat_included?: boolean; products?: Record<string, unknown>[] } } | null)?.data;
   if (data?.currency !== "RWF" || !Array.isArray(data.products)) return none;
 
   return {
+    open: data.open === true,
     vatIncluded: data.vat_included === true,
     products: data.products.flatMap((item) => {
       const { code, name, region, cpu, ram_gb: ramGb, disk_gb: diskGb, monthly_rwf: monthly } = item;

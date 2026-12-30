@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, CircleAlert, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api";
@@ -135,7 +136,7 @@ export default function AdminCloudPage() {
       <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-500">Revenue management</p>
       <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-slate-900">Cloud server prices</h1>
       <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-slate-500">
-        Prices are calculated from the Contabo cost and shown on the public cloud page. Customers cannot order yet.
+        Prices are calculated from the Contabo cost and shown on the public cloud page. <Link href="/admin/cloud/orders" className="font-semibold text-indigo-600 underline">Orders, identity checks and the sales switch</Link>. <Link href="/admin/cloud/servers" className="font-semibold text-indigo-600 underline">Servers, costs and income</Link>.
       </p>
 
       {message ? (

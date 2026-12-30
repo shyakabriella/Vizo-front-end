@@ -22,8 +22,11 @@ export function purchasePath(name: string): string {
 }
 
 /** Rebuilds a known Domains address from scratch. Anything else, including other sites, becomes null. */
+const cloudPages = /^\/dashboard\/cloud(?:\/(?:servers\/[1-9]\d{0,15}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))?$/;
+
 export function safeReturnPath(value: string | null | undefined): string | null {
   if (!value || value.length > 200) return null;
+  if (cloudPages.test(value)) return value;
   if (pages.test(value)) return value;
   // Links made before the workspace existed carry the name on the base address.
   const from = [dashboardSearch, base].find((path) => value.startsWith(`${path}?`));
