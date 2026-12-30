@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Search,
+  Server,
   Settings,
   Tags,
   Users,
@@ -83,6 +84,12 @@ export const adminNavigation: AdminNavigationGroup[] = [
         description: "Subscription plans",
         href: "/admin/plans",
         icon: WalletCards,
+      },
+      {
+        label: "Cloud servers",
+        description: "Server costs and prices",
+        href: "/admin/cloud",
+        icon: Server,
       },
       {
         label: "Billing",

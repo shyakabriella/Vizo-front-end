@@ -11,7 +11,7 @@ export type PublicPage = {
 };
 
 export type PublicPath =
-  | "/" | "/business" | "/websites" | "/domains" | "/domains/terms" | "/solutions" | "/solutions/salons"
+  | "/" | "/business" | "/websites" | "/domains" | "/domains/terms" | "/cloud" | "/solutions" | "/solutions/salons"
   | "/solutions/restaurants" | "/solutions/hotels" | "/solutions/retail" | "/how-it-works" | "/pricing"
   | "/audit" | "/about" | "/contact" | "/help" | "/privacy" | "/terms" | "/cookies";
 
@@ -49,6 +49,13 @@ export const publicPages: Record<PublicPath, PublicPage> = {
     title: "Domain registration terms",
     description: "The terms for registering a domain name with Vizo.",
     parent: "/domains", frequency: "yearly", priority: 0.2,
+  },
+  "/cloud": {
+    name: "Cloud servers",
+    title: "Cloud servers and monthly prices",
+    description:
+      "See the sizes and monthly prices of Vizo cloud servers in Rwandan francs. Ordering is not open yet.",
+    frequency: "weekly", priority: 0.6,
   },
   "/solutions": {
     name: "Solutions",
