@@ -41,7 +41,7 @@ export function PublicHeader() {
   const cart = useCart();
   const { user } = useAuth();
   // pages that start with a dark banner need a white logo
-  const darkBanner = ["/", "/solutions", "/how-it-works", "/pricing", "/contact", "/solutions/retail", "/solutions/hotels", "/solutions/restaurants", "/solutions/salons", "/domains", "/websites"].includes(pathname);
+  const darkBanner = ["/", "/solutions", "/how-it-works", "/pricing", "/contact", "/solutions/retail", "/solutions/hotels", "/solutions/restaurants", "/solutions/salons", "/domains", "/websites", "/cloud"].includes(pathname);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);

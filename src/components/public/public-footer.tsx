@@ -24,6 +24,7 @@ const footerGroups = [
       { label: "How it works", href: "/how-it-works" },
       { label: "Pricing", href: "/pricing" },
       { label: "Vizo Sites", href: "/websites" },
+      { label: "Cloud servers", href: "/cloud" },
       { label: "Business directory", href: "/business" },
       { label: "Business audit", href: "/audit" },
       { label: "Website Connect", href: "/solutions#website-connect" },

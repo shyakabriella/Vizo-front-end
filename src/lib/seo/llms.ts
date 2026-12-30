@@ -24,6 +24,7 @@ Vizo is developed by AsyncAfrica in ${place}. It serves businesses in ${vizo.ser
 - Website consultation: a website review by the Vizo team, available on request.
 - Online ordering: available on approved Vizo websites of supported businesses, such as restaurants. The business arranges payment with the customer.
 - Online booking: not open to the public yet. Customers contact the business directly.
+- Cloud servers: sizes and monthly prices are published. Ordering is not open yet.
 - Domains: ${
     domainSales
       ? "customers can search for a name and order it from a Vizo account, with prices in Rwandan francs. The Vizo team registers the domain within 24 hours after payment is confirmed."
