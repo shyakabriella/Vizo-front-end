@@ -38,7 +38,7 @@ export default function AdminCloudOrdersPage() {
   }
 
   return <div className="mx-auto max-w-[1200px] space-y-6 px-6 py-7 sm:px-8">
-    <PageHeader eyebrow="Vizo Cloud" title="Server orders"><TextLink href="/admin/cloud">Prices</TextLink></PageHeader>
+    <PageHeader eyebrow="Vizo Cloud" title="Server orders"><TextLink href="/admin/cloud/servers">Servers, costs and income</TextLink><TextLink href="/admin/cloud">Prices</TextLink></PageHeader>
     <Feedback error={error} />
     {!data ? !error && <p role="status" className="text-sm text-slate-600">Loading…</p> : <>
       <Panel title="Sales" actions={<Badge label={data.sales.open ? "Open" : "Closed"} tone={data.sales.open ? "success" : "neutral"} />}>
@@ -56,10 +56,10 @@ export default function AdminCloudOrdersPage() {
         <div className="flex flex-wrap gap-2">{c.status !== "approved" && <button type="button" className={styles.primary} disabled={busy} onClick={() => void run(reviewCloudCheck(c.id, "approved"))}>Approve</button>}
           {c.status !== "rejected" && <WithText label="Reason for the customer" button="Refuse" busy={busy} onSend={(text) => void run(reviewCloudCheck(c.id, "rejected", text))} />}</div></li>)}</ul>}</Panel>
       <Panel title="Orders">{data.orders.length === 0 ? <p className="text-sm text-slate-600">No orders yet.</p> : <ul className="divide-y divide-slate-100">{data.orders.map((o) => <li key={o.id} className="space-y-2 py-3 text-sm">
-        <p className="flex flex-wrap items-center gap-2"><strong>{o.label}</strong> <Badge label={o.status.replaceAll("_", " ")} tone={o.status === "active" ? "success" : o.status === "held" ? "danger" : "neutral"} />{o.problem ? <span className="text-red-700">{o.problem.replaceAll("_", " ")}</span> : null}</p>
-        <p className="break-words text-slate-600">{o.product}, {o.months} month(s), customer pays {rwf(o.amount_rwf)}, Contabo costs about {rwf(o.cost_rwf)}. {o.user.name} ({o.user.email})</p>
+        <p className="flex flex-wrap items-center gap-2"><strong>{o.label}</strong> <Badge label={o.status.replaceAll("_", " ")} tone={["active", "completed"].includes(o.status) ? "success" : o.status === "held" ? "danger" : "neutral"} />{o.problem ? <span className="text-red-700">{o.problem.replaceAll("_", " ")}</span> : null}</p>
+        <p className="break-words text-slate-600">{o.purpose === "renewal" ? "Renewal, " : ""}{o.product}, {o.months} month(s), customer pays {rwf(o.amount_rwf)}, Contabo costs about {rwf(o.cost_rwf)}. {o.user.name} ({o.user.email})</p>
         <p className="break-all text-slate-600">Order {o.id}{o.contabo_id ? `, Contabo ${o.contabo_id} ${o.contabo_name ?? ""}` : ""}{o.ip ? `, ${o.ip}` : ""}{o.paid_until ? `, paid until ${o.paid_until.slice(0, 10)}` : ""}{o.refund_reference ? `, refund ${o.refund_reference}` : ""}</p>
-        {o.status === "held" && !o.contabo_id && <div className="flex flex-wrap items-start gap-2">
+        {o.status === "held" && !o.has_server && <div className="flex flex-wrap items-start gap-2">
           <Confirm label="Try again" tone="primary" message="Vizo first looks for a server of this order. If there is none, it buys one at Contabo." disabled={busy} onConfirm={() => void run(retryCloudOrder(o.id))} />
           <WithText label="Refund reference" button="Save refund" busy={busy} onSend={(text) => void run(refundCloudOrder(o.id, text))} /></div>}</li>)}</ul>}</Panel>
     </>}

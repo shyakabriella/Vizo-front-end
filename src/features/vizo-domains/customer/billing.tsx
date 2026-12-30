@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { z } from "zod";
 
+import { CloudInvoices } from "@/features/cloud/invoices";
+
 import { formatDate, formatMoney, humanize } from "../shared/format";
 import { billingRow } from "../shared/schemas";
 import { Badge, PageHeader, Pager, Panel, QueryState, RowList, styles, TextLink } from "../shared/ui";
@@ -41,9 +43,9 @@ export function BillingTable({ admin = false, only }: { admin?: boolean; only?: 
 }
 
 export function DomainBilling() {
-  return <div className="space-y-6"><PageHeader title="Invoices" description="Invoices for domain registrations and renewals. To pay one, open its order." /><BillingTable only={["invoices"]} /></div>;
+  return <div className="space-y-6"><PageHeader title="Invoices" description="Invoices for domain registrations and renewals. To pay one, open its order." /><BillingTable only={["invoices"]} /><CloudInvoices /></div>;
 }
 
 export function DomainPayments() {
-  return <div className="space-y-6"><PageHeader title="Payments" description="Payments and receipts for your domains. To request a refund, open the order." /><BillingTable only={["transactions", "receipts"]} /></div>;
+  return <div className="space-y-6"><PageHeader title="Payments" description="Payments and receipts for your domains. To request a refund, open the order." /><BillingTable only={["transactions", "receipts"]} /><CloudInvoices /></div>;
 }

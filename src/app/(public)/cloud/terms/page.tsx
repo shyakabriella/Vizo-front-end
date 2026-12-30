@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata("/cloud/terms");
 
 /** Change the version here and in App\Cloud\Orders::TERMS together. Customers accept this exact version. */
-const version = "2026-12-30";
+const version = "2026-12-30.2";
 
 const terms = [
   ["What you buy", "You rent one server for the period that you pay for. The size, location and price are shown before you pay."],
@@ -17,7 +17,8 @@ const terms = [
   ["You manage the server", "You have full administrator access. Updates, security, software and Linux help are not included."],
   ["Backups", "Backups are not included. You must keep a copy of your important data in another place."],
   ["Forbidden use", "Do not use the server for spam, attacks, phishing, malware, port scanning, crypto mining or anything illegal. Vizo can stop the server immediately, without a refund."],
-  ["End of the period", "The server stops when the paid period ends. 7 days later the server and all its data are deleted and cannot be recovered. Contact Vizo before that day to continue."],
+  ["End of the period", "We send reminders 7, 3 and 1 days before the paid period ends. If you do not renew, the server stops at the end. 7 days later all its data is deleted and cannot be recovered."],
+  ["Renewal", "You can renew with Mobile Money at the price that is shown at that time. The new period starts where the old one ended, also when the server was stopped in between."],
   ["Your data", "Vizo keeps your identity details to prevent abuse. The company that runs the data center does not get them from us, except when the law requires it."],
   ["Law", "The laws of Rwanda apply."],
 ];

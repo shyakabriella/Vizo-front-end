@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { CloudInvoices } from "@/features/cloud/invoices";
 import { MullaPaymentForm } from "@/components/billing-mulla-payment";
 import { useBusinessWorkspace } from "@/contexts/business-workspace-context";
 import { getApiErrorMessage } from "@/lib/api";
@@ -1000,6 +1001,7 @@ export default function BillingPage() {
           </div>
         </div>
       ) : null}
+      <div className="mt-4"><CloudInvoices /></div>
     </div>
   );
 }

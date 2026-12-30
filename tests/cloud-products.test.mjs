@@ -27,5 +27,5 @@ test("ordering is offered only when the site says that it is open", () => {
 
 test("customers accept the terms version that the page shows", () => {
   const page = readFileSync(new URL("../src/app/(public)/cloud/terms/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /const version = "2026-12-30"/);
+  assert.match(page, /const version = "2026-12-30\.2"/);
 });

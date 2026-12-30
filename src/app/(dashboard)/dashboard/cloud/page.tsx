@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { cloudStatus } from "@/features/cloud/status";
+import { CloudInvoices } from "@/features/cloud/invoices";
+import { cloudStatus, day, serverBadge } from "@/features/cloud/status";
 import { Badge, Feedback, Field, Notice, PageHeader, Panel, styles, TextLink } from "@/features/vizo-domains/shared/ui";
 import { type CloudProduct, readCloudPrices } from "@/lib/cloud-products";
 import { api } from "@/lib/api";
@@ -29,18 +30,26 @@ export default function CloudDashboardPage() {
     };
   }, []);
 
+  // Finished orders are in the invoices below.
+  const orders = account?.orders.filter((order) => !["active", "completed", "expired"].includes(order.status) || order.payment?.confirming) ?? [];
+
   return <div className="mx-auto max-w-5xl space-y-6">
     <PageHeader eyebrow="Vizo Cloud" title="Cloud servers" description="Order a server, pay with Mobile Money and see its address here." />
     <Feedback error={error} />
     {!account ? !error && <p role="status" className="text-sm text-slate-600">Loading…</p> : <>
-      {account.orders.length > 0 && <Panel title="Your servers and orders"><ul className="divide-y divide-slate-100">{account.orders.map((order) => <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+      {account.servers.length > 0 && <Panel title="Your servers"><ul className="divide-y divide-slate-100">{account.servers.map((server) => <li key={server.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+        <div className="min-w-0"><TextLink href={`/dashboard/cloud/servers/${server.id}`}>{server.label}</TextLink>
+          <p className="mt-0.5 text-slate-600">{server.product.name}, {server.system}{server.ip ? `, ${server.ip}` : ""}, paid until {day(server.paid_until)}</p></div>
+        <Badge {...serverBadge(server)} /></li>)}</ul></Panel>}
+      {orders.length > 0 && <Panel title="Orders"><ul className="divide-y divide-slate-100">{orders.map((order) => <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
         <div className="min-w-0"><TextLink href={`/dashboard/cloud/${order.id}`}>{order.label}</TextLink>
-          <p className="mt-0.5 text-slate-600">{order.product.name}, {order.system}{order.ip ? `, ${order.ip}` : ""}</p></div>
+          <p className="mt-0.5 text-slate-600">{order.purpose === "renewal" ? "Renewal" : "New server"}, {order.product.name}, {rwf(order.amount_rwf)}</p></div>
         <Badge label={cloudStatus[order.status].label} tone={cloudStatus[order.status].tone} /></li>)}</ul></Panel>}
       {account.obstacle ? <Notice>{obstacleText(account.obstacle)}</Notice> : null}
       {account.check?.status === "approved"
         ? !account.obstacle && products.length > 0 && <NewOrder account={account} products={products} />
         : <IdentityCheck check={account.check} onSent={setAccount} />}
+      <CloudInvoices />
     </>}
   </div>;
 }
