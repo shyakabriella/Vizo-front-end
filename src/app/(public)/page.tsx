@@ -12,6 +12,7 @@ import { VizoSolutions } from "@/components/public/vizo-solutions";
 import { homeFaq } from "@/config/home-faq";
 import { domainSearchEnabled } from "@/features/vizo-domains/shared/purchase";
 import { approvedPrices } from "@/lib/domain-prices";
+import { publicPlans } from "@/lib/public-plans";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { faqSchema } from "@/lib/seo/schema";
 
@@ -23,17 +24,19 @@ const questions = homeFaq(domainSearchEnabled);
 export const revalidate = 60;
 
 export default async function HomePage() {
+  const [prices, plans] = await Promise.all([approvedPrices(), publicPlans()]);
+
   return (
     <main className="overflow-hidden bg-white">
       <PageJsonLd path="/" extra={[faqSchema("/", questions)]} />
       <HomeHero />
-      <HomeDomainRequest prices={await approvedPrices()} />
+      <HomeDomainRequest prices={prices} />
       <HowVizoWorks />
       <HomeSitesSection />
       <VizoSolutions />
       <BusinessTypes />
       <VisibilityAudit />
-      <PricingSection />
+      <PricingSection plans={plans} />
       <HomeAbout />
       <HomeFaq items={questions} />
     </main>

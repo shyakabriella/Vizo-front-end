@@ -90,6 +90,10 @@ function date(value?: string | null): string {
 }
 
 function planFeatures(plan: BillingPlan): string[] {
+  if (plan.selling_points?.length) {
+    return plan.selling_points;
+  }
+
   if (Array.isArray(plan.features)) {
     return plan.features.map(String);
   }
@@ -541,7 +545,7 @@ export default function BillingPage() {
               plan.id === currentPlanId;
 
             const features =
-              planFeatures(plan).slice(0, 5);
+              planFeatures(plan).slice(0, 8);
 
             return (
               <div

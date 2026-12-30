@@ -4,62 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const plans = [
-  {
-    name: "Starter",
-    description: "For a business building its first trusted online presence.",
-    monthlyPrice: 10,
-    features: [
-      "One business profile",
-      "One location",
-      "Services and opening hours",
-      "Basic visibility audit",
-      "Google Business Profile checklist",
-      "Basic Google Maps guidance",
-    ],
-    button: "Choose Starter",
-    href: "/register",
-    featured: false,
-  },
-  {
-    name: "Visibility",
-    description: "For businesses that want to improve search and AI discovery.",
-    monthlyPrice: 29,
-    features: [
-      "Everything in Starter",
-      "Up to three locations",
-      "Google Business Profile setup",
-      "Google Maps optimization",
-      "Vizo Website Connect",
-      "SEO and GEO recommendations",
-      "Schema.org and AI-ready data",
-      "Google and social ads setup",
-      "Monthly visibility reports",
-    ],
-    button: "Choose Visibility",
-    href: "/register?plan=visibility",
-    featured: true,
-  },
-  {
-    name: "Growth",
-    description: "For businesses that need complete digital-growth support.",
-    monthlyPrice: 79,
-    features: [
-      "Everything in Visibility",
-      "Up to ten locations",
-      "Website or landing-page support",
-      "Advanced SEO and GEO",
-      "Social-media strategy",
-      "Google and social ads management",
-      "Advertising performance reports",
-      "Advanced analytics",
-      "Priority support",
-    ],
-    button: "Choose Growth",
-    href: "/register?plan=growth",
-    featured: false,
-  },
-];
+import { type PublicPlan, rwf, yearlySaving } from "@/lib/public-plans";
 
 const additionalServices = [
   {
@@ -80,9 +25,7 @@ const additionalServices = [
   },
 ];
 
-const yearlyDiscount = 0.2;
-
-export function PricingSection() {
+export function PricingSection({ plans }: { plans: PublicPlan[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [yearly, setYearly] = useState(false);
@@ -105,10 +48,7 @@ export function PricingSection() {
     return () => observer.disconnect();
   }, []);
 
-  function priceFor(monthlyPrice: number) {
-    const price = yearly ? monthlyPrice * (1 - yearlyDiscount) : monthlyPrice;
-    return `$${Math.round(price)}`;
-  }
+  const saving = Math.max(0, ...plans.map(yearlySaving));
 
   return (
     <section
@@ -159,15 +99,29 @@ export function PricingSection() {
                 yearly ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
               }`}
             >
-              Yearly, save 20%
+              Yearly{saving > 0 ? `, save up to ${saving}%` : ""}
             </button>
           </div>
         </div>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className={`mt-10 grid gap-4 sm:grid-cols-2 ${plans.length === 3 ? "lg:grid-cols-3" : "xl:grid-cols-4"}`}>
+          {plans.length === 0 ? (
+            <p className="text-sm text-slate-600 sm:col-span-2">
+              Our prices could not be loaded right now. Please refresh the page
+              or{" "}
+              <Link
+                href="/contact"
+                className="font-medium text-teal-800 underline underline-offset-4"
+              >
+                contact us
+              </Link>
+              .
+            </p>
+          ) : null}
+
           {plans.map((plan, index) => (
             <article
-              key={plan.name}
+              key={plan.slug}
               className={`flex flex-col rounded-xl border p-6 transition duration-700 ${
                 plan.featured
                   ? "border-[#07152b] bg-[#07152b] text-white"
@@ -200,24 +154,36 @@ export function PricingSection() {
               </p>
 
               <p className="mt-5">
-                <span className="text-4xl font-bold">
-                  {priceFor(plan.monthlyPrice)}
+                <span className="text-3xl font-bold">
+                  {plan.monthly === 0
+                    ? "Free"
+                    : rwf(yearly ? plan.yearly : plan.monthly)}
                 </span>
                 <span
                   className={`ml-2 text-sm ${
                     plan.featured ? "text-slate-400" : "text-slate-500"
                   }`}
                 >
-                  per month{yearly ? ", billed yearly" : ""}
+                  {plan.monthly === 0 ? "" : yearly ? "per year" : "per month"}
                 </span>
               </p>
+
+              {plan.trialDays > 0 && plan.monthly > 0 ? (
+                <p
+                  className={`mt-1 text-sm ${
+                    plan.featured ? "text-teal-300" : "text-teal-700"
+                  }`}
+                >
+                  {plan.trialDays}-day free trial for new businesses
+                </p>
+              ) : null}
 
               <ul
                 className={`mt-5 flex-1 space-y-2 border-t pt-5 ${
                   plan.featured ? "border-white/15" : "border-slate-200"
                 }`}
               >
-                {plan.features.map((feature) => (
+                {plan.points.map((feature) => (
                   <li
                     key={feature}
                     className={`flex items-start gap-2 text-sm ${
@@ -235,14 +201,14 @@ export function PricingSection() {
               </ul>
 
               <Link
-                href={plan.href}
+                href={`/register?plan=${encodeURIComponent(plan.slug)}`}
                 className={`mt-6 inline-flex h-11 items-center justify-center rounded-md text-sm font-semibold transition ${
                   plan.featured
                     ? "bg-teal-400 text-slate-950 hover:bg-teal-300"
                     : "bg-slate-950 text-white hover:bg-teal-500 hover:text-slate-950"
                 }`}
               >
-                {plan.button}
+                Choose {plan.name}
               </Link>
             </article>
           ))}

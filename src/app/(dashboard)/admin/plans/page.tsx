@@ -30,26 +30,11 @@ import type {
   AdminPlan,
   AdminPlanForm,
   PlanFeature,
+  PlanFeatureOption,
   PlanLimitKey,
   PlanPagination,
   PlanStatusFilter,
 } from "@/types/admin-plan";
-
-const features: Array<{ value: PlanFeature; label: string }> = [
-  { value: "profile", label: "Business profile" },
-  { value: "schema", label: "Schema.org data" },
-  { value: "llms", label: "llms.txt" },
-  { value: "connect_script", label: "Website Connect" },
-  {
-    value: "installation_verification",
-    label: "Installation verification",
-  },
-  { value: "basic_analytics", label: "Basic analytics" },
-  { value: "advanced_analytics", label: "Advanced analytics" },
-  { value: "priority_generation", label: "Priority generation" },
-  { value: "priority_support", label: "Priority support" },
-  { value: "custom_domain", label: "Custom domain" },
-];
 
 const limitFields: Array<{ value: PlanLimitKey; label: string }> = [
   { value: "businesses", label: "Businesses" },
@@ -66,7 +51,7 @@ const emptyForm: AdminPlanForm = {
   description: "",
   monthly_price: "0",
   yearly_price: "0",
-  currency: "USD",
+  currency: "RWF",
   trial_days: 0,
   limits: {
     businesses: 1,
@@ -77,6 +62,7 @@ const emptyForm: AdminPlanForm = {
     team_members: 1,
   },
   features: ["profile"],
+  highlights: [],
   is_active: true,
   is_featured: false,
   sort_order: 0,
@@ -113,6 +99,7 @@ function formatMoney(value: string, currency: string): string {
 
 export default function AdminPlansPage() {
   const [plans, setPlans] = useState<AdminPlan[]>([]);
+  const [features, setFeatures] = useState<PlanFeatureOption[]>([]);
   const [pagination, setPagination] = useState<PlanPagination>(emptyPagination);
 
   const [searchInput, setSearchInput] = useState("");
@@ -129,6 +116,7 @@ export default function AdminPlansPage() {
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -152,6 +140,7 @@ export default function AdminPlansPage() {
         });
 
         setPlans(data.plans);
+        setFeatures(data.available_features);
         setPagination(data.pagination);
       } catch (requestError) {
         setError(getAdminPlanError(requestError, "Unable to load plans."));
@@ -175,17 +164,19 @@ export default function AdminPlansPage() {
   function openCreateModal() {
     setEditing(null);
     setForm(emptyForm);
+    setFormError("");
     setModalOpen(true);
   }
 
   function openEditModal(plan: AdminPlan) {
     setEditing(plan);
+    setFormError("");
     setForm({
       name: plan.name,
       slug: plan.slug,
       description: plan.description ?? "",
-      monthly_price: plan.monthly_price,
-      yearly_price: plan.yearly_price,
+      monthly_price: String(Number(plan.monthly_price)),
+      yearly_price: String(Number(plan.yearly_price)),
       currency: plan.currency,
       trial_days: plan.trial_days,
       limits: {
@@ -197,6 +188,7 @@ export default function AdminPlansPage() {
         team_members: plan.limits.team_members ?? null,
       },
       features: plan.features,
+      highlights: plan.highlights,
       is_active: plan.is_active,
       is_featured: plan.is_featured,
       sort_order: plan.sort_order,
@@ -218,12 +210,18 @@ export default function AdminPlansPage() {
 
     setSaving(true);
     setError("");
+    setFormError("");
     setMessage("");
+
+    const payload = {
+      ...form,
+      highlights: form.highlights.map((line) => line.trim()).filter(Boolean),
+    };
 
     try {
       const response = editing
-        ? await updateAdminPlan(editing.id, form)
-        : await createAdminPlan(form);
+        ? await updateAdminPlan(editing.id, payload)
+        : await createAdminPlan(payload);
 
       setMessage(
         response.message ??
@@ -238,7 +236,7 @@ export default function AdminPlansPage() {
 
       await loadPlans(editing ? pagination.current_page : 1);
     } catch (requestError) {
-      setError(
+      setFormError(
         getAdminPlanError(
           requestError,
           editing ? "Unable to update plan." : "Unable to create plan.",
@@ -274,7 +272,15 @@ export default function AdminPlansPage() {
   }
 
   async function removePlan(plan: AdminPlan) {
-    if (!window.confirm(`Permanently delete ${plan.name}?`)) {
+    const customers = plan.subscriptions_count ?? 0;
+
+    if (
+      !window.confirm(
+        customers > 0
+          ? `Delete ${plan.name}? ${customers} existing subscription(s) keep this plan, price and invoices. New customers can no longer choose it.`
+          : `Delete ${plan.name}?`,
+      )
+    ) {
       return;
     }
 
@@ -489,7 +495,8 @@ export default function AdminPlansPage() {
                     className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-3 py-1 text-[10px] font-medium text-blue-700"
                   >
                     <Check className="size-3" />
-                    {feature.replaceAll("_", " ")}
+                    {features.find((item) => item.value === feature)?.label ??
+                      feature.replaceAll("_", " ")}
                   </span>
                 ))}
 
@@ -526,11 +533,15 @@ export default function AdminPlansPage() {
                   <button
                     type="button"
                     disabled={
-                      actionId === plan.id ||
-                      plan.slug === "free" ||
-                      (plan.subscriptions_count ?? 0) > 0
+                      actionId === plan.id || plan.slug === "free"
                     }
                     onClick={() => void removePlan(plan)}
+                    aria-label={`Delete ${plan.name}`}
+                    title={
+                      plan.slug === "free"
+                        ? "The Free plan is needed for businesses without a paid plan. You can edit it."
+                        : "Delete plan"
+                    }
                     className="grid size-10 place-items-center rounded-xl bg-rose-50 text-rose-700 disabled:opacity-30"
                   >
                     <Trash2 className="size-4" />
@@ -604,16 +615,14 @@ export default function AdminPlansPage() {
                     setForm((current) => ({
                       ...current,
                       name: value,
-                      slug:
-                        !editing || current.slug === makeSlug(current.name)
-                          ? makeSlug(value)
-                          : current.slug,
+                      slug: editing ? current.slug : makeSlug(value),
                     }))
                   }
                 />
 
                 <FormInput
-                  label="Slug"
+                  label="Slug (used in links)"
+                  disabled={editing?.slug === "free"}
                   value={form.slug}
                   onChange={(value) =>
                     setForm((current) => ({
@@ -624,7 +633,8 @@ export default function AdminPlansPage() {
                 />
 
                 <FormInput
-                  label="Monthly price"
+                  label="Monthly price (RWF)"
+                  disabled={editing?.slug === "free"}
                   type="number"
                   value={form.monthly_price}
                   onChange={(value) =>
@@ -636,7 +646,8 @@ export default function AdminPlansPage() {
                 />
 
                 <FormInput
-                  label="Yearly price"
+                  label="Yearly price (RWF)"
+                  disabled={editing?.slug === "free"}
                   type="number"
                   value={form.yearly_price}
                   onChange={(value) =>
@@ -647,17 +658,11 @@ export default function AdminPlansPage() {
                   }
                 />
 
-                <FormInput
-                  label="Currency"
-                  value={form.currency}
-                  maxLength={3}
-                  onChange={(value) =>
-                    setForm((current) => ({
-                      ...current,
-                      currency: value.toUpperCase(),
-                    }))
-                  }
-                />
+                <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">
+                  Prices are in RWF because Mobile Money collects RWF. A new
+                  price is for new subscriptions and plan changes. Customers who
+                  already have this plan keep the price they agreed to.
+                </p>
 
                 <FormInput
                   label="Trial days"
@@ -686,6 +691,27 @@ export default function AdminPlansPage() {
                     }
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                   />
+                </label>
+
+                <label className="space-y-2 sm:col-span-2">
+                  <span className="text-sm font-bold text-slate-700">
+                    Points shown to customers (one per line)
+                  </span>
+                  <textarea
+                    rows={5}
+                    value={form.highlights.join("\n")}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        highlights: event.target.value.split("\n"),
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+                  />
+                  <span className="block text-xs text-slate-500">
+                    Leave empty to list the limits and features below
+                    automatically.
+                  </span>
                 </label>
 
                 <div className="sm:col-span-2">
@@ -769,7 +795,7 @@ export default function AdminPlansPage() {
 
                 <div className="flex flex-col justify-end gap-3">
                   <Checkbox
-                    label="Active plan"
+                    label="Active plan (customers can choose it)"
                     checked={form.is_active}
                     onChange={(checked) =>
                       setForm((current) => ({
@@ -791,6 +817,16 @@ export default function AdminPlansPage() {
                   />
                 </div>
               </div>
+
+              {formError ? (
+                <p
+                  role="alert"
+                  className="mx-6 mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                >
+                  <CircleAlert size={15} className="shrink-0" />
+                  {formError}
+                </p>
+              ) : null}
 
               <div className="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
                 <button
@@ -825,6 +861,7 @@ function FormInput({
   type = "text",
   maxLength,
   required = true,
+  disabled = false,
 }: {
   label: string;
   value: string;
@@ -832,18 +869,20 @@ function FormInput({
   type?: string;
   maxLength?: number;
   required?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <label className="space-y-2">
       <span className="text-sm font-bold text-slate-700">{label}</span>
       <input
         required={required}
+        disabled={disabled}
         min={type === "number" ? 0 : undefined}
         type={type}
         value={value}
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+        className="h-10 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-400"
       />
     </label>
   );

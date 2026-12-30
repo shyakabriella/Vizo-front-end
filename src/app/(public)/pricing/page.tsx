@@ -3,9 +3,13 @@ import Link from "next/link";
 import { PricingSection } from "@/components/public/pricing-section";
 
 import { PageJsonLd } from "@/components/public/json-ld";
+import { type PublicPlan, publicPlans, rwf } from "@/lib/public-plans";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata("/pricing");
+
+/** Plans are read again at most once a minute. */
+export const revalidate = 60;
 
 const includedServices = [
   {
@@ -40,40 +44,7 @@ const includedServices = [
   },
 ];
 
-const planGuidance = [
-  {
-    label: "Starting online",
-    title: "Starter",
-    description:
-      "For a small business that needs a professional profile and a foundation for online visibility.",
-  },
-  {
-    label: "Improving discovery",
-    title: "Visibility",
-    description:
-      "For a business that wants better search, AI and Google Maps discovery. Most customers start here.",
-    recommended: true,
-  },
-  {
-    label: "Growing business",
-    title: "Growth",
-    description:
-      "For a business that wants stronger search, AI, social media and local visibility with ongoing support.",
-  },
-  {
-    label: "Advanced requirements",
-    title: "Custom",
-    description:
-      "For businesses needing a website, advertising management, integrations or multiple locations. Contact us for a quote.",
-  },
-];
-
 const frequentlyAskedQuestions = [
-  {
-    question: "Can I start with the Starter plan?",
-    answer:
-      "Yes. The Starter plan costs $10 and gives your business a foundation for online and AI visibility. You can upgrade when your business needs more services.",
-  },
   {
     question: "Is advertising included in every plan?",
     answer:
@@ -108,7 +79,23 @@ const focusPoints = [
   "Support from the Vizo team",
 ];
 
-export default function PricingPage() {
+/** Answers with the price an administrator saved, never with a fixed amount. */
+function startingQuestion(plans: PublicPlan[]) {
+  const free = plans.some((plan) => plan.monthly === 0);
+  const paid = plans.filter((plan) => plan.monthly > 0).sort((a, b) => a.monthly - b.monthly)[0];
+  if (!paid) return [];
+  return [
+    {
+      question: "How much do I need to start?",
+      answer: `${free ? "You can start for free. " : ""}Paid plans start with ${paid.name} at ${rwf(paid.monthly)} per month. You can upgrade when your business needs more.`,
+    },
+  ];
+}
+
+export default async function PricingPage() {
+  const plans = await publicPlans();
+  const questions = [...startingQuestion(plans), ...frequentlyAskedQuestions];
+
   return (
     <main className="overflow-hidden bg-white">
       <PageJsonLd path="/pricing" />
@@ -163,7 +150,7 @@ export default function PricingPage() {
       </section>
 
       <div id="plans" className="scroll-mt-20">
-        <PricingSection />
+        <PricingSection plans={plans} />
       </div>
 
       {/* available services */}
@@ -211,21 +198,23 @@ export default function PricingPage() {
           </div>
 
           <div className="border-t border-slate-200">
-            {planGuidance.map((plan) => (
+            {plans.map((plan) => (
               <article
-                key={plan.title}
+                key={plan.slug}
                 className="border-b border-slate-200 py-6"
               >
                 <p className="text-sm text-slate-500">
-                  {plan.label}
-                  {plan.recommended && (
+                  {plan.monthly === 0
+                    ? "Free"
+                    : `${rwf(plan.monthly)} per month`}
+                  {plan.featured && (
                     <span className="ml-2 font-medium text-teal-700">
                       Recommended
                     </span>
                   )}
                 </p>
                 <h3 className="mt-1 text-xl font-semibold text-slate-950">
-                  {plan.title}
+                  {plan.name}
                 </h3>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
                   {plan.description}
@@ -247,7 +236,7 @@ export default function PricingPage() {
           </p>
 
           <div className="mt-8 border-t border-slate-300">
-            {frequentlyAskedQuestions.map((item) => (
+            {questions.map((item) => (
               <details
                 key={item.question}
                 className="group border-b border-slate-300 py-5"

@@ -1,16 +1,12 @@
 export type PlanStatusFilter = "all" | "active" | "inactive";
 
-export type PlanFeature =
-  | "profile"
-  | "schema"
-  | "llms"
-  | "connect_script"
-  | "installation_verification"
-  | "basic_analytics"
-  | "advanced_analytics"
-  | "priority_generation"
-  | "priority_support"
-  | "custom_domain";
+/** The API decides which features exist, so this is not a fixed list. */
+export type PlanFeature = string;
+
+export interface PlanFeatureOption {
+  value: PlanFeature;
+  label: string;
+}
 
 export type PlanLimitKey =
   | "businesses"
@@ -33,6 +29,7 @@ export interface AdminPlan {
   trial_days: number;
   limits: PlanLimits;
   features: PlanFeature[];
+  highlights: string[];
   is_active: boolean;
   is_featured: boolean;
   sort_order: number;
@@ -51,6 +48,7 @@ export interface AdminPlanForm {
   trial_days: number;
   limits: PlanLimits;
   features: PlanFeature[];
+  highlights: string[];
   is_active: boolean;
   is_featured: boolean;
   sort_order: number;
@@ -67,6 +65,7 @@ export interface PlanListResponse {
   success: boolean;
   data: {
     plans: AdminPlan[];
+    available_features: PlanFeatureOption[];
     pagination: PlanPagination;
   };
 }

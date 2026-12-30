@@ -33,6 +33,7 @@ export type BillingPlan = {
   trial_days: number;
   limits: Record<string, unknown>;
   features: string[] | Record<string, unknown>;
+  selling_points?: string[];
   is_featured: boolean;
 };
 
